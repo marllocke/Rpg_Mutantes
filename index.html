@@ -473,6 +473,33 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .hand-fan .ability-card:nth-child(n+5){transform:rotate(10deg) translateY(14px)}
 .hand-fan .ability-card:hover,.hand-fan .ability-card:active{transform:rotate(0) translateY(-18px) scale(1.09);z-index:8;filter:brightness(1.14)}
 .hand-fan .ability-card.unplayable{filter:grayscale(.65) brightness(.62)}
+/* ===== Cartas do Campeão: 5⚡x3 · 10⚡x2 · 12⚡ ESPECIAL x1 ===== */
+.champ-row{display:flex;gap:8px;justify-content:center;margin:8px 4px 0}
+.champ-card{position:relative;flex:1;max-width:158px;border:2px solid #fbbf24;border-radius:14px;cursor:pointer;
+ padding:0;overflow:hidden;color:#fff;text-align:left;background:#1e0a45;
+ box-shadow:0 0 18px rgba(251,191,36,.65),0 12px 26px rgba(0,0,0,.65);transition:transform .15s,filter .15s}
+.champ-card:active{transform:scale(1.04)}
+.champ-card img{width:100%;height:64px;object-fit:cover;object-position:top;display:block;filter:saturate(1.3)}
+.champ-card .ch-body{padding:5px 7px 7px;background:linear-gradient(180deg,rgba(120,53,15,.92),rgba(30,10,69,.98))}
+.champ-card .ch-name{font-family:"Archivo Black";font-size:10.5px;line-height:1.1;text-transform:uppercase;text-shadow:0 2px 6px #000}
+.champ-card .ch-sub{font-size:9px;font-weight:900;color:#fde68a;margin-top:2px;line-height:1.35}
+.champ-card .ch-cost{position:absolute;top:4px;left:4px;z-index:3;width:34px;height:34px;border-radius:50%;
+ display:grid;place-items:center;font-family:"Archivo Black";font-size:14px;color:#2a1500;
+ background:radial-gradient(circle at 32% 28%,#fff7cc,#fbbf24 55%,#b45309);border:2px solid #fff;
+ box-shadow:0 0 16px rgba(251,191,36,1)}
+.champ-card .ch-uses{position:absolute;top:6px;right:6px;z-index:3;background:rgba(0,0,0,.72);border:1px solid #fbbf24;
+ border-radius:99px;padding:2px 7px;font-size:10px;font-weight:900;color:#fde68a}
+.champ-card.special{border-color:#e879f9;box-shadow:0 0 26px rgba(232,121,249,.95),0 0 44px rgba(251,191,36,.55)}
+.champ-card.special .ch-body{background:linear-gradient(180deg,rgba(112,26,117,.95),rgba(30,10,69,.98))}
+.champ-card.unplayable{filter:grayscale(.7) brightness(.6);cursor:not-allowed}
+.champ-title{text-align:center;font-family:"Archivo Black";font-size:11px;letter-spacing:.12em;color:#fbbf24;
+ text-shadow:0 2px 10px #000;margin-top:10px}
+.energy-bar{display:flex;align-items:center;gap:7px;margin:7px 6px 0;font-weight:900;font-size:12px}
+.energy-bar .track{flex:1;height:16px;border-radius:99px;background:rgba(255,255,255,.12);
+ border:1px solid rgba(125,211,252,.6);overflow:hidden;position:relative}
+.energy-bar .fill{height:100%;border-radius:99px;transition:width .35s;
+ background:linear-gradient(90deg,#0284c7,#38bdf8 55%,#fbbf24);box-shadow:0 0 14px rgba(56,189,248,.9)}
+.energy-bar .ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/12 - 1px),rgba(0,0,0,.55) calc(100%/12 - 1px) calc(100%/12))}
 .hand-fan .ability-card .cname{font-size:10.5px;min-height:23px}
 .hand-fan .ability-card .ceffect{font-size:8.8px;min-height:34px}
 .card-controls{display:grid;grid-template-columns:1fr 1.25fr auto;gap:8px;margin:8px 6px 0}
@@ -1093,29 +1120,45 @@ function energyPenalty(map){
  ["congelado","atordoado","distorcao"].forEach(id=>{if(map&&map[id])pen++});
  return Math.min(2,pen)}
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* Gênero de cada arte hero-001..112, conferido foto a foto: nome e
+   título têm que combinar com a foto (nada de homem chamado Rainha). */
+const HERO_GENDER="FMFMFMFMFMMFMFMFFMFFMFMMMFMMFMFMFMFMFMFFMFMFMFFMMFFFMFFFFMFMFMFMMFMFMFFMFMFMFMMFFFMMMFMFMFMFFFMMFMFMFMFMFFMFMFMF";
 const STARTERS=[
- ["Olho de Rubi","O Olhar que Perfura","raio"],["Camaleoa Azul","A Sombra Colorida","sombra"],
- ["Tocha Viva","O Coração em Chamas","fogo"],["Maré Serena","A Voz do Oceano","agua"],
- ["Garra de Aço","O Predador Urbano","metal"],["Eco Sônico","A Frequência Fatal","mente"],
- ["Flora Selvagem","A Mãe da Floresta","planta"],["Prisma","A Luz Fragmentada","luz"],
- ["Falcão Noturno","O Caçador do Céu","vento"],["Tremor","O Punho da Terra","terra"]];
+ ["Olho de Rubi","A Chama que Perfura","raio"],["Camaleão Azul","O Mestre das Cores","sombra"],
+ ["Tocha Viva","A Tocha da Cidade","fogo"],["Velho do Mar","O Guardião das Marés","agua"],
+ ["Garra de Aço","A Predadora Urbana","metal"],["Eco Sônico","O Eco Fatal","mente"],
+ ["Flora Selvagem","A Mãe da Floresta","planta"],["Prisma","O Senhor da Luz","luz"],
+ ["Falcão da Noite","A Caçadora do Céu","vento"],["Tremor","O Punho da Terra","terra"]];
 const UNIVERSES=[
  {id:"alfa",name:"Universo Alfa",desc:"inspirado nos clássicos"},
  {id:"omega",name:"Universo Ômega",desc:"inspirado nos guardiões"},
  {id:"brasil",name:"Heróis do Brasil",desc:"lendas brasileiras"},
  {id:"brutal",name:"Universo Brutal",desc:"sem piedade"}];
 const NAME_A=["Capitão","Doutora","Senhor","Dama","Rei","Rainha","Professor","Agente","Guardião","Guardiã","Príncipe","Barão","Mestre","Caçador","Caçadora","Vigia","Fúria","Eco","Vetor","Órbita"];
+/* Correção de gênero: só troca o que não combina com a foto; quem já
+   combinava mantém o nome de sempre (save/coleção por ID intactos). */
+const NAME_A_FIX_M={"Doutora":"Doutor","Dama":"Senhor","Rainha":"Rei","Guardiã":"Guardião","Caçadora":"Caçador","Fúria":"Eco","Órbita":"Vetor"};
+const NAME_A_FIX_F={"Capitão":"Capitã","Senhor":"Senhora","Rei":"Rainha","Professor":"Professora","Guardião":"Guardiã","Príncipe":"Princesa","Barão":"Baronesa","Mestre":"Mestra","Caçador":"Caçadora","Vetor":"Órbita"};
 const NAME_B=["Vetor","Ônix","Aurora","Tempestade","Abismo","Cometa","Sentinela","Miragem","Trovão","Maré","Cinzas","Cristal","Névoa","Falcão","Lobo","Serpente","Estrela","Vulcão","Relâmpago","Horizonte","Sertão","Amazônia","Cerrado","Atlântico","Carnaval","Lampião","Iara","Curupira","Boitatá","Anhangá"];
+const NAME_B_FIX_M={"Iara":"Anhangá"};
+const NAME_B_FIX_F={"Lampião":"Iara","Curupira":"Iara","Boitatá":"Iara","Anhangá":"Iara"};
 const TITLES=["O Pulso Mutante","A Lenda Viva","O Último Guardião","A Tempestade Silenciosa","O Olhar do Abismo","A Chama Eterna","O Rei Sem Coroa","A Voz da Cidade","O Caçador de Vilões","A Estrela Caída","O Punho de Neon","A Rainha das Sombras","O Filho do Portal","A Fúria Serena","O Escudo Vivo","A Lâmina Invisível"];
+const TITLE_FIX_M={"A Lenda Viva":"O Mito Vivo","A Tempestade Silenciosa":"O Trovão Silencioso","A Chama Eterna":"O Fogo Eterno","A Voz da Cidade":"O Eco da Cidade","A Estrela Caída":"O Cometa Caído","A Rainha das Sombras":"O Rei das Sombras","A Fúria Serena":"O Fúria Serena","A Lâmina Invisível":"O Punhal Invisível"};
+const TITLE_FIX_F={"O Pulso Mutante":"A Pulsação Mutante","O Último Guardião":"A Última Guardiã","O Olhar do Abismo":"A Visão do Abismo","O Rei Sem Coroa":"A Rainha Sem Coroa","O Caçador de Vilões":"A Caçadora de Vilões","O Punho de Neon":"A Garra de Neon","O Filho do Portal":"A Filha do Portal","O Escudo Vivo":"A Muralha Viva"};
 function makeHero(i,starter){
  const rnd=mulberry(1000+i*77);
  const el=starter?elById(starter[2]):ELEMENTS[Math.floor(rnd()*ELEMENTS.length)];
  const power=starter?42+rnd()*16:38+rnd()*62;
  const tier=starter?(i<7?0:1):(power>94?5:power>88?4:power>80?3:power>70?2:power>58?1:0);
- const name=starter?starter[0]:NAME_A[Math.floor(rnd()*NAME_A.length)]+" "+NAME_B[Math.floor(rnd()*NAME_B.length)];
+ const gender=HERO_GENDER[i]||"M";
+ let nameA=NAME_A[Math.floor(rnd()*NAME_A.length)];
+ let nameB=NAME_B[Math.floor(rnd()*NAME_B.length)];
+ nameA=(gender==="F"?NAME_A_FIX_F:NAME_A_FIX_M)[nameA]||nameA;
+ nameB=(gender==="F"?NAME_B_FIX_F:NAME_B_FIX_M)[nameB]||nameB;
+ const name=starter?starter[0]:nameA+" "+nameB;
  const base=34+tier*11;
  const stat=()=>Math.min(99,Math.round(base+rnd()*26));
- return{id:(starter?"ini-":"top-")+i,name,title:starter?starter[1]:TITLES[Math.floor(rnd()*TITLES.length)],
+ return{id:(starter?"ini-":"top-")+i,name,gender,title:starter?starter[1]:(()=>{const t=TITLES[Math.floor(rnd()*TITLES.length)];return (gender==="F"?TITLE_FIX_F:TITLE_FIX_M)[t]||t})(),
   element:el.id,tier,stars:Math.min(5,TIERS[tier].stars+(rnd()>.75?1:0)),power:Math.round(power),
   universe:starter?"inicial":UNIVERSES[Math.floor((i-10)/25)].id,
   img:ASSETS["assets/heroes/hero-"+String(i+1).padStart(3,"0")+".jpg"],
@@ -1128,7 +1171,7 @@ const HEROES=[];
 STARTERS.forEach((s,i)=>HEROES.push(makeHero(i,s)));
 for(let i=10;i<110;i++)HEROES.push(makeHero(i,null));
 const heroById=id=>HEROES.find(h=>h.id===id);
-const VILLAINS=["Dreadtal","Madame Ônix","O Coletor","Barão Ferrugem","Viúva Neon","General Abismo","A Devoradora","Coringa Sombrio","Rei das Cinzas","Doutor Vazio","A Sereia Negra","Titã de Neon","O Apagador","Rainha do Esgoto","Senhor Ferrão","O Último Malfeitor"]
+const VILLAINS=["Dreadtal","Madame Ônix","O Coletor","Barão Ferrugem","Viúva Neon","General Abismo","A Devoradora","Rainha Rubi","Rainha das Estrelas","Doutor Vazio","Senhor dos Espinhos","Rainha do Gelo","O Apagador","Rainha Psíquica","Senhora das Serpentes","O Último Malfeitor"]
  .map((name,i)=>({name,img:i===0?ASSETS["assets/villain-dreadtal.jpg"]:ASSETS["assets/villains/villain-"+String(i+1).padStart(2,"0")+".jpg"],element:ELEMENTS[i%ELEMENTS.length].id}));
 const ZONES=[
  {id:"central",name:"Setor Central",desc:"Limpe o Setor Central · Capital Mutantis",icon:"⚔️",color:"#2563eb",x:50,y:46,level:1,coins:120,xp:60},
@@ -1648,17 +1691,95 @@ function drawEnemyHand(B,n,rng){
 function startEnemyTurn(B,rng){
  B.turn="foe";B.eshield=0;B.eCounter=0;B.eTurnElements=[];
  B.statusLogs=tickStatuses(B,"foe");
- B.eenergy=Math.max(1,enemyEnergyFor(B)+(B.ebonusEnergy||0)-energyPenalty(B.statusFoe));B.ebonusEnergy=0;
- B.emaxEnergy=Math.max(B.eenergy,enemyEnergyFor(B));
+ B.eenergy=Math.min(ENERGY_CAP,Math.max(1,(B.eenergy||0)+enemyEnergyFor(B)+(B.ebonusEnergy||0)-energyPenalty(B.statusFoe)));B.ebonusEnergy=0;
+ B.emaxEnergy=ENERGY_CAP;
  drawEnemyHand(B,4,rng);
 }
 function startCardTurn(B,rng){
  B.shield=0;B.counter=0;B.comboChain=0;B.drawUsed=false;B.defDrawUsed=false;B.turnElements=[];
  if(B.round>1||Object.keys(B.statusMe||{}).length)B.statusLogs=tickStatuses(B,"me");
- B.energy=Math.max(1,3+(B.round>=4?1:0)+(B.bonusEnergy||0)-energyPenalty(B.statusMe));B.bonusEnergy=0;
- B.maxEnergy=Math.max(B.energy,3+(B.round>=4?1:0));
+ B.energy=Math.min(ENERGY_CAP,Math.max(1,(B.round===1?0:(B.energy||0))+3+(B.round>=4?1:0)+(B.bonusEnergy||0)-energyPenalty(B.statusMe)));B.bonusEnergy=0;
+ B.maxEnergy=ENERGY_CAP;
  drawToHand(B,4,rng);
  B.turn="me";
+}
+/* ===== CARTAS DO CAMPEÃO =====
+   Cada campeão tem 3 cartas próprias: 5⚡ (3 usos), 10⚡ (2 usos) e
+   ESPECIAL 12⚡ (1 uso, barra cheia). Energia ACUMULA entre turnos
+   até o teto de 12. Resolução: dado de ataque d100 × dado de defesa
+   d100 — ataque só passa se for ACIMA; empate é da defesa (bloqueia). */
+const ENERGY_CAP=12;
+const CHAMP_SLOTS=[
+ {cost:5,uses:3,base:190,perMargin:3,label:"Carta do Campeão"},
+ {cost:10,uses:2,base:340,perMargin:4,label:"Carta do Campeão"},
+ {cost:12,uses:1,base:520,perMargin:5,label:"ESPECIAL DO CAMPEÃO",special:true}];
+function championCardsFor(champ){
+ const nm=(champ&&champ.name)||"Campeão";
+ const el=(champ&&champ.el)||elById("raio");
+ return [
+  {slot:0,cost:5,uses:3,name:"Golpe de "+nm,icon:"👑",element:el.id,
+   effect:"Ataque d100 × Defesa d100. Passou, causa 190+ de dano. Empate a defesa bloqueia."},
+  {slot:1,cost:10,uses:2,name:"Fúria de "+nm,icon:"🔥",element:el.id,
+   effect:"Ataque d100 × Defesa d100. Passou, causa 340+ de dano. Empate a defesa bloqueia."},
+  {slot:2,cost:12,uses:1,special:true,name:"Juízo Final de "+nm,icon:"🌌",element:el.id,
+   effect:"ESPECIAL: Ataque d100 × Defesa d100. Passou, causa 520+ de dano e status. Empate a defesa bloqueia."}];
+}
+function championDicePass(atk,def){return atk>def}
+function playChampionCore(B,side,slot,rolls,rng){
+ rng=rng||Math.random;
+ const def=CHAMP_SLOTS[slot];if(!def)return null;
+ const isMe=side==="me";
+ const uses=isMe?B.champUsesMe:B.champUsesFoe;
+ const energy=isMe?B.energy:B.eenergy;
+ if(!uses||uses[slot]<=0||energy<def.cost)return null;
+ uses[slot]--;
+ if(isMe)B.energy-=def.cost;else B.eenergy-=def.cost;
+ const card=(isMe?B.champCardsMe:B.champCardsFoe)[slot];
+ const atkRoll=rolls&&rolls.atk?rolls.atk:1+Math.floor(rng()*100);
+ const defRoll=rolls&&rolls.def?rolls.def:1+Math.floor(rng()*100);
+ const passed=championDicePass(atkRoll,defRoll);
+ const attacker=isMe?B.me:B.enemy,defender=isMe?B.enemy:B.me;
+ const ev={card:card,champion:true,slot:slot,dmg:0,crit:false,hit:passed,heal:0,
+  atkRoll:atkRoll,defRoll:defRoll,log:""};
+ if(isMe)B.statsDelta.cardsPlayed++;
+ if(!passed){
+  ev.log="👑 "+card.name+"! 🎲 Ataque "+atkRoll+" × Defesa "+defRoll+
+   (atkRoll===defRoll?" — EMPATE! A defesa ganha e BLOQUEIA tudo!":" — a defesa de "+defender.name+" bloqueou!");
+  return ev;
+ }
+ const margin=atkRoll-defRoll;
+ const m=elementMatchup(card.element,(isMe?B.enemy.el:B.me.el).id);ev.matchup=m;
+ let dmg=def.base+margin*def.perMargin;
+ dmg*=m.mult*fieldMult(B,card.element);
+ if(isMe)dmg*=1+B.buff*0.25+B.vuln*0.22-B.meWeak*0.12;
+ else dmg*=(0.82+Math.min(B.enemy.level||1,10)*0.02)*(1+B.ebuff*0.22+B.meVuln*0.2-B.weak*0.13);
+ if(atkRoll>=95){dmg*=1.5;ev.crit=true;if(isMe)B.statsDelta.crits++}
+ dmg=Math.round(dmg);
+ if(isMe){
+  if(B.eshield>0){const ab=Math.min(B.eshield,dmg);B.eshield-=ab;dmg-=ab;ev.absorbed=ab}
+  if(B.eCounter>0&&dmg>0){B.me.hp-=B.eCounter;ev.reflected=B.eCounter;B.eCounter=0}
+  B.enemy.hp-=dmg;
+ }else{
+  if(B.counter>0){dmg=Math.round(dmg*0.45);B.enemy.hp-=B.counter;ev.reflected=B.counter;B.counter=0}
+  if(B.shield>0){const ab=Math.min(B.shield,dmg);B.shield-=ab;dmg-=ab;ev.absorbed=ab}
+  B.me.hp-=dmg;
+ }
+ ev.dmg=dmg;
+ ev.log="👑 "+card.name+"! 🎲 Ataque "+atkRoll+" × Defesa "+defRoll+" — PASSOU por "+margin+"! -"+dmg+" PV em "+defender.name+(ev.crit?" CRÍTICO DE CAMPEÃO!":"")+(ev.absorbed?" (escudo absorveu "+ev.absorbed+")":"");
+ if(def.special&&defender.hp>0){
+  const t=applyElementStatus(B,isMe?"foe":"me",card.element,rng,true);
+  if(t){ev.statusApplied=t;ev.log+=" "+t}
+  if(isMe)B.vuln=Math.min(3,B.vuln+1);else B.meVuln=Math.min(3,B.meVuln+1);
+ }
+ return ev;
+}
+function enemyChampionChoice(B,rng){
+ rng=rng||Math.random;
+ if(!B.champUsesFoe)return -1;
+ if(B.eenergy>=12&&B.champUsesFoe[2]>0)return 2;
+ if(B.eenergy>=10&&B.champUsesFoe[1]>0&&(B.me.hp<520||rng()<0.55))return 1;
+ if(B.eenergy>=5&&B.champUsesFoe[0]>0&&B.round>=3&&rng()<0.4)return 0;
+ return -1;
 }
 function newCardBattleState(o){
  const B={round:1,turn:"me",hand:[],deckPile:shuffleArr((o.deckIds||[]).slice(),o.rng),discard:[],
@@ -1667,7 +1788,9 @@ function newCardBattleState(o){
   eenergy:0,emaxEnergy:0,ebonusEnergy:0,ebuff:0,eCounter:0,meWeak:0,meVuln:0,
   comboChain:0,drawUsed:false,myDef:o.myDef||12,
   field:o.field||null,statusMe:{},statusFoe:{},turnElements:[],eTurnElements:[],statusLogs:[],
-  me:o.me,enemy:o.enemy,statsDelta:{crits:0,cardsPlayed:0}};
+  me:o.me,enemy:o.enemy,statsDelta:{crits:0,cardsPlayed:0},
+  champUsesMe:[3,2,1],champUsesFoe:[3,2,1],
+  champCardsMe:championCardsFor(o.me),champCardsFoe:championCardsFor(o.enemy)};
  drawEnemyHand(B,4,o.rng);
  startCardTurn(B,o.rng);
  return B;
@@ -1719,7 +1842,7 @@ function playCardCore(B,handIdx,roll,rng){
   ev.heal=Math.min(Math.round(card.power*1.45),B.me.maxHp-B.me.hp);B.me.hp+=ev.heal;
   ev.log="💚 "+card.name+"! +"+ev.heal+" PV recuperados.";
  }else if(card.type==="buff"){
-  B.buff=Math.min(2,B.buff+1);B.energy+=1;
+  B.buff=Math.min(2,B.buff+1);B.energy=Math.min(ENERGY_CAP,B.energy+1);
   ev.heal=Math.min(35,B.me.maxHp-B.me.hp);B.me.hp+=ev.heal;
   drawToHand(B,Math.min(6,B.hand.length+1),rng);
   ev.log="🔺 "+card.name+"! Dano +"+(B.buff*25)+"%, +1 energia agora e +"+ev.heal+" PV.";
@@ -1821,7 +1944,7 @@ function playEnemyCardCore(B,handIdx,roll,rng){
   ev.heal=Math.min(Math.round(card.power*1.1),e.maxHp-e.hp);e.hp+=ev.heal;
   ev.log="💚 "+e.name+" jogou "+card.name+" e se curou em "+ev.heal+" PV!";
  }else if(card.type==="buff"){
-  B.ebuff=Math.min(2,B.ebuff+1);B.eenergy+=1;
+  B.ebuff=Math.min(2,B.ebuff+1);B.eenergy=Math.min(ENERGY_CAP,B.eenergy+1);
   ev.log="🔺 "+e.name+" jogou "+card.name+"! Dano dele +"+(B.ebuff*22)+"% e +1 energia.";
  }else if(card.type==="debuff"){
   B.meWeak=Math.min(3,B.meWeak+1);B.meVuln=Math.min(3,B.meVuln+1);
@@ -1856,7 +1979,9 @@ function endCardTurnCore(B,rng){
  B.discard.push.apply(B.discard,B.hand.splice(0));
  startEnemyTurn(B,rng);
  const events=[];let guard=0;
- while(guard++<3&&B.me.hp>0&&B.enemy.hp>0){
+ while(guard++<4&&B.me.hp>0&&B.enemy.hp>0){
+  const cs=enemyChampionChoice(B,rng);
+  if(cs>=0){const cev=playChampionCore(B,"foe",cs,null,rng);if(cev){events.push(cev);continue}}
   const idx=enemyChooseCard(B,rng);if(idx<0)break;
   const ev=playEnemyCardCore(B,idx,null,rng);if(!ev)break;
   events.push(ev);
@@ -2393,6 +2518,9 @@ function openHero(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h)re
    <div class="box"><b class="gold">📜 Regra do poder</b>${h.rule}</div>
    <div class="box"><b style="color:#7dd3fc">⚔️ Golpes</b>${h.atk} (12 PE)<br>${h.special} (24 PE)</div>
   </div>
+  <div class="box" style="margin-top:10px"><b class="gold">👑 Cartas do Campeão de ${h.name}</b><br>
+  ${championCardsFor({name:h.name,el:el}).map(c=>c.icon+" <b>"+esc(c.name)+"</b> · "+c.cost+"⚡ · "+c.uses+" uso(s) por batalha").join("<br>")}
+  <br><span class="small muted">Ataque d100 × Defesa d100 — só passa acima; empate a defesa bloqueia. Energia acumula até 12.</span></div>
   <div style="margin-top:14px">${[["FORÇA",h.stats.for],["AGILIDADE",h.stats.agi],["RESISTÊNCIA",h.stats.res],["INTELIGÊNCIA",h.stats.int]]
    .map(([k,v])=>`<div class="stat" style="grid-template-columns:110px 1fr 34px;font-size:12px"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}</div>
   <div style="height:16px"></div>
@@ -4287,10 +4415,9 @@ function renderBattle(){if(!B)return;
   <button class="smallbtn purple" onclick="flee()">🏃 Fugir</button></div>`;
   return}
  $("#bActions").classList.add("cards-mode");
- const orbs=Array.from({length:Math.max(B.maxEnergy,B.energy)},(_,i)=>
-  `<i class="${i<B.energy?"":"off"}"></i>`).join("");
- const eorbs=Array.from({length:Math.max(B.emaxEnergy||0,B.eenergy||0)},(_,i)=>
-  `<i class="${i<(B.eenergy||0)?"":"off"}"></i>`).join("");
+ const orbs="";
+ const eorbs=Array.from({length:ENERGY_CAP},(_,i)=>
+  `<i class="${i<(B.eenergy||0)?"":"off"}" style="width:11px;height:11px"></i>`).join("");
  const backs=Array.from({length:(B.ehand||[]).length},()=>'<div class="card-back"></div>').join("");
  const played=(B.ePlayed||[]).slice(-4).map(id=>{const c=cardById(id);
   return c?`<span class="fp-chip rar-${c.rarity}">${c.icon} ${esc(c.name)}</span>`:""}).join("");
@@ -4303,8 +4430,19 @@ function renderBattle(){if(!B)return;
   </div>
   ${played?`<div class="foe-played"><span class="small muted" style="font-weight:900">Ele já jogou:</span>${played}</div>`:""}
   <div class="intent-bar"><span class="turn-pill ${myTurn?"mine":"foe"}">${myTurn?"🟢 SEU TURNO":"🔴 TURNO DE "+esc(B.enemy.name).toUpperCase()}</span>
-   <span class="energy-orbs" title="Sua energia">${orbs}</span>
    <span>Rodada ${B.round} · 🎴 ${B.deckPile.length} · 🗑️ ${B.discard.length}</span></div>
+  <div class="energy-bar"><span>⚡ ${B.energy}/12</span>
+   <div class="track"><div class="fill" style="width:${B.energy/12*100}%"></div><div class="ticks"></div></div>
+   <span class="small muted">${B.energy>=12?"BARRA CHEIA — ESPECIAL liberado!":"acumula até 12"}</span></div>
+  <div class="champ-title">👑 CARTAS DO CAMPEÃO — ataque d100 × defesa d100 · empate bloqueia</div>
+  <div class="champ-row">${B.champCardsMe.map((c,i)=>{
+   const uses=B.champUsesMe[i],can=myTurn&&uses>0&&B.energy>=c.cost;
+   return `<button class="champ-card${c.special?" special":""}${can?"":" unplayable"}" ${can?"":"disabled"} onclick="playChampionUI(${i},this)">
+    <span class="ch-cost">${c.cost}</span><span class="ch-uses">usos ${uses}/${CHAMP_SLOTS[i].uses}</span>
+    <img src="${B.me.img}" alt="">
+    <div class="ch-body"><div class="ch-name">${c.icon} ${esc(c.name)}</div>
+    <div class="ch-sub">${c.special?"🌌 ESPECIAL · ":""}${c.cost}⚡ · ${uses>0?uses+" uso(s) restante(s)":"SEM USOS"}<br>${esc(c.effect)}</div></div></button>`}).join("")}</div>
+  <div class="small muted" style="text-align:center;margin-top:5px;font-weight:800">👑 ${esc(B.enemy.name)} também tem as dele: 5⚡ usos ${B.champUsesFoe[0]}/3 · 10⚡ usos ${B.champUsesFoe[1]}/2 · 12⚡ ESPECIAL usos ${B.champUsesFoe[2]}/1 · energia dele ${B.eenergy||0}/12</div>
   <div class="hand-fan">${B.hand.map((id,i)=>abilityCardHTML(cardById(id),{hand:true,index:i,energy:B.busy?0:B.energy})).join("")||
    '<p class="muted" style="font-weight:900">Mão vazia — encerre o turno pra comprar 4 cartas.</p>'}</div>
   <div class="card-controls">
@@ -4352,6 +4490,34 @@ function playHandCard(i,el){
   animateActor("#actorMe","atk-me");rollD20(apply);
  }else setTimeout(()=>apply(null),340);
 }
+function rollD100Pair(cb){sfx("dice");const d=$("#d20");d.classList.remove("rolling");void d.offsetWidth;
+ d.classList.add("rolling");let n=0;
+ const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*100);beep(300+Math.random()*500,.04,"square",.02);
+  if(++n>11){clearInterval(iv);
+   const atk=1+Math.floor(Math.random()*100),def=1+Math.floor(Math.random()*100);
+   d.textContent=atk+"×"+def;
+   setTimeout(()=>{d.classList.remove("rolling");cb({atk:atk,def:def})},650)}},62)}
+function playChampionUI(slot,el){
+ if(!B||B.live||B.busy)return;
+ const c=B.champCardsMe[slot];if(!c)return;
+ if(B.champUsesMe[slot]<=0){toast("👑 Sem usos restantes dessa carta do campeão");sfx("error");return}
+ if(B.energy<c.cost){toast("⚡ Precisa de "+c.cost+" de energia — você tem "+B.energy+"/12. Guarde energia entre turnos!");sfx("error");return}
+ flyCard(el);B.busy=true;renderBattle();
+ banner(c.special?"🌌 ESPECIAL DO CAMPEÃO!":"👑 CARTA DO CAMPEÃO!");
+ animateActor("#actorMe","atk-me");
+ rollD100Pair(rolls=>{
+  const ev=playChampionCore(B,"me",slot,rolls);B.busy=false;
+  if(!ev){renderBattle();return}
+  blog(ev.log);
+  if(ev.hit&&ev.dmg>0){animateActor("#actorFoe","hit");floatDmg("foe","-"+ev.dmg,ev.crit);
+   banner(ev.crit?"CRÍTICO DE CAMPEÃO!":"PASSOU A DEFESA!");sfx(ev.crit?"crit":"hit")}
+  else{banner(ev.atkRoll===ev.defRoll?"EMPATE — DEFESA BLOQUEOU!":"BLOQUEADO!");sfx("miss")}
+  if(ev.reflected)floatDmg("me","-"+ev.reflected,false);
+  renderBattle();
+  if(B.enemy.hp<=0){B.busy=true;setTimeout(winBattle,900)}
+  else if(B.me.hp<=0){B.busy=true;setTimeout(loseBattle,900)}
+ });
+}
 function drawCardUI(){
  if(!B||B.live||B.busy||B.drawUsed||B.energy<1||B.hand.length>=6)return;
  B.energy-=1;B.drawUsed=true;drawToHand(B,B.hand.length+1);
@@ -4382,7 +4548,24 @@ function endCardTurnUI(){
   if(!B||B.live)return;
   if(B.me.hp<=0){renderBattle();setTimeout(loseBattle,800);return}
   if(B.enemy.hp<=0){renderBattle();setTimeout(winBattle,800);return}
-  const idx=played<3?enemyChooseCard(B):-1;
+  const cs=played<4?enemyChampionChoice(B):-1;
+  if(cs>=0){
+   const cc=B.champCardsFoe[cs];played++;
+   banner(cc.special?"🌌 ESPECIAL DE "+B.enemy.name.toUpperCase()+"!":"👑 "+B.enemy.name.toUpperCase()+" SOLTOU A CARTA DO CAMPEÃO!");
+   animateActor("#actorFoe","atk-foe");
+   setTimeout(()=>rollD100Pair(rolls=>{
+    if(!B||B.live)return;
+    const ev=playChampionCore(B,"foe",cs,rolls);
+    if(ev){blog(ev.log);
+     if(ev.hit&&ev.dmg>0){animateActor("#actorMe","hit");floatDmg("me","-"+ev.dmg,ev.crit);
+      banner(ev.crit?"CRÍTICO DE CAMPEÃO!":"PASSOU A SUA DEFESA!");sfx(ev.crit?"crit":"hurt")}
+     else{banner(ev.atkRoll===ev.defRoll?"EMPATE — VOCÊ BLOQUEOU!":"VOCÊ BLOQUEOU!");sfx("miss")}
+     if(ev.reflected)floatDmg("foe","-"+ev.reflected,false);}
+    renderBattle();setTimeout(step,950);
+   }),600);
+   return;
+  }
+  const idx=played<4?enemyChooseCard(B):-1;
   if(idx<0){
    B.ediscard.push.apply(B.ediscard,B.ehand.splice(0));
    B.round++;B.busy=false;startCardTurn(B);
@@ -4644,7 +4827,8 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir os mapas dos reinos e passe de aba entre eles: Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
  <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
- <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
+ <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é pesado e cresce com a margem. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
+ <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ que acumula até 12, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
  <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
  <button class="btn purple" style="width:100%;padding:11px" onclick="showElementChart()">🌈 Ver tabela de vantagens</button>
  <p>🎴 <b>286 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
@@ -4678,7 +4862,7 @@ const TUT_STEPS=[
  {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
-  text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>: as cartas dele ficam no topo (versos roxos) e ele joga uma a uma na sua frente. Ataque rola <b>d20 + Força</b> — <b>19–20 é crítico!</b>"},
+  text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡ que acumula até 12</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>. E cada campeão tem <b>3 cartas próprias 👑</b>: <b>5⚡ x3 usos, 10⚡ x2, ESPECIAL 12⚡ x1</b> — ataque <b>d100 × defesa d100</b>, só passa acima, <b>empate a defesa bloqueia</b>!"},
  {page:"colecao",sel:"#essenceBarAlbum",icon:"🌈",title:"Vantagem elemental!",
   text:"Cada elemento é <b>forte contra 2</b> (+25% de dano, crítico em 18+) e <b>fraco contra 2</b> (-15%). Tem <b>status</b> (queimadura, congelado, paralisia...), <b>clima de campo</b> e <b>combos</b>: água depois raio = <b>Choque!</b> A carta na mão mostra o selo de vantagem — monte o baralho pensando no chefão!"},
  {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"286 cartas pra conquistar",
