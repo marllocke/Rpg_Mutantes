@@ -124,6 +124,59 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .mnode.boss .dot{border-color:#ef4444}
 .mmap-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 
+/* modos: Historia x Mapa mundo aberto */
+.mode-bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 12px}
+.mode-btn{border:2px solid rgba(139,92,246,.55);background:linear-gradient(180deg,rgba(34,16,74,.92),rgba(18,8,40,.95));color:var(--text);border-radius:18px;padding:12px 8px;font-weight:900;font-size:15px;line-height:1.3;box-shadow:var(--shadow)}
+.mode-btn small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:3px}
+.mode-btn.on{border-color:#fbbf24;background:linear-gradient(180deg,#7c3aed,#4c1d95);box-shadow:0 0 24px rgba(251,191,36,.45)}
+.mode-btn.on small{color:#fde68a}
+.live-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(7,3,15,.88);border:1px solid #4ade80;color:#bbf7d0;border-radius:99px;padding:5px 11px;font-weight:900;font-size:12px}
+.marker.live{z-index:4;width:44px;height:54px;margin:-27px 0 0 -22px}
+.marker.live .dia{width:32px;height:32px;border-color:#4ade80;box-shadow:0 0 16px rgba(74,222,128,.75),0 8px 22px rgba(0,0,0,.55)}
+.marker.live .dia span{font-size:15px}
+.marker.live.boss .dia{border-color:#ef4444;box-shadow:0 0 18px rgba(239,68,68,.9),0 8px 22px rgba(0,0,0,.55)}
+.marker.live .lbl{font-size:9px;background:rgba(7,3,15,.85);border-radius:99px;padding:1px 6px}
+.bm-marker.live .pin{border-color:#4ade80;box-shadow:0 0 22px rgba(74,222,128,.8),0 8px 22px rgba(0,0,0,.65)}
+.bm-marker.live.boss .pin{border-color:#ef4444;box-shadow:0 0 26px rgba(239,68,68,.95),0 8px 22px rgba(0,0,0,.65)}
+.live-list{display:grid;gap:8px}
+.live-item{display:flex;align-items:center;gap:10px;border:1px solid rgba(74,222,128,.45);background:linear-gradient(180deg,rgba(20,60,40,.55),rgba(18,8,40,.95));border-radius:16px;padding:10px 12px;text-align:left;color:var(--text);width:100%}
+.live-item .ic{font-size:26px;flex:none}
+.live-item .grow{flex:1;min-width:0}
+.live-item b{display:block;font-size:14px}
+.live-item span{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:2px;line-height:1.45}
+.live-item .rew{color:var(--gold);font-weight:900}
+/* livro magico flutuante: abre o Modo Historia */
+#magicBook{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;
+ width:68px;height:68px;border-radius:22px;border:2px solid #fbbf24;cursor:pointer;
+ background:radial-gradient(circle at 35% 25%,#7c3aed,#2a1656 70%);color:#fff;
+ display:none;place-items:center;box-shadow:0 0 26px rgba(251,191,36,.75),0 14px 30px rgba(0,0,0,.6);
+ animation:bookFloat 2.6s ease-in-out infinite}
+#magicBook.on{display:grid}
+#magicBook .bk{font-size:34px;line-height:1;filter:drop-shadow(0 0 8px rgba(251,191,36,.95))}
+#magicBook small{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);
+ background:linear-gradient(180deg,#fde68a,#f59e0b);color:#3a2400;font-weight:900;font-size:10px;
+ border-radius:99px;padding:2px 9px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.5)}
+#magicBook::after{content:"✨";position:absolute;top:-10px;right:-6px;font-size:18px;
+ animation:bookSpark 1.8s ease-in-out infinite}
+@keyframes bookFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes bookSpark{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.25)}}
+.story-page{background:linear-gradient(180deg,#fff7e0,#f3e2b3);color:#3a2400;border-radius:18px;
+ padding:18px;border:2px solid #d97706;box-shadow:inset 0 0 40px rgba(217,119,6,.25)}
+.story-page h2{margin:4px 0 8px;color:#7c2d12}
+.story-page p{line-height:1.65;font-weight:600}
+.chap-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;color:var(--text);
+ border:1px solid rgba(139,92,246,.5);background:linear-gradient(180deg,rgba(34,16,74,.92),rgba(18,8,40,.95));
+ border-radius:16px;padding:12px;margin-bottom:8px}
+.chap-item .grow{flex:1;min-width:0}
+.chap-item b{display:block;font-size:14.5px}
+.chap-item span{display:block;color:var(--muted);font-size:12px;font-weight:600;margin-top:2px;line-height:1.45}
+.chap-item.current{border-color:#fbbf24;box-shadow:0 0 18px rgba(251,191,36,.45)}
+.chap-item.done{opacity:.82}.chap-item.locked{opacity:.5}
+button{min-height:40px}
+nav button{min-height:52px}
+:focus-visible{outline:3px solid #fbbf24;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .map-expand-btn{position:absolute;right:10px;top:10px;z-index:5;border:1px solid #c084fc;background:rgba(7,3,15,.88);color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.55)}
 .radar-dot{position:absolute;z-index:4;transform:translate(-50%,-50%);border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:0;cursor:pointer}
 .radar-dot .ph{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(69,10,10,.92);border:3px solid #ef4444;animation:radarPulse 1.7s ease-in-out infinite}
@@ -629,18 +682,36 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   </header>
 
   <section class="page on" id="page-mapa">
+    <div class="mode-bar" role="tablist" aria-label="Modos de jogo">
+      <button class="mode-btn" id="modeBtnHistoria" role="tab" onclick="setMapMode('historia')">📖 Modo História<small>Campanha por capítulos, batalhando a história</small></button>
+      <button class="mode-btn on" id="modeBtnMapa" role="tab" onclick="setMapMode('mapa')">🗺️ Mapa · Mundo Aberto<small>Reinos, missões vivas, jogadores e radar</small></button>
+    </div>
+    <div id="modeMapa">
     <div class="mapwrap" id="smallMap" onclick="openBigMap()">
       <img id="smallMapImg" src="assets/map-city.jpg" alt="Mapa do reino atual"><div id="miniKingdoms"></div>
-      <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div><div class="small" style="opacity:.85;font-weight:700">Capítulo avança no botão da campanha 👇</div></div>
-      <button class="map-expand-btn" onclick="event.stopPropagation();openBigMap()">🗂️ Mapas dos reinos</button><div id="markers"></div><div id="radarDots"></div><div id="onlinePlayers"></div>
+      <div class="mission-banner"><b>🔄 MISSÕES VIVAS</b><div id="missionNow">Missões nos mapas</div><div class="small" id="missionProg">renova a cada 2h</div><div class="small" style="opacity:.85;font-weight:700">📖 História no livro mágico ✨</div></div>
+      <button class="map-expand-btn" onclick="event.stopPropagation();openBigMap()">🗂️ Mapas dos reinos</button><div id="markers"></div><div id="liveDots"></div><div id="radarDots"></div><div id="onlinePlayers"></div>
       <div class="player-dot" id="myMapDot" style="left:50%;top:55%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
       <div class="compass">N</div>
     </div>
-    <div class="section-title"><h2>🗺️ Mapa de missões</h2><span id="mmapCount"></span></div>
-    <div class="mission-map" id="missionMap"></div>
+    <div class="section-title"><h2>🔄 Missões vivas dos mapas</h2><span class="live-chip">⏳ renova em <b data-live-countdown>--:--:--</b></span></div>
+    <div id="liveMissions"></div>
     <div class="card" style="margin-top:12px" id="sideCard"></div>
     <div id="dailyWheelBanner"></div>
     <div class="zones" id="zones"></div>
+    <div class="section-title"><h2>🎁 Missões diárias</h2><span id="dailyDate"></span></div>
+    <div id="dailyList"></div>
+    <div class="section-title"><h2>🔥 Evento da semana</h2><span>recompensa dobrada</span></div>
+    <div class="card" id="eventCard"></div>
+    </div>
+    <div id="modeHistoria" style="display:none">
+    <div class="card" style="margin-top:2px">
+      <h3 style="margin:0 0 6px">📖 Modo História</h3>
+      <p class="small muted" style="margin:0;line-height:1.55">Aqui é a <b>campanha</b>: 12 capítulos em ordem, missão por missão, batalhando a história até zerar. Pra explorar livre — reinos, missões que renovam a cada 2h, jogadores online e radar — volte pro <b>🗺️ Mapa · Mundo Aberto</b> ali em cima.</p>
+    </div>
+    <div id="storyBox" style="margin-top:12px"></div>
+    <div class="section-title"><h2>📖 Mapa de missões da história</h2><span id="mmapCount"></span></div>
+    <div class="mission-map" id="missionMap"></div>
     <div class="hero-banner">
       <img src="assets/campaign-bg.jpg" alt="">
       <div class="over">
@@ -649,10 +720,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
         <button class="btn" onclick="startCampaign()">Continuar campanha</button>
       </div>
     </div>
-    <div class="section-title"><h2>🎁 Missões diárias</h2><span id="dailyDate"></span></div>
-    <div id="dailyList"></div>
-    <div class="section-title"><h2>🔥 Evento da semana</h2><span>recompensa dobrada</span></div>
-    <div class="card" id="eventCard"></div>
+    </div>
   </section>
 
   <section class="page" id="page-arena">
@@ -901,6 +969,8 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   <button data-page="conta"><span class="ic">👤</span>Conta</button>
 </nav>
 
+
+<button id="magicBook" onclick="openStoryBook()" aria-label="Abrir o livro mágico do Modo História" title="📖 Livro Mágico — Modo História"><span class="bk">📖</span><small>HISTÓRIA</small></button>
 
 <div id="bigMap">
   <div id="bmViewport">
@@ -2064,7 +2134,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,photo:null,side:null,sideLocked:false,mapPos:{x:1500,y:1650},worldV2:true,visitedKingdoms:["capital"],unlockedKingdoms:["capital"],mapTutorialSeen:false,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,photo:null,side:null,sideLocked:false,mapPos:{x:1500,y:1650},worldV2:true,visitedKingdoms:["capital"],unlockedKingdoms:["capital"],mapTutorialSeen:false,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],mapMode:"mapa",liveMissions:{cycle:0,gens:{},done:0},wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -2080,6 +2150,17 @@ function ensureCards(st){
  if(!st.missionDone||typeof st.missionDone!=="object"||Array.isArray(st.missionDone))st.missionDone={};
  for(let ch=1;ch<=12;ch++){const v=Math.round(Number(st.missionDone[ch])||0);
   st.missionDone[ch]=Math.max(0,Math.min(missionTotal(ch),v))}
+ if(st.mapMode!=="historia")st.mapMode="mapa";
+ if(!st.liveMissions||typeof st.liveMissions!=="object"||Array.isArray(st.liveMissions))
+  st.liveMissions={cycle:0,gens:{},done:0};
+ st.liveMissions.cycle=Math.max(0,Math.floor(Number(st.liveMissions.cycle)||0));
+ st.liveMissions.done=Math.max(0,Math.min(100000,Math.floor(Number(st.liveMissions.done)||0)));
+ if(!st.liveMissions.gens||typeof st.liveMissions.gens!=="object"||Array.isArray(st.liveMissions.gens))
+  st.liveMissions.gens={};
+ Object.keys(st.liveMissions.gens).forEach(kid=>{
+  const arr=Array.isArray(st.liveMissions.gens[kid])?st.liveMissions.gens[kid]:[];
+  st.liveMissions.gens[kid]=Array.from({length:8},(_,i)=>
+   Math.max(0,Math.min(3,Math.floor(Number(arr[i])||0))))});
  if(st.side==="heroi"||st.side==="vilao")st.sideLocked=true; /* quem já tinha lado mantém como definitivo */
  else{st.side=null;st.sideLocked=false}
  if(!st.mapPos||typeof st.mapPos!=="object")st.mapPos={x:1500,y:1650};
@@ -2280,8 +2361,9 @@ function startMission(ch,i){
 function renderMap(){
  const next=CHAPTERS[S.chapters];
  const curDone=next?missionDoneCount(S,next.n):0;
- $("#missionNow").textContent=next?("Cap. "+next.n+" · missão "+fmt(curDone+1)+"/"+fmt(missionTotal(next.n))+" — "+next.name):"Campanha completa! 👑";
- $("#missionProg").textContent=S.chapters+"/12 capítulos · zonas "+S.zonesDone.length+"/"+ZONES.length+" ✓";
+ const _ck=kingdomAt(myMapPos());
+ $("#missionNow").textContent=liveMissionsFor(_ck).length+" missões no "+_ck.name;
+ $("#missionProg").innerHTML="⏳ renova em <b data-live-countdown>"+liveCountdownTxt()+"</b>";
  const cp=$("#campaignProg");if(cp)cp.innerHTML=next?("Você está no <b>Cap. "+next.n+" de 12</b> — "+next.name+", missão <b>"+fmt(curDone+1)+" de "+fmt(missionTotal(next.n))+"</b> (dobra a cada capítulo!). Zonas e chefões da Arena dão recompensa, mas <b>capítulo só avança fechando as missões da campanha</b>."):"👑 Campanha completa! 12/12 capítulos vencidos.";
  renderMissionMap();
  const curK=kingdomAt(myMapPos());
@@ -2294,7 +2376,7 @@ function renderMap(){
    <b>${zl?"🔒 ":z.icon+" "}${z.name}</b><span>${z.desc} · Nv. ${z.level}${S.zonesDone.includes(z.id)?" · ✓ feita":""}${zl?" · 🔒 reino Nv. "+zk.req+" + 🪙 "+fmt(zk.cost):""}</span>
    <span class="rew">🪙 ${fmt(Math.round(z.coins*zk.mult))} (x${multTxt(zk.mult)}) · +${z.xp} XP</span></button>`}).join("");
  const md=$("#myMapDot");if(md){const lp=localPct(myMapPos(),curK);md.style.left=lp.x+"%";md.style.top=lp.y+"%";md.style.bottom="auto";md.style.transform="translate(-50%,-50%)"}
- renderMiniKingdoms();renderRadarDots();
+ renderMiniKingdoms();renderRadarDots();renderLiveMarkers();renderLiveMissions();renderMapMode();renderStory();renderMagicBook();
  renderDaily();renderEvent();renderDailyWheelBanner()}
 const DAILY=[
  {id:"b3",icon:"⚔️",name:"Guerreiro do dia",desc:"Lute 3 batalhas",goal:3,key:"battles",reward:120},
@@ -3920,6 +4002,7 @@ function kingdomUnlocked(k,st){st=st||S;if(!k)return true;
 function kingdomLevelOk(k){return !k.req||((S&&S.player?S.player.level:1)>=k.req)}
 function kingdomRewardMult(k){return k&&k.mult?k.mult:1}
 function battleKingdom(opts){
+ if(opts&&opts.liveMission)return kingdomById(opts.liveMission.kingdom);
  if(opts&&opts.mission)return kingdomAt(missionMapPos(opts.mission.chapter,opts.mission.index));
  if(opts&&opts.zone)return kingdomAt(zoneMapPos(opts.zone));
  if(opts&&opts.radar&&opts.radar.kingdom)return kingdomById(opts.radar.kingdom);
@@ -3992,6 +4075,233 @@ function renderMiniKingdoms(){
   if(img.dataset.kingdom!==k.id){img.src=art;img.dataset.kingdom=k.id}
   img.style.filter="saturate(1.12)"}
  box.innerHTML=`<div class="mini-kname">${k.icon} ${esc(k.name)} · <b>💰 x${multTxt(k.mult)}</b></div>`}
+
+/* ================= MODOS + MISSÕES VIVAS (renovam a cada 2h) =================
+   Modo História = campanha por capítulos (missionInfo/missionDone).
+   Modo Mapa/Mundo Aberto = reinos + missões vivas: 8 por reino,
+   ciclo de 2h alinhado no relógio (seed do ciclo = mesmas missões
+   pra todo mundo no mesmo ciclo). Fez uma, outra surge no lugar
+   (até 3 gerações por ponto no ciclo = até 24 por reino/ciclo).
+   Recompensa passa pelo multiplicador do reino na batalha. */
+function setMapMode(mode){
+ if(!S)return;
+ S.mapMode=mode==="historia"?"historia":"mapa";save();renderMapMode();sfx("click")}
+function renderMapMode(){
+ const hist=S&&S.mapMode==="historia";
+ const mh=$("#modeHistoria"),mm=$("#modeMapa");
+ if(mh)mh.style.display=hist?"":"none";
+ if(mm)mm.style.display=hist?"none":"";
+ const bh=$("#modeBtnHistoria"),bm=$("#modeBtnMapa");
+ if(bh){bh.classList.toggle("on",hist);bh.setAttribute("aria-selected",hist)}
+ if(bm){bm.classList.toggle("on",!hist);bm.setAttribute("aria-selected",!hist)}}
+const LIVE_CYCLE_MS=2*60*60*1000,LIVE_PER_KINGDOM=8,LIVE_MAX_GEN=3;
+const LIVE_TYPES=["batalha","coleta","batalha","evento","elite","batalha","coleta","boss"];
+function liveCycle(now){return Math.floor((now||Date.now())/LIVE_CYCLE_MS)}
+function liveCycleEndsAt(now){return (liveCycle(now)+1)*LIVE_CYCLE_MS}
+function liveCountdownTxt(now){
+ let ms=Math.max(0,liveCycleEndsAt(now)-(now||Date.now()));
+ const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+ return h+":"+String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")}
+function liveHash(str){let h=2166136261;for(let i=0;i<str.length;i++){
+ h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function liveRng(seed){let a=seed>>>0;return function(){
+ a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);
+ t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+function liveState(){
+ if(!S.liveMissions||typeof S.liveMissions!=="object")
+  S.liveMissions={cycle:0,gens:{},done:0};
+ const c=liveCycle();
+ if(S.liveMissions.cycle!==c)S.liveMissions={cycle:c,gens:{},done:0};
+ if(!S.liveMissions.gens||typeof S.liveMissions.gens!=="object")
+  S.liveMissions.gens={};
+ return S.liveMissions}
+function liveGen(kid,slot){
+ const st=liveState(),arr=st.gens[kid];
+ return Array.isArray(arr)?Math.max(0,Math.min(LIVE_MAX_GEN,Math.floor(Number(arr[slot])||0))):0}
+function liveMissionAt(k,slot,gen,cycle){
+ cycle=cycle==null?liveCycle():cycle;
+ const rng=liveRng(liveHash("mutantis-live|"+cycle+"|"+k.id+"|"+slot+"|"+gen));
+ const rot=liveHash("rot|"+cycle+"|"+k.id)%LIVE_PER_KINGDOM;
+ let type=LIVE_TYPES[(slot+rot+gen*3)%LIVE_PER_KINGDOM];
+ if(gen>0&&type==="boss")type="elite";
+ const avoid=k.pois.map(p=>[p[2],p[3]]).concat(k.bairros.map(b=>[b[1],b[2]]));
+ let lx=500,ly=500;
+ for(let t=0;t<24;t++){
+  lx=110+rng()*780;ly=140+rng()*720;
+  if(avoid.every(q=>Math.hypot(lx-q[0],ly-q[1])>130))break}
+ const bairro=k.bairros.reduce((best,b)=>
+  Math.hypot(lx-b[1],ly-b[2])<Math.hypot(lx-best[1],ly-best[2])?b:best,k.bairros[0])[0];
+ const names={batalha:["Patrulha mutante","Emboscada neon","Limpeza do setor","Duelo nas ruas","Caçada urbana"],
+  coleta:["Coleta de essência","Cristais do setor","Fonte elemental","Colheita Ônix"],
+  evento:["Evento relâmpago","Invasão surpresa","Noite de caos","Portal instável"],
+  elite:["Elite Ônix","Guardião brutal","Caçador de mutantes"],
+  boss:["Chefão do reino","Guardião do portal"]};
+ const short=names[type][Math.floor(rng()*names[type].length)];
+ const bonus={batalha:0,coleta:0,evento:1,elite:2,boss:4}[type];
+ const level=Math.min(40,Math.max(1,(k.req||1)+Math.floor(rng()*3)+bonus));
+ const baseCoins={batalha:110,coleta:90,evento:150,elite:190,boss:320}[type];
+ return {id:"lm-"+cycle+"-"+k.id+"-"+slot+"-"+gen,cycle:cycle,kingdom:k.id,
+  slot:slot,gen:gen,type:type,icon:MISSION_TYPES[type].icon,boss:type==="boss",
+  short:short,name:short+" — "+bairro,area:bairro+" · "+k.name,
+  x:Math.round(k.col*1000+lx),y:Math.round(k.row*1000+ly),
+  villain:Math.floor(rng()*VILLAINS.length),level:level,
+  coins:Math.round((baseCoins+level*12)*(0.85+rng()*0.3)),
+  xp:Math.round((55+level*14)*(type==="boss"?2.2:type==="elite"?1.6:type==="evento"?1.4:1))}}
+function liveMissionsFor(k){
+ if(!k)return[];
+ const out=[];
+ for(let slot=0;slot<LIVE_PER_KINGDOM;slot++){
+  const gen=liveGen(k.id,slot);
+  if(gen<LIVE_MAX_GEN)out.push(liveMissionAt(k,slot,gen))}
+ return out}
+function liveMissionById(id){
+ const m=/^lm-(\d+)-([a-z]+)-(\d+)-(\d+)$/.exec(String(id||""));
+ if(!m)return null;
+ const cycle=+m[1],kid=m[2],slot=+m[3],gen=+m[4];
+ if(cycle!==liveCycle()||slot>=LIVE_PER_KINGDOM||gen>=LIVE_MAX_GEN)return null;
+ if(liveGen(kid,slot)!==gen)return null;
+ const k=KINGDOMS.find(x=>x.id===kid);if(!k)return null;
+ return liveMissionAt(k,slot,gen,cycle)}
+function completeLiveMission(m){
+ /* some a feita e surge outra no lugar (proxima geracao do ponto) */
+ const st=liveState();
+ if(m.cycle!==st.cycle)return false;
+ if(!Array.isArray(st.gens[m.kingdom]))
+  st.gens[m.kingdom]=Array.from({length:LIVE_PER_KINGDOM},()=>0);
+ if(st.gens[m.kingdom][m.slot]!==m.gen)return false;
+ st.gens[m.kingdom][m.slot]=m.gen+1;st.done=(st.done||0)+1;
+ return m.gen+1<LIVE_MAX_GEN}
+function startLiveMission(id){
+ const m=liveMissionById(id);
+ if(!m){toast("🔄 Essa missão já renovou — olha as novas no mapa!");renderMap();return}
+ if(!guardKingdom(kingdomById(m.kingdom)))return;
+ startBattle({liveMission:m})}
+function renderLiveMarkers(){
+ const box=$("#liveDots");if(!box||!S||!S.player)return;
+ const curK=kingdomAt(myMapPos());
+ box.innerHTML=liveMissionsFor(curK).map(m=>{const lp=localPct(m,curK);
+  return `<button class="marker live ${m.boss?"boss":""}" style="left:${lp.x}%;top:${lp.y}%"
+   title="🔄 ${esc(m.name)} · Nv. ${m.level}"
+   onclick="event.stopPropagation();walkToLiveMission('${m.id}')">
+   <div class="dia" style="background:linear-gradient(145deg,#166534,#170b31)"><span>${m.icon}</span></div>
+   <div class="lbl">🔄 ${esc(m.short)}</div></button>`}).join("")}
+function renderLiveMissions(){
+ const box=$("#liveMissions");if(!box||!S||!S.player)return;
+ const curK=kingdomAt(myMapPos()),list=liveMissionsFor(curK);
+ const done=liveState().done||0;
+ const others=KINGDOM_ORDER.map(id=>kingdomById(id))
+  .filter(k=>k.id!==curK.id&&kingdomUnlocked(k))
+  .map(k=>k.icon+" "+liveMissionsFor(k).length).join(" · ");
+ box.innerHTML=`<p class="small muted" style="margin:0 0 10px;line-height:1.55">
+  <b class="gold">${list.length} missões vivas</b> no <b>${curK.icon} ${esc(curK.name)}</b> agora
+  (recompensas <b class="gold">x${multTxt(curK.mult)}</b>) · feitas neste ciclo: <b>${done}</b>.<br>
+  A cada <b>2 horas</b> os mapas renovam — próxima leva em <b class="gold" data-live-countdown>${liveCountdownTxt()}</b>.
+  Fez uma, <b>outra surge no lugar</b>. Toque pra andar até lá.${others?"<br>Nos outros reinos liberados: "+others:""}</p>
+  <div class="live-list">${list.length?list.map(m=>`
+   <button class="live-item" onclick="walkToLiveMission('${m.id}')">
+    <span class="ic">${m.icon}</span>
+    <span class="grow"><b>🔄 ${esc(m.name)}</b>
+    <span>${MISSION_TYPES[m.type].name} · Nv. ${m.level} · vs ${esc(VILLAINS[m.villain].name)}${m.gen>0?" · ✨ surgiu agora":""}</span>
+    <span class="rew">🪙 ${fmt(Math.round(m.coins*curK.mult))} (x${multTxt(curK.mult)}) · +${m.xp} XP${m.type==="coleta"?" · +15 essência":""}</span></span>
+    <span class="smallbtn">🚶 Ir</span></button>`).join("")
+  :`<div class="card"><b>🧹 Reino limpo neste ciclo!</b><p class="small muted" style="margin:6px 0 0">Você fez todas as missões daqui. Novas surgem na renovação, em <b class="gold" data-live-countdown>${liveCountdownTxt()}</b> — ou explore outro reino pelas abas do mapa.</p></div>`}
+  </div>`}
+/* contagem regressiva + virada do ciclo */
+let lastLiveCycle=liveCycle();
+setInterval(()=>{
+ const c=liveCycle();
+ document.querySelectorAll("[data-live-countdown]").forEach(el=>{
+  el.textContent=liveCountdownTxt()});
+ if(c!==lastLiveCycle){
+  lastLiveCycle=c;
+  if(S&&S.player){
+   liveState();save();
+   renderMap();renderOnlinePlayers();
+   if(BM.open){renderBigMapMarkers();bmUpdateChip()}
+   toast("🔄✨ Novas missões surgiram nos mapas! Ciclo de 2h renovado.")}}
+},1000);
+
+/* ================= MODO HISTÓRIA: livro mágico + narrativa ================= */
+const STORY=[
+ {intro:"Uma luz roxa rasgou o céu da Capital e metade da cidade acordou mutante. Você foi um deles — e os vilões perceberam primeiro. Limpe o Setor Central e prove que o despertar não foi acidente.",outro:"O setor respira. Mas nas docas, alguém já está vendendo o seu nome."},
+ {intro:"O primeiro sangue mutante foi derramado no Porto Neon. Gangues disputam os cristais que caíram do céu — e quem controla os cristais, controla os novos poderes.",outro:"As docas são suas. O cheiro de fumaça, porém, vem do outro lado da baía."},
+ {intro:"As docas pegaram fogo na noite da lua cheia. Barão Ferrugem quer transformar o porto numa forja de armas mutantes — apague esse incêndio na porrada.",outro:"Cinzas e silêncio. No Parque Aurora, as árvores começaram a sussurrar."},
+ {intro:"Algo antigo despertou sob o Parque Aurora. Plantas que andam, sombras que chamam pelo seu nome... A Maré Viva guarda um segredo que a Capital enterrou.",outro:"O sussurro parou. Embaixo da cidade, os túneis começaram a tremer."},
+ {intro:"Os túneis do metrô viraram território de caçadores de mutantes. Quem entra sem poder, não sai. Quem entra com poder, sai marcado.",outro:"Você emergiu dos túneis. No alto da Torre Ônix, uma silhueta esperava."},
+ {intro:"Dreadtal, o primeiro malfeitor, finalmente se mostra. Ele coleciona poderes roubados — e o seu é o próximo da prateleira dele.",outro:"Dreadtal recuou, mas não caiu. A cidade vai precisar de aliados."},
+ {intro:"Sozinho você não vence o que vem aí. Heróis de todos os reinos estão se reunindo — prove seu valor e forme a Aliança Quebrada.",outro:"A aliança nasceu torta, mas nasceu. E o céu rachou de novo."},
+ {intro:"O Portal Ônix abriu de vez. Coisas de outro lado estão atravessando — e os vilões daqui fizeram acordo com elas.",outro:"O portal fechou por enquanto. A cidade, porém, apagou."},
+ {intro:"Sem luz, sem lei. A Viúva Neon reina nas ruas escuras e cada beco é uma emboscada. Acenda a cidade de volta, um quarteirão por vez.",outro:"As luzes voltaram. E com elas, o Coletor voltou a cobrar suas dívidas."},
+ {intro:"O Coletor guarda cada favor, cada segredo, cada poder emprestado. Ele veio cobrar o seu — com juros. Quebre o livro de dívidas dele.",outro:"A dívida acabou. Lá em cima, o céu entrou em guerra."},
+ {intro:"Reinos inteiros em guerra no céu: Vento contra Raio, Fogo contra Gelo. Se os elementos se destruírem, não sobra cidade pra salvar.",outro:"A guerra esfriou. Restou uma última mutação — a definitiva."},
+ {intro:"O Último Malfeitor quer fundir todos os poderes num corpo só: o dele. É a batalha final da história de MUTANTIS. Termine o que o céu começou.",outro:"👑 A história foi escrita por você, mutante. O mundo aberto continua — os reinos são seus."}];
+function storyChapterState(n){
+ if(n<=S.chapters)return"done";
+ if(n===S.chapters+1)return"current";
+ return"locked"}
+function renderMagicBook(){
+ const b=$("#magicBook");if(!b)return;
+ const app=$("#app");
+ b.classList.toggle("on",!!(S&&S.player&&app&&app.style.display!=="none"))}
+function openStoryBook(){
+ if(!S||!S.player){showCreate();return}
+ sfx("evolve");
+ const next=CHAPTERS[S.chapters];
+ const body=next?`<div class="story-page">
+   <div style="font-size:44px;text-align:center">📖✨</div>
+   <h2 style="text-align:center">Capítulo ${next.n} — ${esc(next.name)}</h2>
+   <p>${esc(STORY[next.n-1].intro)}</p>
+   <p style="margin:0"><b>Progresso:</b> missão ${fmt(missionDoneCount(S,next.n)+1)} de ${fmt(missionTotal(next.n))} · recompensas da missão 🪙 e XP, chefão no fim do capítulo.</p></div>
+  <div style="height:14px"></div>
+  <button class="btn" style="width:100%" onclick="closeModal();startCampaign()">⚔️ Continuar a história</button>
+  <div style="height:10px"></div>
+  <button class="btn purple" style="width:100%" onclick="closeModal();goPage('mapa');setMapMode('historia')">📖 Abrir o Modo História</button>`
+ :`<div class="story-page"><div style="font-size:44px;text-align:center">👑📖</div>
+   <h2 style="text-align:center">História completa!</h2>
+   <p>${esc(STORY[11].outro)}</p></div>
+  <div style="height:14px"></div>
+  <button class="btn purple" style="width:100%" onclick="closeModal();goPage('mapa');setMapMode('historia')">📖 Rever os capítulos</button>`;
+ openModal(body+`<div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="closeModal()">Fechar o livro</button>`)}
+function renderStory(){
+ const box=$("#storyBox");if(!box||!S||!S.player)return;
+ const next=CHAPTERS[S.chapters];
+ const totalAll=CHAPTERS.reduce((a,c)=>a+missionTotal(c.n),0);
+ const doneAll=CHAPTERS.reduce((a,c)=>a+missionDoneCount(S,c.n),0);
+ const pct=totalAll?Math.min(100,doneAll/totalAll*100):0;
+ let head="";
+ if(next){
+  const done=missionDoneCount(S,next.n),total=missionTotal(next.n);
+  const ck=kingdomById(KINGDOM_ORDER[(next.n-1)%KINGDOM_ORDER.length]);
+  head=`<div class="story-page">
+   <div style="font-size:36px;text-align:center">📖✨</div>
+   <h2 style="text-align:center">Capítulo ${next.n} — ${esc(next.name)}</h2>
+   <p>${esc(STORY[next.n-1].intro)}</p>
+   <p style="margin:0 0 4px"><b>Missão ${fmt(done+1)} de ${fmt(total)}</b> · acontece no ${ck.icon} ${esc(ck.name)}${kingdomUnlocked(ck)?" (recompensas x"+multTxt(ck.mult)+")":" — 🔒 reino trancado: Nv. "+ck.req+" + 🪙 "+fmt(ck.cost)}</p>
+   <div class="progress" style="margin:8px 0"><i style="width:${total?done/total*100:0}%"></i></div>
+   <button class="btn" style="width:100%" onclick="startCampaign()">⚔️ Continuar a história — missão ${fmt(done+1)}</button></div>`;
+ }else{
+  head=`<div class="story-page"><div style="font-size:36px;text-align:center">👑📖</div>
+   <h2 style="text-align:center">História completa!</h2><p>${esc(STORY[11].outro)}</p></div>`;
+ }
+ box.innerHTML=head+`
+  <div class="section-title"><h2>📚 Capítulos</h2><span>${S.chapters}/12 · ${pct.toFixed(pct<10?1:0).replace(".",",")}% da história</span></div>
+  ${CHAPTERS.map(c=>{
+   const st=storyChapterState(c.n),done=missionDoneCount(S,c.n),total=missionTotal(c.n);
+   const ck=kingdomById(KINGDOM_ORDER[(c.n-1)%KINGDOM_ORDER.length]);
+   return `<button class="chap-item ${st}" onclick="storyChapterClick(${c.n})">
+    <span style="font-size:26px">${st==="done"?"✅":st==="current"?"📖":"🔒"}</span>
+    <span class="grow"><b>Cap. ${c.n} — ${esc(c.name)}${c.boss?" 👹":""}</b>
+    <span>${st==="locked"?"Feche o capítulo anterior pra abrir esta página.":esc(STORY[c.n-1].intro)}</span>
+    <span>${ck.icon} ${esc(ck.name)} · ${fmt(done)}/${fmt(total)} missões · 🪙 ${fmt(c.coins)} · +${c.xp} XP no capítulo</span></span>
+    <span class="smallbtn">${st==="done"?"✓":st==="current"?"▶":"🔒"}</span></button>`}).join("")}`}
+function storyChapterClick(n){
+ const st=storyChapterState(n);
+ if(st==="locked"){toast("🔒 Feche o Cap. "+(S.chapters+1)+" pra abrir o Cap. "+n);return}
+ mmapGo(n,null);
+ const el=$("#missionMap");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+ sfx("click")}
+
 function nearestAreaName(pos){
  let best=null,bd=1e18;
  KINGDOMS.forEach(k=>k.bairros.forEach(b=>{
@@ -4114,7 +4424,7 @@ function bmUpdateChip(){
   "🎯 <b>Cap. "+next.n+" · missão "+fmt(missionDoneCount(S,next.n)+1)+"/"+fmt(missionTotal(next.n))+"</b> — "+esc(next.name)+"<br>":
   "👑 <b>Campanha completa!</b><br>";
  if(view.id===mine.id)
-  html+="Você está no <b>"+view.icon+" "+esc(view.name)+"</b>. Toque numa missão, 🌀 portal, 🚨 vilão ou 📱 jogador pra andar até lá.";
+  html+="Você está no <b>"+view.icon+" "+esc(view.name)+"</b> (🗺️ Mundo Aberto). Toque numa missão 🔄 viva, 🌀 portal, 🚨 vilão ou 📱 jogador pra andar até lá.<br>🔄 <b>"+liveMissionsFor(view).length+" missões vivas</b> aqui · renova em <b data-live-countdown>"+liveCountdownTxt()+"</b>";
  else{
   const visited=(S.visitedKingdoms||[]).includes(view.id);
   html+="Vendo o mapa do <b>"+view.icon+" "+esc(view.name)+"</b> (você está no "+esc(mine.name)+"). "+
@@ -4182,6 +4492,11 @@ function renderBigMapMarkers(){
   return `<button class="bm-marker poi ${poi[0]}" style="left:${pos.x/30}%;top:${pos.y/30}%"
    title="${esc(poi[1])} · ${esc(k.name)}" onclick="walkToPoi('${k.id}',${pi})">
    <span class="pin">${POI_ICON[poi[0]]}</span><small>${esc(poi[1])}</small></button>`})).join("");
+ html+=liveMissionsFor(view).map(m=>
+  `<button class="bm-marker live ${m.boss?"boss":""}" style="left:${m.x/30}%;top:${m.y/30}%"
+   title="🔄 ${esc(m.name)} · ${MISSION_TYPES[m.type].name} · Nv. ${m.level}"
+   onclick="walkToLiveMission('${m.id}')"><span class="pin">${m.icon}</span>
+   <small>🔄 ${esc(m.short)} · Nv. ${m.level}</small></button>`).join("");
  html+=ensureRadarEvents().filter(e=>kingdomAt(e).id===view.id).map(e=>
   `<button class="bm-marker radar" data-radar="${e.id}" style="left:${e.x/30}%;top:${e.y/30}%"
    onclick="walkToRadar('${e.id}')"><span class="pin">🚨</span>
@@ -4236,6 +4551,11 @@ function walkToMission(ch,i){
 function walkToPlayer(o){if(!o)return;
  startWalk({kind:"player",player:o,label:o.display_name+
   (o.side==="vilao"?" 😈 (desafiar)":" 🦸 (convidar pra dupla)")})}
+function walkToLiveMission(id){
+ const m=liveMissionById(id);
+ if(!m){toast("🔄 Essa missão já renovou — olha as novas no mapa!");renderBigMapMarkers();renderLiveMissions();return}
+ startWalk({kind:"liveMission",id:id,x:m.x,y:m.y,
+  label:"🔄 "+m.name+" ("+kingdomById(m.kingdom).name+")"})}
 function walkToRadar(id){
  const e=ensureRadarEvents().find(r=>r.id===id);if(!e)return;
  startWalk({kind:"radar",id:id,x:e.x,y:e.y,
@@ -4247,6 +4567,7 @@ function arriveWalk(){
  updateWalkUI();updateBmMe();sfx("coin");
  if(w.kind==="zone"){toast("📍 Chegou em "+w.label+"!");closeBigMap();startZone(w.id)}
  else if(w.kind==="mission"){toast("🎯 Chegou na missão!");closeBigMap();startMission(w.chapter,w.index)}
+ else if(w.kind==="liveMission"){closeBigMap();startLiveMission(w.id)}
  else if(w.kind==="player"){closeBigMap();
   if(w.player.side==="vilao")startBattle({pvp:w.player});else inviteDuo(w.player)}
  else if(w.kind==="poi"){
@@ -4368,7 +4689,8 @@ function startCampaign(){const ch=CHAPTERS[S.chapters];
 function startBattle(opts={}){if(!S.player){showCreate();return}
  const eq=equippedHero();const el=eq?elById(eq.element):elById(S.player.element);
  let foe,level,coins,xp,bg="assets/battle-city.jpg",label="";
- if(opts.mission){const m=opts.mission;foe=VILLAINS[(m.chapter+m.index)%VILLAINS.length];level=m.level;coins=m.coins;xp=m.xp;label="Cap. "+m.chapter+" · Missão "+fmt(m.index+1)+": "+m.name;bg=m.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
+ if(opts.liveMission){const m=opts.liveMission;foe=VILLAINS[m.villain];level=m.level;coins=m.coins;xp=m.xp;label="🔄 Missão viva: "+m.name+" · "+kingdomById(m.kingdom).name;bg=m.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
+ else if(opts.mission){const m=opts.mission;foe=VILLAINS[(m.chapter+m.index)%VILLAINS.length];level=m.level;coins=m.coins;xp=m.xp;label="Cap. "+m.chapter+" · Missão "+fmt(m.index+1)+": "+m.name;bg=m.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
  else if(opts.chapter){const ch=opts.chapter;foe=VILLAINS[ch.n%VILLAINS.length];level=ch.level;coins=ch.coins;xp=ch.xp;label="Capítulo "+ch.n+": "+ch.name;bg=ch.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
  else if(opts.zone){const z=opts.zone;foe=z.boss?VILLAINS[0]:VILLAINS[1+Math.floor(Math.random()*15)];level=z.level;coins=z.coins;xp=z.xp;label=z.name;bg=z.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
  else if(opts.boss!==undefined){foe=VILLAINS[opts.boss];level=4+opts.boss*2;coins=380+opts.boss*160;xp=200+opts.boss*70;label="Chefão";bg="assets/battle-arena.jpg"}
@@ -4382,7 +4704,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  const bk=battleKingdom(opts),kMult=kingdomRewardMult(bk);
  coins=Math.round(coins*kMult);
  const st=playerStats();
- const isBoss=opts.boss!==undefined||!!(opts.chapter&&opts.chapter.boss)||!!(opts.zone&&opts.zone.boss)||!!(opts.mission&&opts.mission.boss);
+ const isBoss=opts.boss!==undefined||!!(opts.chapter&&opts.chapter.boss)||!!(opts.zone&&opts.zone.boss)||!!(opts.mission&&opts.mission.boss)||!!(opts.liveMission&&opts.liveMission.boss);
  B={opts,foe,level,coins,xp,kingdom:bk,kMult:kMult,round:1,busy:false,defending:false,transformed:false,mode:opts.pvp?"pvp":"pve",pvp:opts.pvp||null,
   me:{name:S.player.name,img:myPhoto(),el,tier:S.cardTier,
    hp:600+S.player.level*55+S.cardTier*130,pe:100,stats:st,atk:el.atk,special:el.special},
@@ -4394,7 +4716,8 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  B.me.maxHp=B.me.hp;B.enemy.maxHp=B.enemy.hp;
  ensureCards(S);
  const FIELD_BY_ZONE={central:"metal",porto:"agua",parque:"planta",metro:"terra",torre:"sombra",morro:"luz"};
- const fieldEl=opts.zone?FIELD_BY_ZONE[opts.zone.id]
+ const fieldEl=opts.liveMission?(kingdomById(opts.liveMission.kingdom).els[0]||foe.element)
+  :opts.zone?FIELD_BY_ZONE[opts.zone.id]
   :opts.mission?ELEMENTS[(opts.mission.chapter-1)%ELEMENTS.length].id
   :opts.chapter?ELEMENTS[(opts.chapter.n-1)%ELEMENTS.length].id
   :opts.pvp?null:foe.element;
@@ -4714,10 +5037,13 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
   coins+=20}
  if(B.opts.chapter){S.chapters=Math.max(S.chapters,B.opts.chapter.n);coins+=40}
  if(B.opts.zone&&!S.zonesDone.includes(B.opts.zone.id))S.zonesDone.push(B.opts.zone.id);
+ let liveWin=null;
+ if(B.opts.liveMission){liveWin={m:B.opts.liveMission,replaced:completeLiveMission(B.opts.liveMission)}}
  if(B.opts.radar){coins+=B.opts.radar.bonusCoins||0}
  const essEl=B.enemy.el;let essAmt=essenceDropFor({boss:B.enemy.boss,level:B.level,
-  event:!!B.opts.event||!!(B.opts.mission&&B.opts.mission.type==="evento"),pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
+  event:!!B.opts.event||!!(B.opts.mission&&B.opts.mission.type==="evento")||!!(B.opts.liveMission&&B.opts.liveMission.type==="evento"),pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
  if(B.opts.mission&&B.opts.mission.type==="coleta")essAmt+=15;
+ if(B.opts.liveMission&&B.opts.liveMission.type==="coleta")essAmt+=15;
  essAmt=Math.round(essAmt*(B.kMult||1));
  if(B.opts.radar)essAmt+=B.opts.radar.bonusEssence||0;
  grantEssence(S,essEl.id,essAmt);
@@ -4734,8 +5060,10 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
   ${radarWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">🚔 Você ajudou a polícia e pegou o vilão! Recompensa extra incluída: +${fmt(radarWin.bonusCoins)} moedas e +${radarWin.bonusEssence} essências.</p>`:""}
   ${kWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">💰 ${kWin.icon} ${esc(kWin.name)}: recompensas x${multTxt(kWinMult)} aplicadas!</p>`:""}
+  ${liveWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">🔄 Missão viva completa: ${esc(liveWin.m.name)}! ${liveWin.replaced?"✨ Outra missão surgiu no mapa pra ocupar o lugar.":"Esse ponto limpou — novas missões na renovação (⏳ <span data-live-countdown></span>)."}</p>`:""}
   ${missionWin&&!chapterClosed?`<p class="gold" style="font-weight:900;margin:0 0 10px">🗺️ Missão ${fmt(missionWin.index+1)}/${fmt(missionTotal(missionWin.chapter))} do Cap. ${missionWin.chapter} completa!</p>`:""}
-  ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name+" ("+fmt(missionTotal(CHAPTERS[S.chapters].n))+" missões)":" · campanha zerada 👑"}</p>`:""}
+  ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name+" ("+fmt(missionTotal(CHAPTERS[S.chapters].n))+" missões)":" · campanha zerada 👑"}</p>
+  <div class="story-page" style="text-align:left;margin:0 0 12px"><p style="margin:0">${esc(STORY[chapWin.n-1].outro)}</p></div>`:""}
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
   <div class="box"><b style="color:#7dd3fc">⭐ Experiência</b>+${xp} XP</div>
   <div class="box ess-drop" style="grid-column:1/-1;border:1px solid ${essEl.color};box-shadow:0 0 18px ${essEl.color}"><b style="color:${essEl.color}">${essEl.icon} Essência de ${essEl.name}</b>+${essAmt} essências (saldo: ${fmt(essenceOf(S,essEl.id))})</div></div>
@@ -4853,6 +5181,9 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir os mapas dos reinos e passe de aba entre eles: Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
+ <p>📖✨ <b>Livro Mágico:</b> o livrinho brilhante flutuando na tela abre o <b>Modo História</b> de qualquer aba — narrativa do capítulo atual e botão pra continuar a batalha da história.</p>
+ <p>🎮 <b>Dois modos, sem confundir:</b> <b>📖 Modo História</b> é a campanha por capítulos — 12 capítulos em ordem, missão por missão, batalhando a história até zerar. <b>🗺️ Mapa · Mundo Aberto</b> é explorar livre: os 9 reinos, <b>🔄 missões vivas que surgem nos mapas e renovam a cada 2 horas</b> (8 por reino; fez uma, outra surge no lugar), jogadores online e radar de vilão. Troca de modo nos botões no topo da aba Mapa.</p>
+ <p>🔄 <b>Missões vivas:</b> cada reino tem <b>8 missões espalhadas</b> (batalha, coleta, evento, elite e chefão) que <b>renovam a cada 2 horas</b> — a contagem regressiva fica no mapa. Completou uma, <b>outra surge no lugar</b> dentro do mesmo ciclo. Recompensa pelo multiplicador do reino, igual às outras batalhas de lá.</p>
  <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
  <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é direto na vida, baseado no <b>elemento do campeão</b> e escalando com a <b>raridade</b> dele (especial comum 200 até SSS 1000; carta de 10 = 70%, de 5 = 40%), crescendo com a margem do dado. A <b>energia guardada do defensor soma no dado de defesa</b> dele (metade, até +6) e o <b>escudo dele absorve — podendo anular —</b> o dano que passar; dano, escudo e bônus aparecem na carta antes de jogar. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
  <p>📊 <b>Dano do campeão por raridade</b> (carta 5⚡ / 10⚡ / ESPECIAL 12⚡, antes da margem do dado):<br>
@@ -4886,10 +5217,10 @@ $("#btnHow").addEventListener("click",showHow);
 
 /* ================= TUTORIAL GUIADO ================= */
 const TUT_STEPS=[
- {page:"mapa",sel:"#page-mapa .mapwrap",icon:"🗺️",title:"Bem-vindo a MUTANTIS!",
-  text:"Este é o <b>mundo aberto</b>: <b>9 reinos por elemento</b> (Terra, Vento, Telecinese, Fogo, Gelo, Raio, Maré Viva, Ônix Cósmico e a Capital), cada um com bairros, arena, loja, portal e quartel. Toque no mapa pra abrir e passe de <b>aba</b> entre os reinos (Capital primeiro, com a arte do mapa clássico); em cada mapa, toque numa missão, ponto fixo, vilão ou herói pra <b>andar até lá</b>. 🌀 Portal = viagem rápida entre reinos liberados. 🔒 Reino distante pede <b>nível + moedas</b> pra liberar, mas paga recompensas multiplicadas (até x8 no Ônix Cósmico). 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega!"},
- {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
-  text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
+ {page:"mapa",mode:"mapa",sel:"#page-mapa .mapwrap",icon:"🗺️",title:"Bem-vindo a MUTANTIS!",
+  text:"Este é o <b>mundo aberto</b>: <b>9 reinos por elemento</b> (Terra, Vento, Telecinese, Fogo, Gelo, Raio, Maré Viva, Ônix Cósmico e a Capital), cada um com bairros, arena, loja, portal e quartel. Toque no mapa pra abrir e passe de <b>aba</b> entre os reinos (Capital primeiro, com a arte do mapa clássico); em cada mapa, toque numa missão, ponto fixo, vilão ou herói pra <b>andar até lá</b>. 🌀 Portal = viagem rápida entre reinos liberados. 🔒 Reino distante pede <b>nível + moedas</b> pra liberar, mas paga recompensas multiplicadas (até x8 no Ônix Cósmico). 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega! E atenção: <b>🔄 missões vivas surgem nos mapas e renovam a cada 2 horas</b> (8 por reino; fez uma, outra surge no lugar) — a contagem fica no mapa."},
+ {page:"mapa",mode:"historia",sel:"#magicBook",icon:"📖",title:"Livro Mágico — Modo História",
+  text:"Este <b>livrozinho brilhante flutuando</b> abre o <b>📖 Modo História</b>: a campanha de <b>12 capítulos</b> com narrativa, missão por missão, chefões e recompensas — separado do <b>🗺️ Mapa · Mundo Aberto</b>, que é explorar os reinos livre. Troca de modo nos botões no topo da aba Mapa, ou toca no livro a qualquer hora."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
   text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡ que acumula até 12</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>. E cada campeão tem <b>3 cartas próprias 👑</b>: <b>5⚡ x3 usos, 10⚡ x2, ESPECIAL 12⚡ x1</b> — ataque <b>d100 × defesa d100</b>, só passa acima, <b>empate a defesa bloqueia</b>!"},
  {page:"colecao",sel:"#essenceBarAlbum",icon:"🌈",title:"Vantagem elemental!",
@@ -4913,7 +5244,7 @@ function startTutorial(manual){if(tutActive)return;
  if($("#splash").style.display!=="none"&&!S.player){/* da splash, entra primeiro */}
  tutActive=true;tutIdx=0;$("#tutorial").classList.add("on");showTutStep();sfx("coin")}
 function showTutStep(){const st=TUT_STEPS[tutIdx];if(!st){endTutorial();return}
- goPage(st.page);
+ goPage(st.page);if(st.mode)setMapMode(st.mode);
  $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
  setTimeout(()=>{const el=document.querySelector(st.sel);
   if(el){el.classList.add("tut-hl");el.scrollIntoView({behavior:"smooth",block:"start"})}},80);
