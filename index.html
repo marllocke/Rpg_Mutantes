@@ -57,7 +57,7 @@ img{display:block}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;background:linear-gradient(180deg,rgba(7,3,15,.96),rgba(7,3,15,.82));backdrop-filter:blur(12px);border-bottom:1px solid rgba(91,58,168,.5)}
 .hud{display:flex;align-items:center;gap:10px}
-.avatar{width:54px;height:54px;border-radius:16px;object-fit:cover;object-position:top;border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.18),0 8px 20px rgba(0,0,0,.5)}
+.avatar{cursor:pointer;width:54px;height:54px;border-radius:16px;object-fit:cover;object-position:top;border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.18),0 8px 20px rgba(0,0,0,.5)}
 .hud .who{flex:1;min-width:0}
 .hud .name{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hud .sub{font-size:11.5px;color:var(--muted);font-weight:700}
@@ -134,7 +134,7 @@ nav button.on{background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;box-
 .sheet{width:min(560px,100%);max-height:94vh;overflow-y:auto;background:linear-gradient(180deg,#22104a,#0d0522);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));animation:up .3s ease;position:relative}
 @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 .bigcard{position:relative;border-radius:22px;overflow:hidden;border:3px solid var(--tc,#fbbf24)}
-.bigcard>img{width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:top}
+.bigcard>img{cursor:pointer;width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:top}
 .bigcard .over{position:absolute;inset:auto 0 0 0;padding:64px 18px 16px;background:linear-gradient(180deg,transparent,rgba(7,3,15,.96) 55%)}
 .bigcard .hname{font-family:"Archivo Black";font-size:34px;text-transform:uppercase;line-height:1;text-shadow:0 4px 16px #000}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
@@ -215,7 +215,7 @@ input[type=password]{width:100%;border:1px solid var(--line);background:#120826;
 .acc-hero h3{margin:0 0 6px;font-size:22px;text-transform:uppercase}
 .acc-hero p{margin:0;color:#e9d5ff;font-size:13px;font-weight:600;max-width:300px;line-height:1.5}
 .acc-status{display:flex;gap:12px;align-items:center}
-.acc-status img{width:62px;height:62px;border-radius:16px;object-fit:cover;object-position:top;border:2px solid var(--gold)}
+.acc-status img{cursor:pointer;width:62px;height:62px;border-radius:16px;object-fit:cover;object-position:top;border:2px solid var(--gold)}
 .acc-form{display:grid;gap:10px}
 .acc-note{border:1px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.07);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:#fde68a}
 .acc-row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;background:linear-gradient(180deg,rgba(34,16,74,.9),rgba(18,8,40,.94));border:1px solid rgba(139,92,246,.42);border-radius:16px;padding:12px;margin-bottom:10px}
@@ -464,7 +464,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 <div id="app" style="display:none">
   <header>
     <div class="hud">
-      <img class="avatar" id="hudAvatar" src="assets/hero-kairo.jpg" alt="">
+      <img class="avatar" id="hudAvatar" src="assets/hero-kairo.jpg" alt="" title="✂️ Editar foto do personagem" onclick="editMyPhoto()">
       <div class="who">
         <div class="name" id="hudName">Kairo</div>
         <div class="sub" id="hudSub">Nv. 1 · Rank Comum</div>
@@ -484,7 +484,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <img src="assets/map-city.jpg" alt="Mapa da cidade">
       <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div></div>
       <div id="markers"></div>
-      <div class="player-dot" style="left:12%;bottom:24%"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
+      <div class="player-dot" style="left:12%;bottom:24%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
       <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
       <div class="compass">N</div>
     </div>
@@ -1737,7 +1737,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,photo:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1750,6 +1750,7 @@ function ensureCards(st){
   const pct=Math.round(Number(st.discountCoupon.pct)||0);
   st.discountCoupon=(pct>=10&&pct<=50)?{pct:pct,source:String(st.discountCoupon.source||"roleta")}:null;
  }else st.discountCoupon=null;
+ if(!(typeof st.photo==="string"&&st.photo.startsWith("data:image/")&&st.photo.length<900000))st.photo=null;
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
  if(!Array.isArray(st.starterCards))st.starterCards=[];
@@ -1862,6 +1863,7 @@ function syncSoundUI(){const on=!!(S&&S.sound);
 
 function myHeroes(){return[...S.owned.map(heroById).filter(Boolean),...S.custom]}
 function equippedHero(){return S.equipped?(heroById(S.equipped)||S.custom.find(h=>h.id===S.equipped)):null}
+function myPhoto(){if(S&&S.photo)return S.photo;const eq=equippedHero();return eq?eq.img:ASSETS["assets/hero-kairo.jpg"]}
 function playerStats(){const eq=equippedHero();const t=S.cardTier;const bonus=eq?Math.round(eq.power/4):0;
  return{for:52+t*7+bonus,agi:50+t*6+bonus,res:48+t*7+bonus,int:50+t*6+bonus}}
 function score(){return S.wins*120+S.chapters*300+myHeroes().length*90+S.cardTier*500+(S.player?S.player.level*200:0)+(S.pvpPoints||0)+((S.cardsOwned||[]).length*20)}
@@ -1881,7 +1883,7 @@ function cardHTML(h,opts={}){const t=TIERS[h.tier];const owned=S.owned.includes(
    <div class="foot"><span class="price">${owned?"✅ Seu":"🪙 "+fmt(h.cost)+(ESSENCE_HERO_COST[h.tier]?" + "+elById(h.element).icon+" "+ESSENCE_HERO_COST[h.tier]:"")}</span><span class="tag">${elById(h.element).icon} ${t.name}</span></div>
   </div></button>`}
 function renderHUD(){if(!S.player)return;const eq=equippedHero();
- $("#hudAvatar").src=eq?eq.img:ASSETS["assets/hero-kairo.jpg"];$("#dotMe").src=eq?eq.img:ASSETS["assets/hero-kairo.jpg"];
+ $("#hudAvatar").src=myPhoto();$("#dotMe").src=myPhoto();
  $("#hudName").textContent=S.player.name;
  $("#hudSub").textContent="Nv. "+S.player.level+" · Rank "+TIERS[S.cardTier].name+" · "+S.wins+" vitórias";
  $("#hudXp").style.width=Math.min(100,S.player.xp/(S.player.level*300)*100)+"%";
@@ -1942,15 +1944,15 @@ function renderShop(){
  $("#shopGrid").innerHTML=list.length?list.map(h=>cardHTML(h)).join(""):'<p class="muted">Nenhum herói encontrado.</p>'}
 function setFilter(f){shopFilter=f;renderShop()}
 function currentCardHTML(){const eq=equippedHero();const t=TIERS[S.cardTier];const st=playerStats();
- const img=eq?eq.img:ASSETS["assets/hero-kairo.jpg"];const el=eq?elById(eq.element):elById(S.player.element);
- return `<div class="bigcard" style="--tc:${t.color}"><img src="${img}" alt="">
+ const img=myPhoto();const el=eq?elById(eq.element):elById(S.player.element);
+ return `<div class="bigcard" style="--tc:${t.color}"><img src="${img}" alt="" title="✂️ Editar foto do personagem" onclick="editMyPhoto()">
   <div class="rank-seal" style="width:56px;height:56px;top:14px;left:14px"><b style="font-size:17px">${t.seal}</b></div>
   <div class="stars" style="font-size:19px;top:16px;right:16px">${starsTxt(S.cardStars)}</div>
   <div class="over"><div class="hname">${S.player.name}</div>
    <div class="gold" style="font-weight:900">${eq?eq.title:"O Mutante Desperto"} · Rank ${t.name}</div>
    <div style="margin-top:8px;font-weight:800">${el.icon} ${el.name}${S.cardIdentity?" · identidade: "+S.cardIdentity:""}</div>
    ${[["FOR",st.for],["AGI",st.agi],["RES",st.res],["INT",st.int]].map(([k,v])=>`<div class="stat" style="font-size:12px"><span>${k}</span><span class="bar"><i style="width:${Math.min(100,v)}%"></i></span><span>${v}</span></div>`).join("")}
-  </div></div>`}
+  </div></div><button class="btn ghost" style="width:100%;padding:11px;margin-top:10px" onclick="editMyPhoto()">✂️ Editar foto do personagem</button>`}
 function renderCollection(){if(!S.player){$("#curRank").textContent="";$("#currentCard").innerHTML='<div class="card"><p class="muted" style="margin:0">Crie seu mutante ou entre numa conta pra ver sua carta.</p></div>';$("#colCount").textContent="";$("#colGrid").innerHTML="";$("#evolveList").innerHTML="";renderCards();return}
  $("#curRank").textContent="Rank "+TIERS[S.cardTier].name;
  $("#currentCard").innerHTML=currentCardHTML();
@@ -2104,7 +2106,7 @@ function autoDeck(){
 function renderTeam(){if(!S.player){$("#teamList").innerHTML='<div class="card"><p class="muted" style="margin:0">Crie seu mutante ou entre numa conta pra montar sua equipe.</p></div>';$("#achList").innerHTML="";$("#achCount").textContent="";return}
  const eq=equippedHero();
  $("#teamList").innerHTML=`
-  <div class="rowitem"><img src="${eq?eq.img:ASSETS["assets/hero-kairo.jpg"]}" alt=""><div class="grow">
+  <div class="rowitem"><img src="${myPhoto()}" alt="" title="✂️ Editar foto do personagem" style="cursor:pointer" onclick="editMyPhoto()"><div class="grow">
    <b>${S.player.name} (você)</b><span class="small muted">${elById(eq?eq.element:S.player.element).icon} ${elById(eq?eq.element:S.player.element).name} · Nv. ${S.player.level} · Rank ${TIERS[S.cardTier].name}</span></div>
    <span class="tag" style="--tc:#fbbf24">LÍDER</span></div>
   <div class="rowitem"><img src="${S.coop&&S.coop.img?S.coop.img:ASSETS["assets/heroes/hero-014.jpg"]}" alt=""><div class="grow">
@@ -2141,6 +2143,7 @@ function openHero(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h)re
   <div style="margin-top:14px">${[["FORÇA",h.stats.for],["AGILIDADE",h.stats.agi],["RESISTÊNCIA",h.stats.res],["INTELIGÊNCIA",h.stats.int]]
    .map(([k,v])=>`<div class="stat" style="grid-template-columns:110px 1fr 34px;font-size:12px"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}</div>
   <div style="height:16px"></div>
+  ${S.custom.some(c=>c.id===id)?`<button class="btn ghost" style="width:100%;padding:11px;margin-bottom:10px" onclick="editHeroPhoto('${id}')">✂️ Editar foto</button>`:""}
   ${owned?`<button class="btn" style="width:100%" onclick="equipHero('${id}')">${equipped?"✅ Transformação equipada":"⚡ Equipar como transformação"}</button>`
    :(()=>{const gate=heroGate(h),cup=h.tier>=2?couponPct(S):0;
      const ec=discountedCost(ESSENCE_HERO_COST[h.tier]||0,cup),have=essenceOf(S,h.element);
@@ -2179,21 +2182,36 @@ document.addEventListener("change",e=>{
  if(e.target.id!=="customFile"||!e.target.files[0])return;
  const reader=new FileReader();
  reader.onload=()=>{const img=new Image();
-  img.onload=()=>{customImgOriginal=img;openPhotoEditor(img)};
+  img.onload=()=>{customImgOriginal=img;openPhotoEditor(img,"create")};
   img.onerror=()=>toast("⚠️ Não consegui abrir essa imagem");
   img.src=reader.result};
  reader.readAsDataURL(e.target.files[0]);
  e.target.value=""});
 function reopenPhotoEditor(){
- if(customImgOriginal)openPhotoEditor(customImgOriginal);
+ if(customImgOriginal)openPhotoEditor(customImgOriginal,"create");
  else toast("🖼️ Escolha uma imagem primeiro")}
+function loadPhotoSource(src,target){
+ const img=new Image();
+ img.onload=()=>openPhotoEditor(img,target);
+ img.onerror=()=>toast("⚠️ Não consegui abrir essa foto — escolha outra imagem");
+ img.src=src}
+function editMyPhoto(){
+ if(!S||!S.player){toast("🧬 Crie seu mutante primeiro");return}
+ const hud=$("#hudAvatar");
+ loadPhotoSource(S.photo||(hud&&hud.src)||myPhoto(),"player")}
+function editHeroPhoto(id){
+ const h=S.custom.find(c=>c.id===id);if(!h)return;
+ loadPhotoSource(h.img,"hero:"+id)}
+function removeMyPhoto(){
+ S.photo=null;save();renderAll();closeModal();sfx("click");
+ toast("↩️ Foto voltou pra arte do herói equipado")}
 /* ===== EDITOR DE FOTO do herói próprio =====
    Arrastar pra posicionar, pinça ou slider pra zoom (dá pra
    afastar até caber o corpo inteiro), girar, moldura 3:4 igual
    à carta. Confirmar salva cortado 600x800 leve. */
 let PE=null;
-function openPhotoEditor(img){
- PE={img:img,zoom:1,x:0,y:0,rot:0,pointers:new Map(),pinchDist:0};
+function openPhotoEditor(img,target){
+ PE={img:img,target:target||"create",zoom:1,x:0,y:0,rot:0,pointers:new Map(),pinchDist:0};
  openModal(`<h2 style="margin:4px 0">✂️ Ajustar foto do herói</h2>
  <p class="small muted" style="margin:0 0 12px;line-height:1.55">Arraste a foto pra posicionar, use <b>pinça</b> ou o <b>slider</b> pra aproximar/afastar — afastando até o fim cabe o <b>corpo inteiro</b> na moldura da carta.</p>
  <div class="photo-stage" id="photoStage">
@@ -2210,10 +2228,22 @@ function openPhotoEditor(img){
   <button class="btn ghost" style="padding:11px" onclick="photoFitBody()">🧍 Corpo inteiro</button>
   <button class="btn ghost" style="padding:11px" onclick="photoRotate(90)">↻ Girar</button>
  </div>
+ <label class="btn purple" style="display:block;text-align:center;padding:12px;margin-bottom:10px">🖼️ Trocar imagem<input type="file" id="photoReplaceFile" accept="image/*" hidden></label>
+ ${PE.target==="player"&&S.photo?'<button class="btn ghost" style="width:100%;padding:11px;margin-bottom:10px" onclick="removeMyPhoto()">↩️ Voltar pra foto do herói equipado</button>':""}
  <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
   <button class="btn ghost" style="padding:13px" onclick="closeModal()">Cancelar</button>
   <button class="btn" style="padding:13px" onclick="confirmPhoto()">✅ Usar esta foto</button>
  </div>`);
+ const rf=$("#photoReplaceFile");
+ if(rf)rf.addEventListener("change",()=>{
+  const f=rf.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=()=>{const ni=new Image();
+   ni.onload=()=>{if(PE&&PE.target==="create")customImgOriginal=ni;
+    openPhotoEditor(ni,PE?PE.target:"create")};
+   ni.onerror=()=>toast("⚠️ Não consegui abrir essa imagem");
+   ni.src=reader.result};
+  reader.readAsDataURL(f)});
  const stage=$("#photoStage"),im=$("#photoImg");
  im.src=img.src;
  const W=stage.clientWidth,H=stage.clientHeight;
@@ -2270,7 +2300,23 @@ function confirmPhoto(){
  const s=PE.baseScale*PE.zoom*k;
  ctx.scale(s,s);
  ctx.drawImage(PE.img,-PE.img.naturalWidth/2,-PE.img.naturalHeight/2);
- customImgData=c.toDataURL("image/jpeg",.82);
+ const data=c.toDataURL("image/jpeg",.82);
+ const target=PE.target||"create";
+ if(target==="player"){
+  S.photo=data;
+  const eq=equippedHero();
+  if(eq&&S.custom.some(h=>h.id===eq.id))eq.img=data;
+  save();renderAll();closeModal();sfx("coin");
+  toast("✅ Foto do personagem atualizada em todo o jogo!");
+  return}
+ if(target.startsWith("hero:")){
+  const h=S.custom.find(x=>x.id===target.slice(5));
+  if(h){h.img=data;if(S.equipped===h.id)S.photo=data}
+  save();renderAll();closeModal();sfx("coin");
+  toast("✅ Foto do herói atualizada!");
+  if(h)openHero(h.id);
+  return}
+ customImgData=data;
  const p=$("#customPreview");
  if(p){p.src=customImgData;p.style.display="block"}
  const b=$("#customEditBtn");if(b)b.style.display="block";
@@ -2301,6 +2347,7 @@ async function hashPin(pin,salt){
   return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}}catch(e){}
  return fnv(salt+":"+pin)+fnv(pin+":"+salt)}
 function accountAvatar(st){if(!st)return"assets/hero-kairo.jpg";
+ if(st.photo)return st.photo;
  if(st.equipped){const h=heroById(st.equipped)||(st.custom||[]).find(c=>c.id===st.equipped);if(h)return h.img}
  return"assets/hero-kairo.jpg"}
 function renderAccount(){const box=$("#accStatus");if(!box)return;
@@ -2308,7 +2355,7 @@ function renderAccount(){const box=$("#accStatus");if(!box)return;
  $("#accBadge").textContent=acc?"logado":"convidado";
  $("#accCreateWrap").style.display=acc?"none":"block";
  if(acc){const st=acc.state||S;
-  box.innerHTML=`<div class="acc-status"><img src="${accountAvatar(st)}" alt="">
+  box.innerHTML=`<div class="acc-status"><img src="${accountAvatar(st)}" alt="" title="✂️ Editar foto do personagem" onclick="editMyPhoto()">
    <div class="grow" style="flex:1"><b style="font-size:17px">${esc(acc.name)}</b><br>
    <span class="small muted">${S.player?esc(S.player.name)+" · Nv. "+S.player.level+" · Rank "+TIERS[S.cardTier].name:"sem mutante criado ainda"} · 🪙 ${fmt(S.coins)} · ${myHeroes().length} heróis</span><br>
    <span class="small green" style="font-weight:900">✅ Progresso salvando automaticamente nesta conta</span></div></div>
@@ -2317,14 +2364,15 @@ function renderAccount(){const box=$("#accStatus");if(!box)return;
     <button class="btn ghost" onclick="logoutAccount()">🚪 Sair da conta</button>
    </div>`;
  }else{
-  box.innerHTML=`<div class="acc-status"><img src="${accountAvatar(S)}" alt="">
+  box.innerHTML=`<div class="acc-status"><img src="${accountAvatar(S)}" alt="" title="✂️ Editar foto do personagem" onclick="editMyPhoto()">
    <div style="flex:1"><b style="font-size:17px">Modo convidado</b><br>
    <span class="small muted">${S.player?esc(S.player.name)+" · Nv. "+S.player.level+" · 🪙 "+fmt(S.coins):"Nenhum mutante criado ainda"} — progresso salvo só neste aparelho, sem PIN.</span><br>
    <span class="small gold" style="font-weight:900">Crie uma conta abaixo pra proteger e separar seu perfil.</span></div></div>`;
  }
+ if(S.player)box.innerHTML+='<button class="btn ghost" style="width:100%;padding:11px;margin-top:12px" onclick="editMyPhoto()">✂️ Editar foto do personagem</button>';
  const list=Object.values(ACC.accounts).sort((a,b)=>(b.lastPlayed||0)-(a.lastPlayed||0));
  $("#accList").innerHTML=list.length?list.map(a=>{const st=a.state||{};const me=ACC.currentId===a.id;
-  return `<div class="acc-row" style="${me?"border-color:var(--gold)":""}"><img src="${accountAvatar(st)}" alt="">
+  return `<div class="acc-row" style="${me?"border-color:var(--gold)":""}"><img src="${accountAvatar(st)}" alt="" ${me?'title="✂️ Editar foto do personagem" style="cursor:pointer" onclick="editMyPhoto()"' :""}>
    <div><b>${esc(a.name)} ${me?'<span class="tag" style="--tc:#fbbf24">ATUAL</span>':""}</b><br>
    <span class="small muted">${st.player?esc(st.player.name)+" · Nv. "+st.player.level:"sem mutante"} · 🪙 ${fmt(st.coins||0)} · ${(st.owned||[]).length+(st.custom||[]).length} heróis</span></div>
    ${me?"":`<div class="login-line"><input type="password" id="accPin-${a.id}" placeholder="PIN" maxlength="12" autocomplete="current-password">
@@ -3074,7 +3122,7 @@ function setupLiveBattle(state){if(!state||!Array.isArray(state.fighters)||state
   fighters:fighters,boss:boss,meId:meF.id,allyId:otherF.id,turnId:state.turnId,seq:0,lastSeq:0,rewarded:false,
   foe:{name:enemyF.name,img:state.mode==="coop"?ASSETS["assets/villain-dreadtal.jpg"]:heroImgByIndex(enemyF.hero_index),element:enemyF.element},
   level:enemyF.level,coins:state.mode==="coop"?320:220,xp:state.mode==="coop"?220:160,round:1,busy:true,defending:false,transformed:false,
-  me:{name:meF.name,img:eq?eq.img:heroImgByIndex(meF.hero_index),el:myEl,hp:meF.hp,maxHp:meF.maxHp,pe:100,stats:meF.stats,atk:myEl.atk,special:myEl.special},
+  me:{name:meF.name,img:myPhoto(),el:myEl,hp:meF.hp,maxHp:meF.maxHp,pe:100,stats:meF.stats,atk:myEl.atk,special:myEl.special},
   enemy:{name:enemyF.name,img:state.mode==="coop"?ASSETS["assets/villain-dreadtal.jpg"]:heroImgByIndex(enemyF.hero_index),el:foeEl,
    hp:enemyF.hp,maxHp:enemyF.maxHp,pe:100,stats:enemyF.stats,def:11+Math.floor(enemyF.stats.agi/18)+enemyF.tier}};
  $("#bBg").src=state.mode==="coop"?ASSETS["assets/battle-city.jpg"]:ASSETS["assets/battle-arena.jpg"];
@@ -3229,7 +3277,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  const st=playerStats();
  const isBoss=opts.boss!==undefined||!!(opts.chapter&&opts.chapter.boss)||!!(opts.zone&&opts.zone.boss);
  B={opts,foe,level,coins,xp,round:1,busy:false,defending:false,transformed:false,mode:opts.pvp?"pvp":"pve",pvp:opts.pvp||null,
-  me:{name:S.player.name,img:eq?eq.img:ASSETS["assets/hero-kairo.jpg"],el,tier:S.cardTier,
+  me:{name:S.player.name,img:myPhoto(),el,tier:S.cardTier,
    hp:600+S.player.level*55+S.cardTier*130,pe:100,stats:st,atk:el.atk,special:el.special},
   enemy:opts.pvp?{name:foe.name,img:foe.img,el:elById(foe.element),stats:opts.pvp.stats,level:level,boss:false,
    hp:900+opts.pvp.stats.res*6+level*45,pe:100,def:11+Math.floor(opts.pvp.stats.agi/18)+opts.pvp.tier}
