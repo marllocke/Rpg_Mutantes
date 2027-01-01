@@ -1710,19 +1710,32 @@ function startCardTurn(B,rng){
    d100 — ataque só passa se for ACIMA; empate é da defesa (bloqueia). */
 const ENERGY_CAP=12;
 const CHAMP_SLOTS=[
- {cost:5,uses:3,base:190,perMargin:3,label:"Carta do Campeão"},
+ {cost:5,uses:3,base:200,perMargin:3,label:"Carta do Campeão"},
  {cost:10,uses:2,base:340,perMargin:4,label:"Carta do Campeão"},
  {cost:12,uses:1,base:520,perMargin:5,label:"ESPECIAL DO CAMPEÃO",special:true}];
+/* Dano escala com a raridade/nível do campeão: comum = base cheia
+   (~200 de dano direto na carta de 5⚡), SSS quase triplica. */
+const CHAMP_RARITY_MULT=[1,1.25,1.55,1.9,2.3,2.8];
 function championCardsFor(champ){
  const nm=(champ&&champ.name)||"Campeão";
  const el=(champ&&champ.el)||elById("raio");
+ const tier=Math.max(0,Math.min(5,Math.round(Number(champ&&champ.tier)||0)));
+ const mult=CHAMP_RARITY_MULT[tier],rarName=TIERS[tier].name;
+ const mk=(slot,name,icon,extra)=>{
+  const def=CHAMP_SLOTS[slot];
+  const base=Math.round(def.base*mult),per=Math.max(1,Math.round(def.perMargin*mult));
+  return {slot:slot,cost:def.cost,uses:def.uses,special:!!def.special,name:name,icon:icon,
+   element:el.id,tier:tier,rarity:rarName,baseDamage:base,perMargin:per,
+   effect:el.icon+" "+el.name+" · "+rarName+". Ataque d100 × Defesa d100 (+energia dele). Passou, ~"+base+" de dano direto na vida (+margem). Empate/escudo bloqueia."+(extra||"")}};
  return [
-  {slot:0,cost:5,uses:3,name:"Golpe de "+nm,icon:"👑",element:el.id,
-   effect:"Ataque d100 × Defesa d100. Passou, causa 190+ de dano. Empate a defesa bloqueia."},
-  {slot:1,cost:10,uses:2,name:"Fúria de "+nm,icon:"🔥",element:el.id,
-   effect:"Ataque d100 × Defesa d100. Passou, causa 340+ de dano. Empate a defesa bloqueia."},
-  {slot:2,cost:12,uses:1,special:true,name:"Juízo Final de "+nm,icon:"🌌",element:el.id,
-   effect:"ESPECIAL: Ataque d100 × Defesa d100. Passou, causa 520+ de dano e status. Empate a defesa bloqueia."}];
+  mk(0,"Golpe de "+nm,"👑"),
+  mk(1,"Fúria de "+nm,"🔥"),
+  mk(2,"Juízo Final de "+nm,"🌌"," Aplica status do elemento.")];
+}
+/* Energia guardada do defensor vira bônus no dado de defesa
+   (metade da energia, teto +6); escudo absorve o que passar. */
+function championDefenseBonus(defenderEnergy){
+ return Math.min(6,Math.floor(Math.max(0,defenderEnergy||0)/2));
 }
 function championDicePass(atk,def){return atk>def}
 function playChampionCore(B,side,slot,rolls,rng){
@@ -1736,20 +1749,22 @@ function playChampionCore(B,side,slot,rolls,rng){
  if(isMe)B.energy-=def.cost;else B.eenergy-=def.cost;
  const card=(isMe?B.champCardsMe:B.champCardsFoe)[slot];
  const atkRoll=rolls&&rolls.atk?rolls.atk:1+Math.floor(rng()*100);
- const defRoll=rolls&&rolls.def?rolls.def:1+Math.floor(rng()*100);
+ const defBase=rolls&&rolls.def?rolls.def:1+Math.floor(rng()*100);
+ const defBonus=championDefenseBonus(isMe?B.eenergy:B.energy);
+ const defRoll=defBase+defBonus;
  const passed=championDicePass(atkRoll,defRoll);
  const attacker=isMe?B.me:B.enemy,defender=isMe?B.enemy:B.me;
  const ev={card:card,champion:true,slot:slot,dmg:0,crit:false,hit:passed,heal:0,
-  atkRoll:atkRoll,defRoll:defRoll,log:""};
+  atkRoll:atkRoll,defRoll:defRoll,defBase:defBase,defBonus:defBonus,log:""};
  if(isMe)B.statsDelta.cardsPlayed++;
  if(!passed){
-  ev.log="👑 "+card.name+"! 🎲 Ataque "+atkRoll+" × Defesa "+defRoll+
+  ev.log="👑 "+card.name+"! 🎲 Ataque "+atkRoll+" × Defesa "+defBase+(defBonus?"+"+defBonus+"⚡="+defRoll:"")+
    (atkRoll===defRoll?" — EMPATE! A defesa ganha e BLOQUEIA tudo!":" — a defesa de "+defender.name+" bloqueou!");
   return ev;
  }
  const margin=atkRoll-defRoll;
  const m=elementMatchup(card.element,(isMe?B.enemy.el:B.me.el).id);ev.matchup=m;
- let dmg=def.base+margin*def.perMargin;
+ let dmg=(card.baseDamage||def.base)+margin*(card.perMargin||def.perMargin);
  dmg*=m.mult*fieldMult(B,card.element);
  if(isMe)dmg*=1+B.buff*0.25+B.vuln*0.22-B.meWeak*0.12;
  else dmg*=(0.82+Math.min(B.enemy.level||1,10)*0.02)*(1+B.ebuff*0.22+B.meVuln*0.2-B.weak*0.13);
@@ -1765,7 +1780,7 @@ function playChampionCore(B,side,slot,rolls,rng){
   B.me.hp-=dmg;
  }
  ev.dmg=dmg;
- ev.log="👑 "+card.name+"! 🎲 Ataque "+atkRoll+" × Defesa "+defRoll+" — PASSOU por "+margin+"! -"+dmg+" PV em "+defender.name+(ev.crit?" CRÍTICO DE CAMPEÃO!":"")+(ev.absorbed?" (escudo absorveu "+ev.absorbed+")":"");
+ ev.log="👑 "+card.name+"! 🎲 Ataque "+atkRoll+" × Defesa "+defBase+(defBonus?"+"+defBonus+"⚡="+defRoll:"")+" — PASSOU por "+margin+"! -"+dmg+" PV em "+defender.name+(ev.crit?" CRÍTICO DE CAMPEÃO!":"")+(ev.absorbed?(dmg<=0?" (🛡️ escudo ANULOU o dano!)":" (🛡️ escudo absorveu "+ev.absorbed+")"):"");
  if(def.special&&defender.hp>0){
   const t=applyElementStatus(B,isMe?"foe":"me",card.element,rng,true);
   if(t){ev.statusApplied=t;ev.log+=" "+t}
@@ -1790,7 +1805,8 @@ function newCardBattleState(o){
   field:o.field||null,statusMe:{},statusFoe:{},turnElements:[],eTurnElements:[],statusLogs:[],
   me:o.me,enemy:o.enemy,statsDelta:{crits:0,cardsPlayed:0},
   champUsesMe:[3,2,1],champUsesFoe:[3,2,1],
-  champCardsMe:championCardsFor(o.me),champCardsFoe:championCardsFor(o.enemy)};
+  champCardsMe:championCardsFor(Object.assign({},o.me,{tier:o.champTierMe!=null?o.champTierMe:(o.me&&o.me.tier)})),
+  champCardsFoe:championCardsFor(Object.assign({},o.enemy,{tier:o.champTierFoe!=null?o.champTierFoe:Math.min(5,Math.floor(((o.enemy&&o.enemy.level)||1)/4)+((o.enemy&&o.enemy.boss)?1:0))}))};
  drawEnemyHand(B,4,o.rng);
  startCardTurn(B,o.rng);
  return B;
@@ -2519,8 +2535,8 @@ function openHero(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h)re
    <div class="box"><b style="color:#7dd3fc">⚔️ Golpes</b>${h.atk} (12 PE)<br>${h.special} (24 PE)</div>
   </div>
   <div class="box" style="margin-top:10px"><b class="gold">👑 Cartas do Campeão de ${h.name}</b><br>
-  ${championCardsFor({name:h.name,el:el}).map(c=>c.icon+" <b>"+esc(c.name)+"</b> · "+c.cost+"⚡ · "+c.uses+" uso(s) por batalha").join("<br>")}
-  <br><span class="small muted">Ataque d100 × Defesa d100 — só passa acima; empate a defesa bloqueia. Energia acumula até 12.</span></div>
+  ${championCardsFor({name:h.name,el:el,tier:h.tier}).map(c=>c.icon+" <b>"+esc(c.name)+"</b> · "+c.cost+"⚡ · "+c.uses+" uso(s) · 💥 ~"+c.baseDamage+" de dano "+el.icon).join("<br>")}
+  <br><span class="small muted">Baseada no elemento ${el.icon} ${el.name}; dano escala com a raridade (comum ~200 na de 5⚡). Ataque d100 × Defesa d100 + energia do defensor — só passa acima; empate bloqueia e escudo absorve/anula. Energia acumula até 12.</span></div>
   <div style="margin-top:14px">${[["FORÇA",h.stats.for],["AGILIDADE",h.stats.agi],["RESISTÊNCIA",h.stats.res],["INTELIGÊNCIA",h.stats.int]]
    .map(([k,v])=>`<div class="stat" style="grid-template-columns:110px 1fr 34px;font-size:12px"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}</div>
   <div style="height:16px"></div>
@@ -4374,7 +4390,9 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
   :opts.mission?ELEMENTS[(opts.mission.chapter-1)%ELEMENTS.length].id
   :opts.chapter?ELEMENTS[(opts.chapter.n-1)%ELEMENTS.length].id
   :opts.pvp?null:foe.element;
- Object.assign(B,newCardBattleState({deckIds:S.deck.slice(),me:B.me,enemy:B.enemy,myDef:12+S.cardTier,field:fieldEl}));
+ Object.assign(B,newCardBattleState({deckIds:S.deck.slice(),me:B.me,enemy:B.enemy,myDef:12+S.cardTier,field:fieldEl,
+  champTierMe:Math.max(S.cardTier,eq?eq.tier:0),
+  champTierFoe:opts.pvp?opts.pvp.tier:undefined}));
  $("#bBg").src=bg;
  $("#actorMeImg").src=B.me.img;$("#plateMeImg").src=B.me.img;
  $("#actorFoeImg").src=foe.img;$("#plateFoeImg").src=foe.img;
@@ -4441,7 +4459,7 @@ function renderBattle(){if(!B)return;
     <span class="ch-cost">${c.cost}</span><span class="ch-uses">usos ${uses}/${CHAMP_SLOTS[i].uses}</span>
     <img src="${B.me.img}" alt="">
     <div class="ch-body"><div class="ch-name">${c.icon} ${esc(c.name)}</div>
-    <div class="ch-sub">${c.special?"🌌 ESPECIAL · ":""}${c.cost}⚡ · ${uses>0?uses+" uso(s) restante(s)":"SEM USOS"}<br>${esc(c.effect)}</div></div></button>`}).join("")}</div>
+    <div class="ch-sub">${c.special?"🌌 ESPECIAL · ":""}${c.cost}⚡ · ${uses>0?uses+" uso(s) restante(s)":"SEM USOS"}<br>💥 ~${c.baseDamage} dano · ${elById(c.element).icon} ${elById(c.element).name} ${c.rarity}<br>🛡️ escudo dele: ${B.eshield||0} · defesa dele +${championDefenseBonus(B.eenergy)}⚡<br>${esc(c.effect)}</div></div></button>`}).join("")}</div>
   <div class="small muted" style="text-align:center;margin-top:5px;font-weight:800">👑 ${esc(B.enemy.name)} também tem as dele: 5⚡ usos ${B.champUsesFoe[0]}/3 · 10⚡ usos ${B.champUsesFoe[1]}/2 · 12⚡ ESPECIAL usos ${B.champUsesFoe[2]}/1 · energia dele ${B.eenergy||0}/12</div>
   <div class="hand-fan">${B.hand.map((id,i)=>abilityCardHTML(cardById(id),{hand:true,index:i,energy:B.busy?0:B.energy})).join("")||
    '<p class="muted" style="font-weight:900">Mão vazia — encerre o turno pra comprar 4 cartas.</p>'}</div>
@@ -4827,7 +4845,7 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir os mapas dos reinos e passe de aba entre eles: Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
  <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
- <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é pesado e cresce com a margem. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
+ <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é direto na vida, baseado no <b>elemento do campeão</b> e escalando com a <b>raridade</b> dele (comum ~200 na carta de 5⚡, SSS quase o triplo), crescendo com a margem do dado. A <b>energia guardada do defensor soma no dado de defesa</b> dele (metade, até +6) e o <b>escudo dele absorve — podendo anular —</b> o dano que passar; dano, escudo e bônus aparecem na carta antes de jogar. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ que acumula até 12, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
  <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
  <button class="btn purple" style="width:100%;padding:11px" onclick="showElementChart()">🌈 Ver tabela de vantagens</button>
