@@ -2,483 +2,886 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marllocke XAUBOT — Sinal de Ouro XAU/USD</title>
-<meta name="description" content="Sinais de ouro XAU/USD box + fluxo + TMA, com entrada, stop, TP1 e TP2. Estudo/simulação, sem promessa de lucro.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120826">
+<title>MUTANTIS — RPG de Super-Heróis Mutantes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#060504; --panel:#0e0d0a; --panel2:#12100b; --line:#3d3117; --line2:#58451c;
-  --gold:#d9a93f; --gold2:#f3d27a; --gold3:#a97c22; --txt:#f5f1e6; --mut:#b8ad94; --dim:#8d8268;
-  --green:#2ee06f; --greenbg:linear-gradient(180deg,#57f08d,#22c55e); --red:#ff4d4d;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{background:
-  radial-gradient(900px 500px at 85% -5%,rgba(217,169,63,.16),transparent 60%),
-  radial-gradient(700px 500px at 0% 30%,rgba(217,169,63,.08),transparent 60%),
-  var(--bg);
-  color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  -webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1240px;margin:0 auto;padding:0 22px 40px}
-/* ===== NAV (igual ao mockup) ===== */
-nav{display:flex;align-items:center;gap:34px;padding:20px 0 18px;border-bottom:1px solid rgba(217,169,63,.18)}
-.logo{display:flex;align-items:center;gap:12px}
-.logo svg{width:44px;height:44px;flex:none}
-.logo .nome{font-weight:800;letter-spacing:.14em;font-size:19px;line-height:1.05}
-.logo .sub{letter-spacing:.62em;font-size:11px;color:var(--gold2);font-weight:600}
-.menu{display:flex;gap:30px;margin-left:auto;font-size:15px;color:#e8e0ca}
-.menu a{padding:6px 2px}
-.menu a.ativo{color:var(--gold2);border-bottom:2px solid var(--gold)}
-.menu a:hover{color:var(--gold2)}
-.pill-mercado{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:999px;
-  padding:8px 14px;font-size:11px;letter-spacing:.12em;font-weight:700;color:#e8e0ca;white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--gold3));color:#1c1403;
-  font-weight:800;border-radius:10px;padding:12px 20px;font-size:15px;display:inline-flex;gap:9px;align-items:center;
-  box-shadow:0 6px 24px rgba(217,169,63,.28);white-space:nowrap}
-.btn-gold:hover{filter:brightness(1.07)}
-/* ===== LAYOUT PRINCIPAL ===== */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;margin-top:26px;align-items:start}
-.tag{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line2);border-radius:999px;
-  padding:6px 13px;font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--gold2);background:rgba(217,169,63,.07)}
-h1{font-size:clamp(38px,4.6vw,58px);line-height:1.04;font-weight:800;letter-spacing:-.01em;margin:16px 0 12px}
-h1 em{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:600;
-  background:linear-gradient(180deg,var(--gold2),var(--gold3));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{color:var(--mut);font-size:17px;line-height:1.5;max-width:520px}
-/* ===== CARD DO SINAL ===== */
-.card{position:relative;border:1px solid var(--line2);border-radius:20px;padding:24px;margin-top:24px;overflow:hidden;
-  background:linear-gradient(160deg,#14110a,#0b0a07 55%,#100d07);box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(243,210,122,.14)}
-.card .candles{position:absolute;right:0;top:0;width:62%;height:210px;opacity:.85;pointer-events:none;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
-.card-top{position:relative;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.ativo{display:flex;gap:14px;align-items:center}
-.ativo .barras{font-size:34px;line-height:1}
-.ativo h2{font-size:32px;font-weight:800;letter-spacing:.01em}
-.ativo p{color:var(--mut);font-size:14px;margin-top:2px}
-.atualizado{color:var(--mut);font-size:13px;display:flex;gap:7px;align-items:center;height:fit-content}
-.lados{position:relative;display:flex;gap:14px;align-items:stretch;margin-top:22px;flex-wrap:wrap}
-.lado{border-radius:12px;padding:14px 26px;text-align:center;min-width:190px}
-.lado b{font-size:21px;letter-spacing:.06em;display:block}
-.lado span{font-size:10px;letter-spacing:.18em;font-weight:700}
-.lado.compra{border:1px solid rgba(46,224,111,.35);color:#7ddb9a;background:rgba(46,224,111,.05)}
-.lado.venda{background:linear-gradient(180deg,#ff7a6b,#e5322d);color:#fff;box-shadow:0 10px 30px rgba(229,50,45,.35)}
-.preco{margin-left:auto;text-align:right;align-self:center}
-.preco b{font-size:38px;font-weight:800}
-.preco span{display:block;color:var(--mut);font-size:12px;letter-spacing:.14em;margin-top:2px}
-.niveis{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
-.nivel{border:1px solid rgba(217,169,63,.25);border-radius:14px;padding:16px;background:rgba(0,0,0,.35)}
-.nivel label{font-size:11px;letter-spacing:.16em;color:var(--mut);font-weight:700;display:flex;gap:7px;align-items:center}
-.nivel b{display:block;font-size:27px;margin-top:7px;font-weight:800}
-.nivel small{color:var(--dim);font-size:12px}
-.nivel.stop b{color:var(--red)} .nivel.tp b{color:var(--green)}
-.regua{margin-top:22px}
-.regua .trilho{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold) 42%,var(--gold2) 68%,var(--green))}
-.regua .rotulos{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.16em;color:var(--mut);font-weight:700;margin-top:8px}
-.regua .rotulos .r-stop{color:var(--red)} .regua .rotulos .r-tp{color:var(--green)}
-.acoes{display:flex;gap:14px;justify-content:center;margin-top:22px;flex-wrap:wrap}
-.btn-grupo{background:linear-gradient(180deg,#f3d27a,#d9a93f 55%,#a97c22);color:#1c1403;font-weight:800;border-radius:10px;padding:12px 22px;font-size:15px;display:inline-flex;gap:9px;align-items:center;box-shadow:0 6px 24px rgba(217,169,63,.28)}
-#alerta-status{text-align:center;color:var(--mut);font-size:13px;margin-top:12px;line-height:1.5}
-#novo-sinal{display:none;margin-top:16px;border:1px solid var(--green);background:rgba(46,224,111,.12);color:#b9f5cb;border-radius:12px;padding:14px 18px;font-weight:700;text-align:center}
-#novo-sinal.mostrar{display:block;animation:pulsa 1s ease-in-out 6}
-@keyframes pulsa{50%{box-shadow:0 0 0 6px rgba(46,224,111,.18)}}
-.btn-outline{border:1px solid var(--line2);border-radius:10px;padding:12px 22px;font-weight:700;font-size:15px;color:#efe6cd;background:rgba(217,169,63,.05)}
-.btn-outline:hover{border-color:var(--gold)}
-/* ===== COLUNA DIREITA ===== */
-.side{display:grid;gap:18px}
-.panel{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(170deg,var(--panel2),var(--panel))}
-.panel h3{font-size:15px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.panel h3 .info{color:var(--dim);border:1px solid var(--line);border-radius:50%;width:18px;height:18px;
-  display:inline-flex;align-items:center;justify-content:center;font-size:11px}
-.donut{display:flex;justify-content:center;margin:14px 0 6px;position:relative}
-.donut .centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.donut .centro b{font-size:40px;font-weight:800}
-.donut .centro span{color:var(--mut);font-size:13px}
-.panel .nota{text-align:center;color:var(--mut);font-size:13px}
-.barrinhas{display:flex;gap:3px;align-items:flex-end;height:34px;margin:14px 4px 8px}
-.barrinhas i{flex:1;border-radius:2px 2px 0 0;background:var(--green);opacity:.85}
-.barrinhas i.stop{background:var(--red)}
-.legenda{display:flex;justify-content:center;gap:26px;font-size:12px;color:var(--mut)}
-.legenda i{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
-.placar{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-top:16px}
-.placar b{font-size:30px;display:flex;align-items:center;justify-content:center;gap:8px}
-.placar span{color:var(--mut);font-size:12px;display:block;margin-top:3px}
-.placar .ok{color:var(--green)} .placar .bad{color:var(--red)} .placar .trofeu{color:var(--gold2)}
-.mini{margin-top:16px;border-top:1px solid rgba(217,169,63,.15)}
-.mini .linha{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid rgba(217,169,63,.12);font-size:14px}
-.mini .hora{color:var(--mut);font-size:12px;line-height:1.35;min-width:52px}
-.mini .hora b{display:block;color:var(--txt);font-size:13px}
-.mini .res{margin-left:auto;font-weight:800;border-radius:7px;padding:4px 9px;font-size:13px}
-.res.pos{color:var(--green);background:rgba(46,224,111,.12)} .res.neg{color:var(--red);background:rgba(255,77,77,.12)}
-/* ===== HISTÓRICO ===== */
-.hist{margin-top:38px}
-.hist-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
-.hist h2{font-size:27px;font-weight:800}
-.hist .ver{color:var(--gold2);font-size:14px;font-weight:600;white-space:nowrap}
-table{width:100%;border-collapse:collapse;margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
-th,td{padding:15px 18px;text-align:left;font-size:15px;border-bottom:1px solid rgba(217,169,63,.13)}
-th{font-size:11px;letter-spacing:.14em;color:var(--mut);background:rgba(217,169,63,.05)}
-tr:last-child td{border-bottom:none}
-td.compra{color:var(--green);font-weight:700} td.venda{color:var(--red);font-weight:700}
-.badge{font-weight:800;font-size:12px;border-radius:7px;padding:5px 11px;border:1px solid}
-.badge.tp{color:var(--green);border-color:rgba(46,224,111,.5);background:rgba(46,224,111,.1)}
-.badge.stop{color:var(--red);border-color:rgba(255,77,77,.5);background:rgba(255,77,77,.1)}
-.obs{color:var(--dim);font-size:13px;margin-top:12px;line-height:1.55}
-.badge.aberto{color:var(--gold2);border-color:rgba(217,169,63,.55);background:rgba(217,169,63,.1)}
-.hist-scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:16px;margin-top:16px}
-.hist-scroll table{margin-top:0;border:none;border-radius:0}
-.hist-scroll thead th{position:sticky;top:0;background:#14110a;z-index:1}
-button.btn-outline{cursor:pointer;font-family:inherit}
-.modal-fundo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50;padding:18px;overflow:auto}
-.modal-fundo.aberto{display:flex;align-items:flex-start;justify-content:center}
-.modal{max-width:680px;width:100%;margin:4vh auto;border:1px solid var(--line2);border-radius:20px;padding:26px;
-  background:linear-gradient(160deg,#171208,#0c0a06);box-shadow:0 30px 80px rgba(0,0,0,.7)}
-.modal h2{font-size:26px;margin:6px 0 4px}
-.modal .fechar{float:right;background:none;border:1px solid var(--line2);color:var(--txt);border-radius:9px;
-  width:38px;height:38px;font-size:18px;cursor:pointer}
-.modal .grade{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.modal .item{border:1px solid rgba(217,169,63,.25);border-radius:13px;padding:14px;background:rgba(0,0,0,.35)}
-.modal .item label{font-size:10px;letter-spacing:.16em;color:var(--mut);font-weight:800}
-.modal .item b{display:block;font-size:18px;margin-top:5px}
-.modal .item p,.modal .leitura{color:var(--mut);font-size:14px;line-height:1.6;margin-top:4px}
-.modal .leitura{border-top:1px solid rgba(217,169,63,.18);padding-top:14px}
-@media(max-width:640px){.modal .grade{grid-template-columns:1fr}}
-/* ===== PLANOS (banner do mockup) ===== */
-.banner{margin-top:34px;border:1px solid var(--line2);border-radius:20px;padding:28px;
-  background:radial-gradient(600px 260px at 12% 0%,rgba(217,169,63,.18),transparent 60%),linear-gradient(160deg,#171208,#0c0a06);
-  display:grid;grid-template-columns:1.1fr 1.6fr;gap:28px;align-items:center}
-.banner .coroa{font-size:44px}
-.banner h2{font-size:30px;line-height:1.15;font-weight:800}
-.banner p{color:var(--mut);margin-top:9px;line-height:1.55;font-size:15px}
-.planos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.plano{border:1px solid var(--line);border-radius:16px;padding:20px;background:rgba(0,0,0,.4);text-align:left}
-.plano.destaque{border-color:var(--gold);box-shadow:0 0 0 1px rgba(217,169,63,.35),0 16px 40px rgba(0,0,0,.5)}
-.plano label{font-size:11px;letter-spacing:.16em;color:var(--gold2);font-weight:800}
-.plano b{display:block;font-size:31px;margin:9px 0 3px}
-.plano b small{font-size:14px;color:var(--mut);font-weight:600}
-.plano p{font-size:13px;margin:0}
-.plano .btn-gold,.plano .btn-outline{width:100%;justify-content:center;margin-top:16px;padding:11px 10px;font-size:14px}
-.aviso{margin-top:20px;border:1px solid rgba(217,169,63,.35);border-radius:12px;padding:14px 18px;
-  color:#e6d9b8;font-size:13.5px;line-height:1.55;background:rgba(217,169,63,.06)}
-footer{text-align:center;padding:34px 0 8px;color:var(--dim);font-size:13px;line-height:1.9}
-footer .logo{justify-content:center}
-.features{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:26px;border-top:1px solid rgba(217,169,63,.18);padding-top:24px}
-.feat{padding:0 22px;border-left:1px solid rgba(217,169,63,.18)}
-.feat:first-child{border-left:none;padding-left:0}
-.feat .icone{font-size:26px;color:var(--gold2)}
-.feat h4{font-size:13px;letter-spacing:.12em;margin:10px 0 7px;color:var(--gold2)}
-.feat p{color:var(--mut);font-size:14px;line-height:1.55}
-@media(max-width:980px){
-  .grid{grid-template-columns:1fr}
-  .menu{display:none}
-  .banner{grid-template-columns:1fr}
-  .features{grid-template-columns:1fr 1fr;gap:24px}
-  .feat{border-left:none;padding:0}
-}
-@media(max-width:640px){
-  .wrap{padding:0 14px 32px}
-  nav{gap:14px}.pill-mercado{display:none}
-  .logo .nome{font-size:16px}
-  .niveis{grid-template-columns:1fr 1fr}
-  .lado{min-width:0;flex:1;padding:13px 10px}
-  .preco{margin-left:0;width:100%;text-align:left}
-  .planos{grid-template-columns:1fr}
-  th,td{padding:12px 10px;font-size:13.5px}
-  .hide-m{display:none}
-  .features{grid-template-columns:1fr}
-}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0618;--panel:#1a0f33;--panel2:#241245;--line:#5b3aa8;--purple:#8b5cf6;--violet:#c084fc;--blue:#38bdf8;--gold:#fbbf24;--gold2:#f59e0b;--red:#ef4444;--green:#22c55e;--text:#f5f3ff;--muted:#c4b5fd}
+html,body{margin:0;padding:0;background:radial-gradient(900px 500px at 50% -10%,#3b1470 0%,var(--bg) 55%);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100%}
+body{max-width:520px;margin:0 auto;padding-bottom:92px;overflow-x:hidden}
+h1,h2,h3{font-family:"Archivo Black",Inter,sans-serif;letter-spacing:.02em;margin:0}
+button{font-family:inherit;cursor:pointer;border:0}
+input,select,textarea{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(18,8,38,.97),rgba(18,8,38,.88));backdrop-filter:blur(10px);border-bottom:1px solid #4c2a8f;padding:10px 12px 8px}
+.logo{text-align:center;line-height:1}
+.logo .name{font-family:"Archivo Black";font-size:34px;font-style:italic;background:linear-gradient(92deg,#fff 10%,#e9d5ff 35%,#a855f7 60%,#38bdf8 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.55))}
+.logo .sub{font-size:10px;font-weight:900;letter-spacing:.28em;color:var(--gold);margin-top:3px}
+.logo .tag{font-size:9px;font-weight:800;letter-spacing:.22em;color:var(--blue);margin-top:2px}
+.hud{display:flex;align-items:center;gap:8px;margin-top:10px}
+.avatar{width:52px;height:52px;border-radius:14px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 0 0 2px #3b1470,0 6px 16px rgba(0,0,0,.5);flex:0 0 auto;background:#2a1650}
+.avatar svg{width:100%;height:100%;display:block}
+.hud .who{flex:1;min-width:0}
+.hud .who b{font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .who span{font-size:11px;color:var(--muted);font-weight:700}
+.xpbar{height:7px;background:#2a1650;border-radius:99px;overflow:hidden;margin-top:4px;border:1px solid #4c2a8f}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue));border-radius:99px;transition:width .5s}
+.purse{display:flex;gap:6px}
+.coin{display:flex;align-items:center;gap:5px;background:linear-gradient(180deg,#2d1760,#1a0f33);border:1px solid #6d45c9;border-radius:99px;padding:6px 10px;font-weight:900;font-size:13px}
+.coin .ic{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#451a03;background:radial-gradient(circle at 35% 30%,#fde68a,var(--gold) 60%,var(--gold2));box-shadow:inset 0 -2px 3px rgba(0,0,0,.35)}
+.coin .gem{background:linear-gradient(160deg,#e9d5ff,#a855f7 60%,#6d28d9);color:#fff;border-radius:5px;transform:rotate(45deg);width:14px;height:14px;font-size:0}
+main{padding:12px}
+.view{display:none;animation:fade .25s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{background:linear-gradient(180deg,rgba(45,23,96,.85),rgba(26,15,51,.92));border:1px solid #5b3aa8;border-radius:18px;padding:14px;box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.panel h2{font-size:18px;text-transform:uppercase}
+.muted{color:var(--muted);font-size:13px;line-height:1.45}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;font-weight:900;border-radius:13px;padding:12px 16px;border:1px solid #a78bfa;box-shadow:0 6px 0 #2e1065,0 12px 20px rgba(0,0,0,.4);transition:transform .08s,box-shadow .08s;font-size:14px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #2e1065}
+.btn.gold{background:linear-gradient(180deg,#fbbf24,#d97706);border-color:#fde68a;color:#451a03;box-shadow:0 6px 0 #78350f,0 12px 20px rgba(0,0,0,.4)}
+.btn.gold:active{box-shadow:0 2px 0 #78350f}
+.btn.ghost{background:#241245;box-shadow:0 6px 0 #120826}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.small{padding:8px 12px;font-size:12px;border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.grow{flex:1}
+input[type=text],select,textarea{width:100%;background:#120826;border:1px solid #5b3aa8;color:var(--text);border-radius:12px;padding:12px;font-size:15px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+label{font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin:12px 0 6px}
+/* mapa */
+.mapwrap{position:relative;border-radius:20px;overflow:hidden;border:1px solid #6d45c9;box-shadow:0 18px 36px rgba(0,0,0,.55)}
+.mapwrap svg{display:block;width:100%;height:auto}
+.mission{position:absolute;left:10px;top:10px;max-width:62%;background:linear-gradient(180deg,rgba(76,29,149,.95),rgba(46,16,101,.92));border:1px solid #a78bfa;border-radius:13px;padding:9px 11px;box-shadow:0 10px 22px rgba(0,0,0,.5)}
+.mission small{font-size:9px;font-weight:900;letter-spacing:.2em;color:#e9d5ff}
+.mission b{display:block;font-size:14px;margin:2px 0}
+.mission span{font-size:11px;color:var(--muted);font-weight:700}
+.marker{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;background:none;padding:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.6));animation:bob 2.2s ease-in-out infinite}
+.marker i{display:grid;place-items:center;width:38px;height:38px;margin:4px auto;transform:rotate(45deg);border-radius:10px;border:2px solid #fff3;font-style:normal}
+.marker i b{transform:rotate(-45deg);font-size:17px;color:#fff;text-shadow:0 2px 4px #000}
+.marker span{position:absolute;left:50%;transform:translateX(-50%);bottom:-13px;background:rgba(10,4,24,.85);border:1px solid #5b3aa8;padding:1px 7px;border-radius:99px;font-size:9px;font-weight:900;white-space:nowrap}
+.marker.combate i{background:linear-gradient(160deg,#38bdf8,#1d4ed8)}
+.marker.chefao i{background:linear-gradient(160deg,#f87171,#991b1b)}
+.marker.misterio i{background:linear-gradient(160deg,#c084fc,#6d28d9)}
+.marker.missao i{background:linear-gradient(160deg,#fbbf24,#b45309)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.online{position:absolute;right:10px;top:86px;display:flex;flex-direction:column;gap:6px}
+.online .p{display:flex;align-items:center;gap:7px;background:rgba(18,8,38,.88);border:1px solid #5b3aa8;border-radius:12px;padding:5px 9px 5px 5px;font-size:11px;font-weight:800}
+.online .p .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+.online .p .mini{width:30px;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--gold)}
+.online .p .mini svg{width:100%;height:100%}
+.compass{position:absolute;left:12px;bottom:12px;width:64px;height:64px;border-radius:50%;background:radial-gradient(circle,rgba(45,23,96,.9),rgba(10,4,24,.92));border:1px solid #6d45c9;display:grid;place-items:center;font-weight:900;color:var(--violet);font-size:11px}
+.compass:before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed #6d45c9}
+.compass b{position:relative}
+.compass b:after{content:"▲";position:absolute;left:50%;top:-17px;transform:translateX(-50%);color:var(--gold);font-size:12px}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.zone{text-align:left;background:linear-gradient(180deg,#2d1760,#1a0f33);border:1px solid #5b3aa8;color:var(--text);border-radius:15px;padding:12px}
+.zone b{font-size:14px;display:block}
+.zone span{font-size:11px;color:var(--muted);font-weight:700}
+.zone .rw{color:var(--gold);font-weight:900;font-size:12px;margin-top:6px;display:block}
+/* cartas */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.card{position:relative;border-radius:17px;padding:3px;background:linear-gradient(165deg,#94a3b8,#334155 45%,#94a3b8);box-shadow:0 14px 28px rgba(0,0,0,.5);text-align:left;color:var(--text);width:100%}
+.card .in{border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#2a1650,#150a2e)}
+.card .art{position:relative;aspect-ratio:4/3.4;overflow:hidden}
+.card .art svg,.card .art img{width:100%;height:100%;display:block;object-fit:cover}
+.card .art:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,4,24,.88))}
+.card .nm{position:absolute;left:9px;right:9px;bottom:7px;z-index:2}
+.card .nm b{font-family:"Archivo Black";font-size:15px;text-transform:uppercase;text-shadow:0 2px 6px #000;display:block;line-height:1.05}
+.card .nm span{font-size:10px;font-weight:800;color:#e9d5ff;text-shadow:0 1px 4px #000}
+.stars{position:absolute;top:7px;right:9px;z-index:3;color:var(--gold);font-size:13px;letter-spacing:1px;text-shadow:0 2px 5px #000}
+.rankseal{position:absolute;top:8px;left:8px;z-index:3;width:40px;height:40px;display:grid;place-items:center}
+.rankseal i{position:absolute;inset:4px;transform:rotate(45deg);border-radius:8px;background:linear-gradient(160deg,#475569,#1e293b);border:2px solid #cbd5e1}
+.rankseal b{position:relative;font-family:"Archivo Black";font-size:15px;color:#fff;text-shadow:0 2px 4px #000}
+.card .meta{padding:9px 10px 11px}
+.card .meta .tp{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.card .meta .pw{font-size:12px;font-weight:800;margin:2px 0 7px}
+.mini-bars{display:grid;gap:4px}
+.mini-bars div{display:flex;align-items:center;gap:6px;font-size:9px;font-weight:900;color:var(--muted)}
+.mini-bars .bar{flex:1;height:5px;background:#120826;border-radius:99px;overflow:hidden}
+.mini-bars .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue))}
+.price{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
+.price b{color:var(--gold);font-size:14px}
+.tag{font-size:9px;font-weight:900;letter-spacing:.1em;padding:3px 7px;border-radius:99px;background:#2d1760;border:1px solid #6d45c9;color:#e9d5ff;text-transform:uppercase}
+.tag.owned{background:#052e16;border-color:#166534;color:#86efac}
+.tag.eq{background:#451a03;border-color:var(--gold2);color:#fde68a}
+.card.t-raro{background:linear-gradient(165deg,#7dd3fc,#0369a1 45%,#7dd3fc)}
+.card.t-epico{background:linear-gradient(165deg,#e9d5ff,#7c3aed 45%,#e9d5ff)}
+.card.t-s{background:linear-gradient(165deg,#f5d0fe,#a21caf 40%,#6d28d9 70%,#f5d0fe)}
+.card.t-ss{background:linear-gradient(165deg,#fef3c7,#f59e0b 40%,#b45309 70%,#fef3c7)}
+.card.t-sss{background:linear-gradient(165deg,#fff,#fbbf24 25%,#ec4899 55%,#38bdf8 85%,#fff)}
+.card.t-s .rankseal i{background:linear-gradient(160deg,#d946ef,#6d28d9);border-color:#f5d0fe}
+.card.t-ss .rankseal i,.card.t-sss .rankseal i{background:linear-gradient(160deg,#fbbf24,#b45309);border-color:#fef3c7}
+.card.t-epico .rankseal i{background:linear-gradient(160deg,#a855f7,#5b21b6);border-color:#e9d5ff}
+.card.t-raro .rankseal i{background:linear-gradient(160deg,#38bdf8,#075985);border-color:#bae6fd}
+.filters{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:#241245;border:1px solid #5b3aa8;color:var(--muted);font-weight:900;font-size:12px;border-radius:99px;padding:8px 13px}
+.chip.on{background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;border-color:#a78bfa}
+/* batalha */
+.arena{position:relative;border-radius:20px;overflow:hidden;border:1px solid #6d45c9;box-shadow:0 18px 36px rgba(0,0,0,.55);background:radial-gradient(600px 300px at 50% 0%,#4c1d95,#150a2e 70%)}
+.arena .scene{position:relative;height:330px}
+.arena .bgart{position:absolute;inset:0;opacity:.55}
+.arena .bgart svg{width:100%;height:100%}
+.fighter{position:absolute;bottom:16px;width:47%;transition:transform .18s}
+.fighter.hero{left:2%}
+.fighter.enemy{right:2%}
+.fighter svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 14px rgba(0,0,0,.65))}
+.fighter.atk-hero{animation:lungeR .45s ease}
+.fighter.atk-enemy{animation:lungeL .45s ease}
+.fighter.hurt{animation:shake .45s ease}
+@keyframes lungeR{35%{transform:translateX(46px) scale(1.05)}}
+@keyframes lungeL{35%{transform:translateX(-46px) scale(1.05)}}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(7px)}70%{transform:translateX(-4px)}}
+.plate{position:absolute;top:10px;width:47%;background:rgba(13,6,30,.88);border:1px solid #6d45c9;border-radius:13px;padding:8px 10px;z-index:5}
+.plate.hero{left:8px}.plate.enemy{right:8px;text-align:right}
+.plate b{font-family:"Archivo Black";font-size:14px;text-transform:uppercase;display:block}
+.plate span{font-size:10px;color:var(--muted);font-weight:800}
+.hp,.pe{height:10px;background:#0b0618;border:1px solid #4c2a8f;border-radius:99px;overflow:hidden;margin-top:5px;position:relative}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#4ade80);transition:width .5s}
+.plate.enemy .hp i{background:linear-gradient(90deg,#dc2626,#f87171)}
+.pe{height:7px}.pe i{display:block;height:100%;background:linear-gradient(90deg,#2563eb,#38bdf8);transition:width .5s}
+.hp em,.pe em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:8px;font-weight:900;text-shadow:0 1px 2px #000}
+.d20{position:absolute;left:50%;top:96px;transform:translateX(-50%);width:74px;height:74px;z-index:6;filter:drop-shadow(0 12px 16px rgba(0,0,0,.6))}
+.d20.rolling{animation:roll .7s ease}
+@keyframes roll{0%{transform:translateX(-50%) rotate(0) scale(.7)}55%{transform:translateX(-50%) rotate(300deg) scale(1.18)}100%{transform:translateX(-50%) rotate(360deg) scale(1)}}
+.dmg{position:absolute;z-index:7;font-family:"Archivo Black";font-size:30px;color:#fde68a;text-shadow:0 3px 0 #92400e,0 6px 14px #000;animation:floatUp 1.1s ease forwards;pointer-events:none}
+.dmg.crit{color:#fca5a5;font-size:38px}
+@keyframes floatUp{to{transform:translateY(-64px);opacity:0}}
+.banner{position:absolute;left:50%;top:178px;transform:translateX(-50%) rotate(-3deg);z-index:7;background:linear-gradient(90deg,#7c3aed,#db2777);border:2px solid #f5d0fe;color:#fff;font-family:"Archivo Black";padding:7px 18px;border-radius:10px;font-size:16px;box-shadow:0 12px 24px rgba(0,0,0,.55);animation:pop .35s ease;white-space:nowrap}
+@keyframes pop{from{transform:translateX(-50%) rotate(-3deg) scale(.6);opacity:0}}
+.bolt{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0}
+.bolt.on{opacity:1;animation:boltflash .45s ease}
+@keyframes boltflash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.battlelog{background:rgba(10,4,24,.75);border-top:1px solid #4c2a8f;padding:10px 13px;font-size:13px;font-weight:700;min-height:44px}
+.battlelog b{color:var(--gold)}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.act{text-align:left;background:linear-gradient(180deg,#3b1470,#241245);border:1px solid #7c5cd6;color:#fff;border-radius:15px;padding:12px;box-shadow:0 5px 0 #120826}
+.act:active{transform:translateY(3px);box-shadow:0 2px 0 #120826}
+.act b{font-size:14px;display:block}
+.act span{font-size:11px;color:var(--blue);font-weight:900}
+.act:disabled{opacity:.4}
+.turnbar{display:flex;justify-content:space-between;align-items:center;margin-top:11px}
+.turnbar .t{background:linear-gradient(90deg,#7c3aed,#5b21b6);border-radius:99px;padding:6px 16px;font-weight:900;font-size:12px}
+.turnbar span{font-size:12px;color:var(--muted);font-weight:800}
+.victory{text-align:center;padding:26px 16px;position:relative;overflow:hidden}
+.victory h2{font-size:32px;color:var(--gold);text-shadow:0 4px 0 #78350f}
+.rain{position:absolute;inset:0;pointer-events:none}
+.rain i{position:absolute;top:-24px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fde68a,var(--gold) 60%,var(--gold2));animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(340px) rotate(340deg);opacity:.15}}
+/* modal */
+.modal{position:fixed;inset:0;z-index:80;background:rgba(5,2,14,.82);backdrop-filter:blur(5px);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:min(520px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(180deg,#241245,#120826);border:1px solid #6d45c9;border-radius:24px 24px 0 0;padding:16px;animation:up .28s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.bigcard{max-width:340px;margin:0 auto}
+.bigcard .art{aspect-ratio:4/3.1}
+.bigcard .nm b{font-size:24px}
+.statrows{display:grid;gap:7px;margin-top:10px}
+.statrows div{display:grid;grid-template-columns:96px 1fr 34px;align-items:center;gap:8px;font-size:10px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
+.statrows .bar{height:9px;background:#120826;border-radius:99px;overflow:hidden;border:1px solid #4c2a8f}
+.statrows .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--blue))}
+.sf{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.sf div{border-radius:13px;padding:10px;font-size:12px;font-weight:700;line-height:1.4}
+.sf .forte{background:rgba(22,101,52,.35);border:1px solid #166534}
+.sf .fraco{background:rgba(127,29,29,.35);border:1px solid #991b1b}
+.sf small{display:block;font-size:9px;font-weight:900;letter-spacing:.16em;margin-bottom:3px}
+.sf .forte small{color:#86efac}.sf .fraco small{color:#fca5a5}
+.rule{background:rgba(56,189,248,.1);border:1px solid #075985;border-radius:13px;padding:11px;font-size:13px;line-height:1.5;margin-top:11px}
+.rule small{display:block;font-size:9px;font-weight:900;letter-spacing:.16em;color:var(--blue);margin-bottom:3px}
+/* nav */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(520px,100%);z-index:50;background:rgba(16,7,34,.97);border-top:1px solid #5b3aa8;display:grid;grid-template-columns:repeat(5,1fr);padding:7px 6px calc(7px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--muted);font-size:10px;font-weight:900;padding:7px 2px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .nic{font-size:20px;line-height:1}
+nav button.on{background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 8px 18px rgba(124,58,237,.45)}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:90;background:#1e103f;border:1px solid var(--gold2);color:#fff;font-weight:800;font-size:13px;padding:11px 17px;border-radius:99px;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 14px 28px rgba(0,0,0,.55);max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.create-hero{text-align:center;padding:8px 0 2px}
+.elempick{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:8px}
+.elempick button{background:#241245;border:2px solid #5b3aa8;color:var(--text);border-radius:16px;padding:14px 6px;font-weight:900}
+.elempick button .eic{font-size:30px;display:block;margin-bottom:5px}
+.elempick button.on{border-color:var(--gold);background:linear-gradient(180deg,#3b1470,#241245);box-shadow:0 0 0 2px #78350f,0 12px 22px rgba(0,0,0,.45)}
+.list{display:grid;gap:9px;margin-top:11px}
+.item{display:flex;gap:11px;align-items:center;background:rgba(18,8,38,.65);border:1px solid #4c2a8f;border-radius:15px;padding:10px}
+.item .thumb{width:56px;height:56px;border-radius:12px;overflow:hidden;flex:0 0 auto;border:1px solid #6d45c9}
+.item .thumb svg,.item .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.item b{font-size:14px}
+.item span{font-size:11px;color:var(--muted);font-weight:700;display:block}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+.sec-title h2{font-size:17px;text-transform:uppercase}
+.sec-title span{font-size:11px;color:var(--gold);font-weight:900}
+textarea.code{height:92px;font-size:11px;word-break:break-all}
+@media(min-width:521px){body{border-left:1px solid #2d1760;border-right:1px solid #2d1760}}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <nav>
-    <a class="logo" href="#">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 3 42 13v22L24 45 6 35V13L24 3Z" stroke="#d9a93f" stroke-width="2.4"/><path d="M14 34V15l10 11 10-11v19" stroke="#f3d27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span><span class="nome">MARLLOCKE</span><br><span class="sub">XAUBOT</span></span>
-    </a>
-    <div class="menu">
-      <a class="ativo" href="#">Início</a><a href="#sinal">Sinais</a><a href="#historico">Histórico</a>
-      <a href="#resultados">Resultados</a><a href="#planos">Acesso free</a><a href="https://ig.me/j/0IrjClgzp4K3lkKy/" target="_blank" rel="noopener">Grupo de sinais</a>
+<header class="topbar">
+  <div class="logo"><div class="name">MUTANTIS</div><div class="sub">RPG DE SUPER-HERÓIS MUTANTES</div><div class="tag">SEU MUNDO. SUAS MUTAÇÕES. SUAS ESCOLHAS.</div></div>
+  <div class="hud">
+    <div class="avatar" id="hudAvatar"></div>
+    <div class="who"><b id="hudName">Novo Mutante</b><span id="hudLevel">Nv. 1 · Classe C</span><div class="xpbar"><i id="hudXp" style="width:8%"></i></div></div>
+    <div class="purse">
+      <div class="coin"><span class="ic">●</span><span id="hudCoins">300</span></div>
+      <div class="coin"><span class="ic gem"></span><span id="hudCrystals">0</span></div>
     </div>
-    <span class="pill-mercado"><span class="dot"></span> FEED 24H · ACESSO FREE</span>
-    <a class="btn-gold" href="#sinal">✓ Acesso free liberado</a>
-  </nav>
-
-  <div class="grid">
-    <main>
-      <span class="tag">◉ SINAL ATUAL &nbsp;•&nbsp; XAU/USD &nbsp;•&nbsp; OURO</span>
-      <h1>Sinal de Ouro <em>em tempo real.</em></h1>
-      <p class="lead">Análise, entrada e gestão para você operar com mais clareza no XAU/USD. Box + fluxo + TMA, feed 24h (Brasília), com histórico desde o início. <b style="color:var(--gold2)">Por enquanto, todo o acesso está liberado grátis.</b></p>
-
-      <section class="card" id="sinal" data-signal-id="2026-12-17-1736-compra-3712.00" data-signal-label="COMPRA M1 17/12 17h36 entrada 3.712,00">
-        <svg class="candles" viewBox="0 0 520 210" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#d9a93f" stop-opacity=".35"/><stop offset="1" stop-color="#d9a93f" stop-opacity="0"/>
-          </linearGradient></defs>
-          <g stroke-width="2">
-            <path d="M10 170 L90 150 L150 158 L220 118 L290 128 L360 82 L430 92 L515 34" fill="none" stroke="#f3d27a" stroke-width="2.5"/>
-            <path d="M10 170 L90 150 L150 158 L220 118 L290 128 L360 82 L430 92 L515 34 L515 210 L10 210 Z" fill="url(#area)" stroke="none"/>
-            <g id="c"></g>
-          </g>
-          <script><![CDATA[
-            var g=document.getElementById('c'),s='';
-            for(var i=0;i<26;i++){var x=14+i*20,y=168-i*5.2+((i*37)%23)-11,h=16+((i*53)%26),up=i%3!==1;
-              s+='<line x1="'+x+'" y1="'+(y-9)+'" x2="'+x+'" y2="'+(y+h+9)+'" stroke="'+(up?'#2ee06f':'#ff4d4d')+'"/>'
-                +'<rect x="'+(x-5)+'" y="'+y+'" width="10" height="'+h+'" rx="2" fill="'+(up?'#2ee06f':'#ff4d4d')+'"/>';}
-            g.innerHTML=s;
-          ]]></script>
-        </svg>
-
-        <div class="card-top">
-          <div class="ativo"><span class="barras">🪙</span>
-            <div><h2>XAU/USD</h2><p>Ouro Spot • M1 • box + fluxo + TMA</p></div>
-          </div>
-          <span class="atualizado"><span class="dot"></span> Último sinal: 17/12 às 17h36 · COMPRA M1 · EM ABERTO · dentro do operacional 14h–19h</span>
-        </div>
-
-        <div class="lados">
-          <div class="lado compra"><b>↑ COMPRA</b><span>TENDÊNCIA DE ALTA</span></div>
-          <div class="lado venda"><b>↓ VENDA</b><span>TENDÊNCIA DE BAIXA</span></div>
-          <div class="preco"><b>3.712,00</b><span>ENTRADA DO SINAL ATUAL · USD/ONÇA</span></div>
-        </div>
-
-        <div class="niveis">
-          <div class="nivel"><label>◎ ENTRADA</label><b>3.712,00</b><small>17/12 · 17h36 · M1 · box 3.706,24–3.710,88 · EMA200 3.704,89 · proteção aos $7 em 3.719,00 · stop protegido 3.712,50 (trava $0,50)</small></div>
-          <div class="nivel stop"><label>🛡 STOP LOSS</label><b>3.702,00</b><small>−10,00 abaixo da entrada (compra)</small></div>
-          <div class="nivel tp"><label>◎ TP1</label><b>3.722,00</b><small>+10,00 de distância</small></div>
-          <div class="nivel tp"><label>◎ TP2</label><b>3.727,00</b><small>+15,00 de distância</small></div>
-        </div>
-
-        <div class="regua">
-          <div class="trilho"></div>
-          <div class="rotulos"><span class="r-stop">STOP</span><span>ENTRADA</span><span class="r-tp">TP1</span><span class="r-tp">TP2</span></div>
-        </div>
-
-        <div class="acoes">
-          <button class="btn-gold" type="button" id="btn-alertas">🔔 Ativar alertas de sinal novo</button>
-          <a class="btn-grupo" href="https://ig.me/j/0IrjClgzp4K3lkKy/" target="_blank" rel="noopener">👥 Grupo de sinais no Instagram</a>
-          <button class="btn-outline" type="button" id="btn-analise" aria-haspopup="dialog">▦ Ver análise</button>
-        </div>
-        <p id="alerta-status">Alertas funcionam com esta página aberta: som, aviso visual e notificação do navegador se você permitir. Não é push com a página fechada.</p>
-        <div id="novo-sinal" role="alert"></div>
-      </section>
-    </main>
-
-    <aside class="side" id="resultados">
-      <section class="panel" style="margin-bottom:18px"><h3>Base desde o início <span style="color:var(--mut);font-size:12px">15/12–17/12 · M1 acompanhado</span></h3><div class="placar"><div><b class="ok">✓ 6</b><span>TP1 cheios · +$60</span></div><div><b class="trofeu">🛡 6</b><span>Proteção 0 a 0/trava · +$12</span></div><div><b class="bad">✕ 6</b><span>Stops diretos · −$60</span></div></div><p class="nota" style="margin-top:12px">19 sinais acompanhados (18 resolvidos, 1 em aberto: compra das 17h36) · <b style="color:var(--gold2)">+$12 simulado</b> lote 0,01 antes do spread · último resultado: ❌ stop direto na compra das 15h15 (−$10, stop 3.705,61 tocado às 15h39, antes da proteção aos $7 em 3.722,61)</p></section>
-<section class="panel">
-        <h3>Probabilidade histórica <span class="info">i</span></h3>
-        <div class="donut">
-          <svg width="168" height="168" viewBox="0 0 168 168">
-            <circle cx="84" cy="84" r="70" fill="none" stroke="#2a2110" stroke-width="13"/>
-            <circle cx="84" cy="84" r="70" fill="none" stroke="url(#ouro)" stroke-width="13" stroke-linecap="round"
-              stroke-dasharray="264 440" transform="rotate(135 84 84)"/>
-            <defs><linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#f3d27a"/><stop offset="1" stop-color="#a97c22"/></linearGradient></defs>
-          </svg>
-          <div class="centro"><b>60%</b><span>de bater o TP</span></div>
-        </div>
-        <p class="nota">146 sinais parecidos (score 2/3) · estudo spot de 4 semanas,<br>TP $10 antes do stop $10, sem spread</p>
-        <div class="barrinhas" aria-hidden="true">
-          <i style="height:55%"></i><i style="height:70%"></i><i class="stop" style="height:45%"></i><i style="height:80%"></i>
-          <i style="height:62%"></i><i style="height:90%"></i><i class="stop" style="height:50%"></i><i style="height:75%"></i>
-          <i style="height:100%"></i><i style="height:68%"></i><i class="stop" style="height:42%"></i><i style="height:85%"></i>
-          <i style="height:72%"></i><i style="height:95%"></i>
-        </div>
-        <div class="legenda"><span><i style="background:var(--green)"></i>TP batido</span>
-        <span><i style="background:var(--red)"></i>Stop direto</span><span><i style="background:var(--gold2)"></i>Proteção 0 a 0 / trava 20%</span></div>
-      </section>
-
-      <section class="panel">
-        <h3>Placar 24h <span style="color:var(--mut);font-weight:500;font-size:13px">M1 · M3 · M5</span></h3>
-        <div class="placar">
-          <div><b class="ok">✓ 2</b><span>TP1 cheios</span></div>
-          <div><b class="trofeu">🛡 4</b><span>Proteção · 0 a 0 / trava 20%</span></div>
-          <div><b class="bad">✕ 5</b><span>Stops diretos</span></div>
-        </div>
-        <div class="mini">
-          <div class="linha"><span class="hora"><b>17:36</b>COMPRA M1</span> 3.712,00 → em aberto <span class="res">—</span></div>
-          <div class="linha"><span class="hora"><b>15:15</b>COMPRA M1</span> 3.715,61 → stop direto 15h39 <span class="res neg">−$10,00</span></div>
-          <div class="linha"><span class="hora"><b>14:29</b>COMPRA M1</span> 3.694,13 → proteção $7 14h37 · TP1 cheio 14h38 <span class="res pos">+$10,00</span></div>
-          <div class="linha"><span class="hora"><b>12:01</b>VENDA M1</span> 3.665,54 → stop direto 12h50 <span class="res neg">−$10,00</span></div>
-          <div class="linha"><span class="hora"><b>09:58</b>COMPRA M1</span> 3.688,15 → proteção/trava 10h02 · TP1 no papel 10h06 <span class="res pos">+$2,00</span></div>
-          <div class="linha"><span class="hora"><b>04:37</b>COMPRA M1</span> 3.684,27 → stop direto 05h01 <span class="res neg">−$10,00</span></div>
-          <div class="linha"><span class="hora"><b>03:17</b>COMPRA M1</span> 3.680,81 → proteção/trava 04h33 <span class="res pos">+$2,00</span></div>
-          <div class="linha"><span class="hora"><b>02:18</b>COMPRA M1</span> 3.680,94 → proteção/trava 04h32 <span class="res pos">+$2,00</span></div>
-          <div class="linha"><span class="hora"><b>00:16</b>COMPRA M1</span> 3.682,35 → stop direto 05h03 <span class="res neg">−$10,00</span></div>
-          <div class="linha"><span class="hora"><b>23:24</b>COMPRA M1</span> 3.680,85 → proteção/trava 04h33 <span class="res pos">+$2,00</span></div>
-          <div class="linha"><span class="hora"><b>22:58</b>COMPRA M1</span> 3.672,04 → proteção 50% 23h06 · TP1 cheio 23h12 <span class="res pos">+$10,00</span></div>
-          <div class="linha"><span class="hora"><b>20:32</b>COMPRA M1</span> 3.672,65 → stop direto 20h39 <span class="res neg">−$10,00</span></div>
-          <div class="linha"><span class="hora"><b>19:45</b>COMPRA M1</span> 3.651,24 → proteção 50% 20h00 · TP1 20h03 <span class="res pos">+$10,00</span></div>
-        </div>
-      </section>
-    </aside>
   </div>
-
-  <section class="hist" id="historico">
-    <div class="hist-head"><h2>Histórico de sinais — últimas 24h</h2><a class="ver" href="#planos">Acesso free →</a></div>
-    <p class="obs" style="margin-top:6px">Novo ciclo de 24h a partir de 16/12 às 20h00 (Brasília), spot consolidado. Último sinal: COMPRA M1 17/12 às 17h36, entrada 3.712,00, EM ABERTO (stop 3.702,00, TP1 3.722,00, TP2 3.727,00, proteção aos $7 em 3.719,00 trava $0,50 em 3.712,50; dentro do operacional 14h–19h do Marlon). Anterior: COMPRA M1 17/12 às 15h15, entrada 3.715,61, ❌ STOP DIRETO às 15h39 (mínima 3.702,98, stop 3.705,61 tocado antes da proteção aos $7 em 3.722,61; TP1 3.725,61, TP2 3.730,61; dentro do operacional 14h–19h do Marlon). Anterior: COMPRA M1 17/12 às 14h29, entrada 3.694,13, ✅ TP1 CHEIO às 14h38 (máxima 3.706,27; proteção aos $7 em 3.701,13 tocada às 14h37, stop protegido 3.694,63, sem voltar nele; dentro do operacional 14h–19h do Marlon). Anterior: VENDA M1 17/12 às 12h01, entrada 3.665,54, STOP DIRETO às 12h50 (máxima 3.678,18, sem proteção 50% antes; feed 24h, fora do operacional do Marlon). Pacote da madrugada entregue às 10h: compras das 23h24, 02h18 e 03h17 fecharam em proteção/trava (+$2 cada), 00h16 e 04h37 deram stop direto (−$10 cada) e a compra das 09h58 (3.688,15) tocou proteção 50% às 10h01 e voltou na trava de 20% às 10h02 (proteção/trava, +$2); o TP1 3.698,15 só tocou no papel às 10h06, depois da trava, então o placar segue proteção, não TP1 cheio — notícia forte colada (BCE 10h15, EUA 10h30), cautela. Feed 24h, fora do operacional pessoal do Marlon nesses horários.</p>
-    <div class="hist-scroll">
-    <table>
-      <thead><tr><th>DATA/HORA</th><th>TEMPO</th><th>TIPO</th><th>ENTRADA</th><th>STOP</th><th class="hide-m">TP1</th><th class="hide-m">TP2</th><th>RESULTADO</th></tr></thead>
-      <tbody>
-        <tr><td>17/12 · 17:36</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.712,00</td><td>3.702,00</td><td class="hide-m">3.722,00</td><td class="hide-m">3.727,00</td><td><span class="badge aberto">EM ABERTO</span></td></tr>
-        <tr><td>17/12 · 15:15</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.715,61</td><td>3.705,61</td><td class="hide-m">3.725,61</td><td class="hide-m">3.730,61</td><td><span class="badge stop">STOP DIRETO 15h39</span></td></tr>
-        <tr><td>17/12 · 14:29</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.694,13</td><td>3.684,13</td><td class="hide-m">3.704,13</td><td class="hide-m">3.709,13</td><td><span class="badge tp">TP1 CHEIO ✓ 14h38 · proteção $7 14h37</span></td></tr>
-        <tr><td>17/12 · 12:01</td><td>M1</td><td class="venda">↓ VENDA</td><td>3.665,54</td><td>3.675,54</td><td class="hide-m">3.655,54</td><td class="hide-m">3.650,54</td><td><span class="badge stop">STOP DIRETO 12h50</span></td></tr>
-        <tr><td>17/12 · 09:58</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.688,15</td><td>3.678,15</td><td class="hide-m">3.698,15</td><td class="hide-m">3.703,15</td><td><span class="badge aberto">PROTEÇÃO/TRAVA 10h02 · TP1 NO PAPEL 10h06</span></td></tr>
-        <tr><td>17/12 · 04:37</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.684,27</td><td>3.674,27</td><td class="hide-m">3.694,27</td><td class="hide-m">3.699,27</td><td><span class="badge stop">STOP DIRETO 05h01</span></td></tr>
-        <tr><td>17/12 · 03:17</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.680,81</td><td>3.670,81</td><td class="hide-m">3.690,81</td><td class="hide-m">3.695,81</td><td><span class="badge aberto">PROTEÇÃO/TRAVA 04h33</span></td></tr>
-        <tr><td>17/12 · 02:18</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.680,94</td><td>3.670,94</td><td class="hide-m">3.690,94</td><td class="hide-m">3.695,94</td><td><span class="badge aberto">PROTEÇÃO/TRAVA 04h32</span></td></tr>
-        <tr><td>17/12 · 00:16</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.682,35</td><td>3.672,35</td><td class="hide-m">3.692,35</td><td class="hide-m">3.697,35</td><td><span class="badge stop">STOP DIRETO 05h03</span></td></tr>
-        <tr><td>16/12 · 23:24</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.680,85</td><td>3.670,85</td><td class="hide-m">3.690,85</td><td class="hide-m">3.695,85</td><td><span class="badge aberto">PROTEÇÃO/TRAVA 04h33</span></td></tr>
-        <tr><td>16/12 · 22:58</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.672,04</td><td>3.662,04</td><td class="hide-m">3.682,04</td><td class="hide-m">3.687,04</td><td><span class="badge tp">TP1 CHEIO ✓ 23h12 · proteção 23h06</span></td></tr>
-        <tr><td>16/12 · 20:32</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.672,65</td><td>3.662,65</td><td class="hide-m">3.682,65</td><td class="hide-m">3.687,65</td><td><span class="badge stop">STOP DIRETO 20h39</span></td></tr>
-        <tr><td>16/12 · 19:45</td><td>M1</td><td class="compra">↑ COMPRA</td><td>3.651,24</td><td>3.641,24</td><td class="hide-m">3.661,24</td><td class="hide-m">3.666,24</td><td><span class="badge tp">TP1 ✓ 20h03 · proteção 20h00</span></td></tr>
-      </tbody>
-    </table>
-    </div>
-    <p class="obs">Placar do ciclo (desde 16/12 às 20h): 2 TP1 cheios (+$20), 4 proteções/travas (+$8) e 5 stops diretos (−$50) = −$22 simulado antes do spread. Sinal protegido NÃO conta como stop. TP1 +$10, proteção nova trava $0,50 aos $7 (+$0,50), proteções antigas trava +$2 e stop direto −$10 no lote 0,01, antes do spread. Estudo/simulação, sem promessa.</p>
-  </section>
-
-  <section class="hist" id="historico-completo"><div class="hist-head"><h2>Histórico completo — desde o dia 1</h2><a class="ver" href="#resultados">Base ↑</a></div><p class="obs" style="margin-top:6px">Sinais M1 acompanhados desde 15/12/2026, resultado gerenciado: TP1 cheio +$10, proteção nova trava $0,50 aos $7 (+$0,50; histórico antigo proteção 0 a 0/trava 20% +$2), stop direto −$10, lote 0,01 antes do spread. Total resolvido: 6 TP1, 6 proteções e 6 stops diretos = <b>+$12 simulado</b>, mais 1 sinal em aberto (compra das 17h36). Sinal protegido não conta como stop.</p><div class="hist-scroll"><table><thead><tr><th>DATA/HORA</th><th>TEMPO</th><th>TIPO</th><th>ENTRADA</th><th>STOP</th><th class="hide-m">TP1</th><th>RESULTADO GERENCIADO</th><th>DINHEIRO</th></tr></thead><tbody><tr><td>17/12 · 17:36</td><td>M1</td><td class="compra">COMPRA</td><td>3.712,00</td><td>3.702,00</td><td class="hide-m">3.722,00</td><td><span class="badge aberto">EM ABERTO</span></td><td><b>—</b></td></tr>
-<tr><td>17/12 · 15:15</td><td>M1</td><td class="compra">COMPRA</td><td>3.715,61</td><td>3.705,61</td><td class="hide-m">3.725,61</td><td><span class="badge stop">STOP DIRETO 15h39</span></td><td><b>−$10,00</b></td></tr>
-<tr><td>17/12 · 14:29</td><td>M1</td><td class="compra">COMPRA</td><td>3.694,13</td><td>3.684,13</td><td class="hide-m">3.704,13</td><td><span class="badge tp">TP1 CHEIO 14h38 · proteção $7 14h37</span></td><td><b>+$10,00</b></td></tr>
-<tr><td>17/12 · 12:01</td><td>M1</td><td class="venda">VENDA</td><td>3.665,54</td><td>3.675,54</td><td class="hide-m">3.655,54</td><td><span class="badge stop">STOP DIRETO 12h50</span></td><td><b>−$10,00</b></td></tr>
-<tr><td>17/12 · 09:58</td><td>M1</td><td class="compra">COMPRA</td><td>3.688,15</td><td>3.678,15</td><td class="hide-m">3.698,15</td><td><span class="badge aberto">PROTEÇÃO 0 A 0 / TRAVA 20% 10h02 · TP1 NO PAPEL 10h06</span></td><td><b>+$2,00</b></td></tr>
-<tr><td>17/12 · 04:37</td><td>M1</td><td class="compra">COMPRA</td><td>3.684,27</td><td>3.674,27</td><td class="hide-m">3.694,27</td><td><span class="badge stop">STOP DIRETO 05h01</span></td><td><b>−$10,00</b></td></tr>
-<tr><td>17/12 · 03:17</td><td>M1</td><td class="compra">COMPRA</td><td>3.680,81</td><td>3.670,81</td><td class="hide-m">3.690,81</td><td><span class="badge aberto">PROTEÇÃO 0 A 0 / TRAVA 20%</span></td><td><b>+$2,00</b></td></tr>
-<tr><td>17/12 · 02:18</td><td>M1</td><td class="compra">COMPRA</td><td>3.680,94</td><td>3.670,94</td><td class="hide-m">3.690,94</td><td><span class="badge aberto">PROTEÇÃO 0 A 0 / TRAVA 20%</span></td><td><b>+$2,00</b></td></tr>
-<tr><td>17/12 · 00:16</td><td>M1</td><td class="compra">COMPRA</td><td>3.682,35</td><td>3.672,35</td><td class="hide-m">3.692,35</td><td><span class="badge stop">STOP DIRETO 05h03</span></td><td><b>−$10,00</b></td></tr>
-<tr><td>16/12 · 23:24</td><td>M1</td><td class="compra">COMPRA</td><td>3.680,85</td><td>3.670,85</td><td class="hide-m">3.690,85</td><td><span class="badge aberto">PROTEÇÃO 0 A 0 / TRAVA 20%</span></td><td><b>+$2,00</b></td></tr>
-<tr><td>16/12 · 22:58</td><td>M1</td><td class="compra">COMPRA</td><td>3.672,04</td><td>3.662,04</td><td class="hide-m">3.682,04</td><td><span class="badge tp">TP1 CHEIO 23h12</span></td><td><b>+$10,00</b></td></tr>
-<tr><td>16/12 · 20:32</td><td>M1</td><td class="compra">COMPRA</td><td>3.672,65</td><td>3.662,65</td><td class="hide-m">3.682,65</td><td><span class="badge stop">STOP DIRETO 20h39</span></td><td><b>−$10,00</b></td></tr>
-<tr><td>16/12 · 19:45</td><td>M1</td><td class="compra">COMPRA</td><td>3.651,24</td><td>3.641,24</td><td class="hide-m">3.661,24</td><td><span class="badge tp">TP1 CHEIO 20h03</span></td><td><b>+$10,00</b></td></tr>
-<tr><td>16/12 · 14:29</td><td>M1</td><td class="venda">VENDA</td><td>3.622,70</td><td>3.632,70</td><td class="hide-m">3.612,70</td><td><span class="badge aberto">PROTEÇÃO 0 A 0 / TRAVA 20%</span></td><td><b>+$2,00</b></td></tr>
-<tr><td>16/12 · 13:23</td><td>M1</td><td class="venda">VENDA</td><td>3.615,83</td><td>3.625,83</td><td class="hide-m">3.605,83</td><td><span class="badge stop">STOP DIRETO 13h53</span></td><td><b>−$10,00</b></td></tr>
-<tr><td>16/12 · 12:54</td><td>M1</td><td class="venda">VENDA</td><td>3.625,89</td><td>3.635,89</td><td class="hide-m">3.615,89</td><td><span class="badge tp">TP1 CHEIO 13h34</span></td><td><b>+$10,00</b></td></tr>
-<tr><td>15/12 · 22:53</td><td>M1</td><td class="venda">VENDA</td><td>3.683,60</td><td>3.693,60</td><td class="hide-m">3.673,60</td><td><span class="badge tp">TP1 CHEIO 23h10</span></td><td><b>+$10,00</b></td></tr>
-<tr><td>15/12 · 22:13</td><td>M1</td><td class="venda">VENDA</td><td>3.694,42</td><td>3.704,42</td><td class="hide-m">3.684,42</td><td><span class="badge tp">TP1 CHEIO 22h32</span></td><td><b>+$10,00</b></td></tr>
-<tr><td>15/12 · 16:48</td><td>M1</td><td class="compra">COMPRA</td><td>3.716,44</td><td>3.706,44</td><td class="hide-m">3.726,44</td><td><span class="badge aberto">PROTEÇÃO 0 A 0 / TRAVA 20%</span></td><td><b>+$2,00</b></td></tr>
-</tbody></table></div><p class="obs">Estudo das últimas 4 semanas (spot 16/11–13/12/2026, antes do histórico ao vivo): 252 sinais M1 box+fluxo, 56% bateram TP $10 antes do stop $10, sem spread; fora da madrugada 61% em 172; score 3/3 79% em 28. Esse estudo não tinha a gestão de proteção calculada, por isso não entra no dinheiro acima. Referência, não promessa. Ciclo 15/12 20h–16/12 15h48 misturando M1/M3/M5: 9 TP1 + 5 proteções + 5 stops diretos = +$50 simulado.</p></section>
-<section class="banner" id="planos">
-    <div>
-      <div class="coroa">♛</div>
-      <h2>Acesso free<br>liberado.</h2>
-      <p>Por enquanto, todos os sinais estão abertos pra todo mundo: sinal atual, análise completa e histórico das últimas 24h, sem cadastro e sem pagar nada. Entrada, stop e TPs no feed 24h, com proteção trava $0,50 aos $7 (70% do caminho pro TP1; stop protegido na entrada +/− $0,50, sem trava de 20% e sem 0 a 0, regra nova de 17/12) e resumo separando TP1, proteção e stop direto. Histórico anterior mantém as proteções antigas com trava +$2.</p>
-    </div>
-    <div class="planos">
-      <div class="plano destaque"><label>ACESSO ATUAL</label><b>Grátis<small> · liberado</small></b>
-        <p>Acesso total aos sinais XAU/USD, análise e histórico 24h. Sem trava e sem página de pagamento.</p>
-        <a class="btn-gold" href="#sinal">Ver o sinal atual →</a><a class="btn-outline" style="width:100%;justify-content:center;margin-top:10px;display:inline-flex" href="https://ig.me/j/0IrjClgzp4K3lkKy/" target="_blank" rel="noopener">Entrar no grupo Marllocke XAUBOT →</a></div>
-      <div class="plano"><label>REFERÊNCIA FUTURA</label><b>R$ 25<small>/mês</small></b>
-        <p>Preço pensado pra quando a assinatura abrir. Hoje não cobra nada.</p>
-        <a class="btn-outline" href="#historico">Ver histórico grátis</a></div>
-      <div class="plano"><label>REFERÊNCIA FUTURA · 30% OFF</label><b>R$ 210<small>/ano</small></b>
-        <p>R$ 17,50 por mês no plano anual futuro. Hoje o acesso segue free.</p>
-        <a class="btn-outline" href="#historico">Aproveitar o free →</a></div>
-    </div>
-  </section>
-  <p class="obs" style="text-align:right">Modo free por enquanto: nenhum pagamento é pedido aqui. Os valores acima são só referência para o futuro.</p>
-
-  <div class="aviso">⚠ <b>AVISO:</b> Conteúdo educacional e de simulação. Sinais não garantem lucro e resultado passado não garante resultado futuro. Operar envolve risco: estude, gerencie seu capital, confira no seu gráfico e opere por sua conta e risco.</div>
-
-  <footer>
-    <a class="logo" href="#">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true" style="width:38px;height:38px"><path d="M24 3 42 13v22L24 45 6 35V13L24 3Z" stroke="#d9a93f" stroke-width="2.4"/><path d="M14 34V15l10 11 10-11v19" stroke="#f3d27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span style="text-align:left"><span class="nome" style="font-size:16px">MARLLOCKE</span><br><span class="sub">XAUBOT</span></span>
-    </a>
-    <div>Termos de Uso &nbsp;•&nbsp; Privacidade &nbsp;•&nbsp; Contato</div>
-    <div>© 2026 Marllocke XAUBOT. Todos os direitos reservados.</div>
-  </footer>
-
-  <section class="features">
-    <div class="feat"><div class="icone">▭</div><h4>1. DESTAQUE DO SINAL</h4><p>Entrada, stop, TP1 e TP2 sempre visíveis no topo.</p></div>
-    <div class="feat"><div class="icone">◎</div><h4>2. CONFIANÇA E RESULTADOS</h4><p>Probabilidade histórica e placar do dia geram credibilidade.</p></div>
-    <div class="feat"><div class="icone">▦</div><h4>3. HISTÓRICO TRANSPARENTE</h4><p>Todos os sinais registrados: TP1, proteção (trava $0,50 aos $7 nos sinais novos; trava +$2 no histórico antigo) ou stop direto.</p></div>
-    <div class="feat"><div class="icone">♛</div><h4>4. ACESSO FREE</h4><p>Por enquanto tudo liberado grátis: sinal, análise e histórico 24h.</p></div>
-  </section>
-</div>
-
-<div class="modal-fundo" id="modal-analise" role="dialog" aria-modal="true" aria-labelledby="analise-titulo">
-  <div class="modal">
-    <button class="fechar" type="button" id="fechar-analise" aria-label="Fechar análise">✕</button>
-    <span class="tag">ANÁLISE DO SINAL ATUAL</span>
-    <h2 id="analise-titulo">↑ COMPRA M1 · 17/12 às 17h36</h2>
-    <p style="color:var(--mut)">Entrada 3.712,00 · Stop 3.702,00 · TP1 3.722,00 · TP2 3.727,00 · EM ABERTO · dentro do operacional 14h–19h</p>
-    <div class="grade">
-      <div class="item"><label>BOX (ALGOALPHA M1)</label><b>3.706,24 – 3.710,88</b>
-        <p>Sinal a 124,1% da box ativa (formada 17h29), já acima do teto 3.710,88: rompeu a box pra cima. Paredes no caminho do TP1 3.722,00: teto da box M3 em 3.716,05 e teto da box M5 em 3.719,33.</p></div>
-      <div class="item"><label>EMA200</label><b>3.704,89</b>
-        <p>Preço acima da EMA200, $7,11 de distância — dentro da faixa boa do estudo ($3–$8).</p></div>
-      <div class="item"><label>NO M3</label><b>Não confirmou ainda</b>
-        <p>Sem sinal box+fluxo no M3 nas últimas 2h (último foi VENDA às 12h21, entrada 3.668,89). Box ativa no M3: 3.706,01–3.716,05, teto como parede no caminho do TP1.</p></div>
-      <div class="item"><label>TMA M5</label><b>Não confirmou nos 30 min</b>
-        <p>Último sinal do TMA M5 foi COMPRA às 15h55, fora da janela de 30 min; tendência atual de compra, mesmo lado, mas sem sinal fresco confirmando. Box ativa no M5: 3.702,76–3.719,33, teto como parede no caminho do TP1. Sem os três alinhados, não é a entrada tranquila da versão suprema.</p></div>
-      <div class="item"><label>PROBABILIDADE HISTÓRICA</label><b>60% em 146 sinais</b>
-        <p>Estudo spot de 4 semanas, TP $10 antes do stop $10, sem spread (score 2/3). Sem confirmação fresca do TMA M5 nos 30 min (último sinal de compra às 15h55). Referência, não promessa.</p></div>
-      <div class="item"><label>GESTÃO</label><b>Proteção trava $0,50 aos $7 (70%)</b>
-        <p>Regra nova de 17/12/2026: ao andar $7 (70% do caminho pro TP1, gatilho em 3.719,00), mover o stop pra travar $0,50 em 3.712,50, sem trava de 20% e sem 0 a 0.</p></div>
-    </div>
-    <p class="leitura"><b style="color:var(--gold2)">Leitura:</b> compra já acima do teto da box M1 (3.710,88), a $7,11 da EMA200; paredes no caminho do TP1: teto M3 3.716,05 e teto M5 3.719,33. M3 não confirmou e TMA M5 sem sinal fresco nos 30 min, só tendência de compra — sem os três alinhados, não é a entrada tranquila da versão suprema. Sem notícia forte listada perto das 17h36 no calendário da semana (as fortes foram de manhã). Dentro do operacional 14h–19h do Marlon. Confira no seu gráfico e opere por sua conta e risco. Estudo/simulação, sem promessa de lucro.</p>
-  </div>
-</div>
+</header>
+<main id="app"></main>
+<nav id="nav">
+  <button data-tab="mapa"><span class="nic">📍</span>Mapa</button>
+  <button data-tab="equipe"><span class="nic">👥</span>Equipe</button>
+  <button data-tab="mochila"><span class="nic">🎒</span>Mochila</button>
+  <button data-tab="evoluir"><span class="nic">⭐</span>Evoluir</button>
+  <button data-tab="mais"><span class="nic">•••</span>Mais</button>
+</nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
 <script>
-(function(){
-  var fundo=document.getElementById('modal-analise');
-  function abrir(){fundo.classList.add('aberto');document.body.style.overflow='hidden';}
-  function fechar(){fundo.classList.remove('aberto');document.body.style.overflow='';}
-  document.getElementById('btn-analise').addEventListener('click',abrir);
-  document.getElementById('fechar-analise').addEventListener('click',fechar);
-  fundo.addEventListener('click',function(e){if(e.target===fundo)fechar();});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape')fechar();});
-})();
-
-(function(){
-  var card=document.getElementById('sinal'), btn=document.getElementById('btn-alertas'),
-      status=document.getElementById('alerta-status'), banner=document.getElementById('novo-sinal');
-  var atual=card.dataset.signalId, rotulo=card.dataset.signalLabel, audio=null, ativo=false;
-  try{ localStorage.setItem('marllocke-ultimo-sinal', atual); }catch(e){}
-  function bip(){
-    try{
-      audio=audio||new (window.AudioContext||window.webkitAudioContext)();
-      [880,1174,880].forEach(function(f,i){
-        var o=audio.createOscillator(), g=audio.createGain();
-        o.frequency.value=f; o.type='sine'; g.gain.value=.18;
-        o.connect(g); g.connect(audio.destination);
-        o.start(audio.currentTime+i*.22); o.stop(audio.currentTime+i*.22+.18);
-      });
-    }catch(e){}
+"use strict";
+/* ============ DADOS ============ */
+const TIERS=["Comum","Raro","Épico","S","SS","SSS"];
+const TIER_CLS=["","t-raro","t-epico","t-s","t-ss","t-sss"];
+const TIER_PRICE=[180,420,900,1800,3600,7200];
+const UNIVERSES=["Marvel","DC","Brasil","Invencível"];
+const ELEMENTS={
+ fogo:{nome:"Fogo",icone:"🔥",cor:"#f97316",cor2:"#dc2626",poder:"Chamas Mutantes",forte:"Dano contínuo e pressão ofensiva",fraco:"Água e gelo reduzem seu fogo",regra:"Ao acertar, o alvo queima e perde PV no início do próximo turno."},
+ gelo:{nome:"Gelo",icone:"❄️",cor:"#38bdf8",cor2:"#2563eb",poder:"Gelo Mutante",forte:"Controle e defesa alta",fraco:"Calor extremo derrete sua armadura",regra:"Ao acertar, o alvo fica lento e perde parte do próximo ataque."},
+ raio:{nome:"Raio",icone:"⚡",cor:"#a855f7",cor2:"#6d28d9",poder:"Energia Bioelétrica",forte:"Dano em área e velocidade",fraco:"Defesa baixa contra gelo",regra:"Críticos geram um arco que atinge o alvo de novo com metade do dano."},
+ psi:{nome:"Psiônico",icone:"🧠",cor:"#ec4899",cor2:"#9d174d",poder:"Mente Psiônica",forte:"Ignora armadura física",fraco:"Corpo frágil em combate direto",regra:"Ataques testam Inteligência em vez de Força."},
+ magnetismo:{nome:"Magnetismo",icone:"🧲",cor:"#ef4444",cor2:"#7f1d1d",poder:"Campo Magnético",forte:"Controla metal e projéteis",fraco:"Sem metal por perto perde força",regra:"Pode anular um ataque de projétil por batalha."},
+ sombra:{nome:"Sombra",icone:"🌑",cor:"#818cf8",cor2:"#312e81",poder:"Trevas Vivas",forte:"Furtivo e imprevisível",fraco:"Luz forte revela sua posição",regra:"O primeiro ataque de cada batalha tem vantagem no d20."},
+ luz:{nome:"Luz",icone:"☀️",cor:"#fbbf24",cor2:"#b45309",poder:"Luz Solar",forte:"Cura aliados e cega inimigos",fraco:"Escuridão total corta sua fonte",regra:"Especial pode curar PV em vez de causar dano."},
+ terra:{nome:"Terra",icone:"🪨",cor:"#a16207",cor2:"#713f12",poder:"Força Telúrica",forte:"Resistência absurda",fraco:"Lento contra voadores",regra:"Recebe metade do dano de empurrões e quedas."},
+ agua:{nome:"Água",icone:"🌊",cor:"#22d3ee",cor2:"#155e75",poder:"Maré Mutante",forte:"Versátil em qualquer terreno",fraco:"Eletricidade é seu pesadelo",regra:"Pode se transformar em névoa e esquivar uma vez por batalha."},
+ vento:{nome:"Vento",icone:"🌪️",cor:"#5eead4",cor2:"#0f766e",poder:"Fúria dos Ventos",forte:"Velocidade e voo",fraco:"Espaços fechados limitam o poder",regra:"Age duas vezes em turnos alternados."},
+ metal:{nome:"Metal",icone:"🛡️",cor:"#cbd5e1",cor2:"#475569",poder:"Pele de Aço",forte:"Quase indestrutível",fraco:"Magnetismo o controla",regra:"Dano físico recebido é reduzido pela metade."},
+ natureza:{nome:"Natureza",icone:"🌿",cor:"#4ade80",cor2:"#166534",poder:"Fúria Verde",forte:"Regenera PV todo turno",fraco:"Fogo queima suas vinhas",regra:"Regenera PV no início de cada turno."},
+ cosmico:{nome:"Cósmico",icone:"🌌",cor:"#c084fc",cor2:"#581c87",poder:"Energia Cósmica",forte:"Poder bruto de outro mundo",fraco:"Instável: críticos também o ferem",regra:"Especial causa dano massivo, mas custa PV próprio."},
+ tempo:{nome:"Tempo",icone:"⏳",cor:"#f0abfc",cor2:"#86198f",poder:"Fluxo Temporal",forte:"Prevê e desvia de ataques",fraco:"Paradoxos cobram o preço",regra:"Pode rolar o d20 de novo uma vez por batalha."},
+ veneno:{nome:"Veneno",icone:"☠️",cor:"#a3e635",cor2:"#3f6212",poder:"Toxina Mutante",forte:"Dano que cresce com o tempo",fraco:"Antidotos anulam o efeito",regra:"Cada acerto aumenta o veneno acumulado no alvo."},
+ som:{nome:"Som",icone:"🔊",cor:"#f472b6",cor2:"#831843",poder:"Grito Sônico",forte:"Atordoa grupos inteiros",fraco:"Vácuo silencia seu poder",regra:"Especial pode atordoar e pular o turno inimigo."}
+};
+const EL_KEYS=Object.keys(ELEMENTS);
+/* 10 iniciais: pessoas bem diferentes */
+const STARTERS=[
+ {nome:"Kairo",titulo:"O Pulso Mutante",el:"raio",pele:"#8d5524",cabelo:"#171321",estilo:0,traje:"#3b1470",traje2:"#7c3aed",emblema:"⚡",genero:"m",idade:"jovem"},
+ {nome:"Lua",titulo:"A Maré Prateada",el:"agua",pele:"#c68863",cabelo:"#e5e7eb",estilo:1,traje:"#0e3a5c",traje2:"#22d3ee",emblema:"🌙",genero:"f",idade:"jovem"},
+ {nome:"Breno",titulo:"O Punho de Basalto",el:"terra",pele:"#5c3a21",cabelo:"#0f0a06",estilo:2,traje:"#3f2a10",traje2:"#a16207",emblema:"🪨",genero:"m",idade:"adulto"},
+ {nome:"Yara",titulo:"A Filha da Mata",el:"natureza",pele:"#a0663a",cabelo:"#2b1608",estilo:3,traje:"#14532d",traje2:"#4ade80",emblema:"🌿",genero:"f",idade:"jovem"},
+ {nome:"Viktor",titulo:"O Olho de Rubi",el:"raio",pele:"#e8b48c",cabelo:"#3a2410",estilo:4,traje:"#450a0a",traje2:"#ef4444",emblema:"👁",genero:"m",idade:"adulto"},
+ {nome:"Sasha",titulo:"A Rainha do Gelo",el:"gelo",pele:"#f2c9a4",cabelo:"#bae6fd",estilo:5,traje:"#123a6d",traje2:"#38bdf8",emblema:"❄",genero:"f",idade:"adulto"},
+ {nome:"Dante",titulo:"O Coração em Chamas",el:"fogo",pele:"#d99a68",cabelo:"#7c2d12",estilo:6,traje:"#431407",traje2:"#f97316",emblema:"🔥",genero:"m",idade:"jovem"},
+ {nome:"Mina",titulo:"A Mente Invisível",el:"psi",pele:"#f0c8a0",cabelo:"#831843",estilo:7,traje:"#500f38",traje2:"#ec4899",emblema:"◉",genero:"f",idade:"jovem"},
+ {nome:"Rocco",titulo:"O Muro de Aço",el:"metal",pele:"#6e4423",cabelo:"#111827",estilo:8,traje:"#1f2937",traje2:"#cbd5e1",emblema:"🛡",genero:"m",idade:"velho"},
+ {nome:"Aiko",titulo:"A Lâmina do Vento",el:"vento",pele:"#f4d0b0",cabelo:"#0f172a",estilo:9,traje:"#083f3a",traje2:"#5eead4",emblema:"🌀",genero:"f",idade:"jovem"}
+];
+/* Top 100: nomes originais modificados, gerados com identidade própria */
+const NAME_A=["Capitão","Doutora","Senhor","Lady","Barão","Princesa","Mestre","Rainha","Príncipe","Guardiã","Caçador","Profeta","Viúva","Arauto","Sentinela","Falcão","Loba","Tigre","Coruja","Serpente"];
+const NAME_B=["Aurora","Vetor","Ônix","Prisma","Zênite","Eco","Vórtice","Cobalto","Âmbar","Neblina","Fênix","Abismo","Relâmpago","Maré","Cinzas","Cristal","Tempestade","Horizonte","Eclipse","Cometa"];
+const TITLES=["o Inquebrável","a Voz do Amanhã","o Último Sentinela","a Tempestade Serena","o Filho das Estrelas","a Lâmina Silenciosa","o Rei Sem Coroa","a Guardiã do Limiar","o Punho do Destino","a Chama Eterna","o Olho que Tudo Vê","a Sombra Justa","o Herdeiro do Vazio","a Mãe das Marés","o Andarilho Cósmico"];
+const SKINS=["#f4d0b0","#e8b48c","#d99a68","#c68863","#a0663a","#8d5524","#6e4423","#5c3a21","#f2c9a4","#7a4a28"];
+const HAIRS=["#0f0a06","#171321","#2b1608","#3a2410","#7c2d12","#b45309","#e5e7eb","#94a3b8","#831843","#1e3a8a","#14532d","#581c87"];
+const SUITS=[["#3b1470","#7c3aed"],["#450a0a","#ef4444"],["#0e3a5c","#38bdf8"],["#14532d","#4ade80"],["#431407","#f97316"],["#1f2937","#cbd5e1"],["#500f38","#ec4899"],["#123a6d","#60a5fa"],["#3f2a10","#fbbf24"],["#083f3a","#5eead4"],["#312e81","#818cf8"],["#500724","#f472b6"]];
+const EMBLEMS=["⚡","★","◆","☀","☾","✦","▲","●","✚","♞","♜","⚔","🛡","◉","✧","⬟","⬢","♠","♥","♦"];
+function rng(seed){let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>{s=s*16807%2147483647;return(s-1)/2147483646}}
+function pick(r,arr){return arr[Math.floor(r()*arr.length)]}
+function buildHeroes(){
+ const heroes=[];
+ STARTERS.forEach((s,i)=>{
+  const r=rng(1000+i*77);
+  heroes.push({id:"ini"+i,nome:s.nome,titulo:s.titulo,el:s.el,universo:"Iniciais",tier:0,estrelas:2+Math.floor(r()*2),
+   pele:s.pele,cabelo:s.cabelo,estilo:s.estilo,traje:s.traje,traje2:s.traje2,emblema:s.emblema,genero:s.genero,idade:s.idade,
+   stats:mkStats(r,0),preco:190+i*12,starter:true});
+ });
+ let n=0;
+ for(let u=0;u<4;u++)for(let k=0;k<25;k++){
+  n++;const r=rng(5000+n*131);
+  const tier=n<=40?1:n<=70?2:n<=88?3:n<=97?4:5;
+  const suit=pick(r,SUITS);
+  heroes.push({id:"top"+n,nome:pick(r,NAME_A)+" "+pick(r,NAME_B),titulo:pick(r,TITLES),el:pick(r,EL_KEYS),
+   universo:UNIVERSES[u],tier,estrelas:Math.min(5,2+tier),pele:pick(r,SKINS),cabelo:pick(r,HAIRS),
+   estilo:Math.floor(r()*12),traje:suit[0],traje2:suit[1],emblema:pick(r,EMBLEMS),
+   genero:r()<.5?"f":"m",idade:pick(r,["jovem","adulto","adulto","velho"]),
+   stats:mkStats(r,tier),preco:TIER_PRICE[tier]+Math.floor(r()*160),starter:false});
+ }
+ return heroes;
+}
+function mkStats(r,tier){const b=34+tier*11;const v=()=>Math.min(99,Math.round(b+r()*34));
+ return{forca:v(),agilidade:v(),resistencia:v(),inteligencia:v()}}
+const HEROES=buildHeroes();
+const heroById=id=>HEROES.find(h=>h.id===id);
+const ZONES=[
+ {id:"centro",nome:"Setor Central",desc:"Limpe o Setor Central",tipo:"missao",x:50,y:16,nivel:1,moedas:120,xp:60,inimigo:"Saqueador Mutante"},
+ {id:"porto",nome:"Porto Neon",desc:"Combate nas docas",tipo:"combate",x:24,y:38,nivel:2,moedas:160,xp:80,inimigo:"Pirata Cibernético"},
+ {id:"parque",nome:"Parque Aurora",desc:"Algo se esconde aqui…",tipo:"misterio",x:30,y:72,nivel:3,moedas:210,xp:110,inimigo:"Fera do Parque"},
+ {id:"torre",nome:"Torre Ônix",desc:"Chefão: Dreadtal",tipo:"chefao",x:72,y:30,nivel:5,moedas:420,xp:240,inimigo:"Dreadtal"},
+ {id:"metro",nome:"Metrô Abandonado",desc:"Túneis tomados",tipo:"combate",x:68,y:62,nivel:4,moedas:280,xp:150,inimigo:"Devorador do Metrô"},
+ {id:"favela",nome:"Morro do Sol",desc:"Defenda a comunidade",tipo:"missao",x:82,y:80,nivel:6,moedas:520,xp:300,inimigo:"Milícia Mutante"}
+];
+/* ============ RETRATO SVG PROCEDURAL ============ */
+let svgUid=0;
+function portrait(h,opts){
+ opts=opts||{};const uid="g"+(++svgUid);
+ const el=ELEMENTS[h.el]||ELEMENTS.raio;
+ const pele=h.pele||"#c68863",cabelo=h.cabelo||"#171321",traje=h.traje||"#3b1470",traje2=h.traje2||el.cor;
+ const fem=h.genero==="f",velho=h.idade==="velho";
+ const olho=el.cor;
+ let hair="";
+ const st=(h.estilo||0)%12;
+ if(st===0)hair=`<path d="M118 128 Q112 52 200 46 Q288 52 282 128 Q268 84 232 76 Q246 96 238 104 Q214 70 168 78 Q128 86 118 128Z" fill="${cabelo}"/>`;
+ else if(st===1)hair=`<path d="M104 300 Q92 60 200 44 Q308 60 296 300 L262 300 Q272 150 250 104 Q200 74 150 104 Q128 150 138 300Z" fill="${cabelo}"/>`;
+ else if(st===2)hair=`<path d="M126 104 Q132 52 200 50 Q268 52 274 104 Q240 78 200 78 Q160 78 126 104Z" fill="${cabelo}"/><path d="M150 236 Q200 268 250 236 L246 282 Q200 306 154 282Z" fill="${cabelo}"/>`;
+ else if(st===3)hair=`<circle cx="128" cy="96" r="34" fill="${cabelo}"/><circle cx="168" cy="66" r="38" fill="${cabelo}"/><circle cx="222" cy="62" r="40" fill="${cabelo}"/><circle cx="272" cy="96" r="34" fill="${cabelo}"/><circle cx="200" cy="88" r="42" fill="${cabelo}"/>`;
+ else if(st===4)hair=`<path d="M120 118 Q126 48 200 46 Q274 48 280 118 L262 118 Q258 82 200 80 Q142 82 138 118Z" fill="${cabelo}"/><rect x="128" y="128" width="144" height="26" rx="13" fill="#1f2937"/><rect x="140" y="134" width="120" height="14" rx="7" fill="${el.cor}"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></rect>`;
+ else if(st===5)hair=`<path d="M100 320 Q86 54 200 42 Q314 54 300 320 L268 320 Q284 170 252 108 Q200 76 148 108 Q116 170 132 320Z" fill="${cabelo}"/><path d="M148 108 Q200 76 252 108 Q236 84 200 82 Q164 84 148 108Z" fill="#ffffff" opacity=".35"/>`;
+ else if(st===6)hair=`<path d="M124 120 L150 44 L182 92 L206 34 L232 90 L262 48 L278 122 Q240 84 200 84 Q158 84 124 120Z" fill="${cabelo}"/>`;
+ else if(st===7)hair=`<path d="M108 240 Q96 58 200 46 Q304 58 292 240 L260 240 Q270 140 246 104 Q200 78 154 104 Q130 140 140 240Z" fill="${cabelo}"/><circle cx="200" cy="58" r="20" fill="${cabelo}"/>`;
+ else if(st===8)hair=`<path d="M128 102 Q140 54 200 52 Q260 54 272 102 Q238 80 200 80 Q162 80 128 102Z" fill="#d1d5db"/><path d="M146 230 Q200 272 254 230 L250 300 Q200 330 150 300Z" fill="#d1d5db"/>`;
+ else if(st===9)hair=`<path d="M112 280 Q100 56 200 44 Q300 56 288 280 L254 280 Q266 150 244 106 Q200 78 156 106 Q134 150 146 280Z" fill="${cabelo}"/><rect x="132" y="96" width="136" height="16" rx="8" fill="${traje2}"/>`;
+ else if(st===10)hair=`<path d="M122 124 Q118 40 200 40 Q282 40 278 124 Q262 76 200 74 Q138 76 122 124Z" fill="${cabelo}"/><path d="M200 40 Q214 10 244 16 Q224 34 214 52Z" fill="${cabelo}"/>`;
+ else hair=`<path d="M116 300 L132 84 Q200 52 268 84 L284 300 L248 300 L240 130 Q200 104 160 130 L152 300Z" fill="${cabelo}"/>`;
+ const jaw=fem?`M146 150 Q148 224 200 238 Q252 224 254 150`:`M140 148 Q142 230 200 244 Q258 230 260 148`;
+ const ombro=fem?118:104;
+ const rugas=velho?`<path d="M158 168 Q172 174 186 168 M214 168 Q228 174 242 168" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none" stroke-linecap="round"/>`:"";
+ const mascara=(h.estilo%12===4)?"":`<path d="M146 146 Q200 128 254 146 L250 172 Q200 156 150 172Z" fill="${traje}" opacity=".92"/>`;
+ return `<svg viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${h.nome}">
+ <defs>
+  <radialGradient id="${uid}bg" cx="50%" cy="32%" r="85%"><stop offset="0%" stop-color="${el.cor}" stop-opacity=".55"/><stop offset="55%" stop-color="#2a1650"/><stop offset="100%" stop-color="#0d0522"/></radialGradient>
+  <linearGradient id="${uid}suit" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${traje2}"/><stop offset="38%" stop-color="${traje}"/><stop offset="100%" stop-color="#120826"/></linearGradient>
+  <linearGradient id="${uid}skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${pele}"/><stop offset="100%" stop-color="${pele}" stop-opacity=".82"/></linearGradient>
+ </defs>
+ <rect width="400" height="340" fill="url(#${uid}bg)"/>
+ <circle cx="200" cy="158" r="118" fill="none" stroke="${el.cor}" stroke-width="2" opacity=".5"/>
+ <circle cx="200" cy="158" r="96" fill="none" stroke="${el.cor}" stroke-width="1" stroke-dasharray="5 8" opacity=".55"/>
+ ${fxShapes(h.el,el.cor)}
+ <path d="M${ombro} 340 Q${ombro+8} 262 158 244 L200 262 L242 244 Q${400-ombro-8} 262 ${400-ombro} 340Z" fill="url(#${uid}suit)"/>
+ <path d="M158 244 L200 300 L242 244 L228 240 L200 272 L172 240Z" fill="rgba(0,0,0,.35)"/>
+ <path d="M${ombro+16} 340 Q${ombro+30} 282 150 262" stroke="${traje2}" stroke-width="7" fill="none" opacity=".85"/>
+ <path d="M${400-ombro-16} 340 Q${400-ombro-30} 282 250 262" stroke="${traje2}" stroke-width="7" fill="none" opacity=".85"/>
+ <circle cx="200" cy="306" r="21" fill="#120826" stroke="${traje2}" stroke-width="3"/>
+ <text x="200" y="315" text-anchor="middle" font-size="19" fill="${traje2}">${h.emblema||"★"}</text>
+ <rect x="182" y="216" width="36" height="42" rx="12" fill="${pele}"/>
+ <path d="${jaw} Q200 128 146 150Z" fill="url(#${uid}skin)"/>
+ <ellipse cx="139" cy="176" rx="11" ry="17" fill="${pele}"/><ellipse cx="261" cy="176" rx="11" ry="17" fill="${pele}"/>
+ ${mascara}
+ <ellipse cx="172" cy="160" rx="13" ry="8" fill="#fff"/><ellipse cx="228" cy="160" rx="13" ry="8" fill="#fff"/>
+ <circle cx="172" cy="160" r="5.5" fill="${olho}"/><circle cx="228" cy="160" r="5.5" fill="${olho}"/>
+ <circle cx="172" cy="160" r="2.4" fill="#0b0618"/><circle cx="228" cy="160" r="2.4" fill="#0b0618"/>
+ <path d="M156 140 Q172 132 188 140 M212 140 Q228 132 244 140" stroke="rgba(0,0,0,.55)" stroke-width="5" fill="none" stroke-linecap="round"/>
+ <path d="M200 168 L193 192 Q200 198 208 192" stroke="rgba(0,0,0,.3)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <path d="${fem?"M178 214 Q200 228 222 214 Q200 220 178 214Z":"M180 216 Q200 224 220 216"}" fill="${fem?"#be3455":"rgba(0,0,0,.45)"}"/>
+ ${rugas}${hair}
+ <path d="M96 300 Q70 240 104 196" stroke="${el.cor}" stroke-width="5" fill="none" opacity=".75" stroke-linecap="round"/>
+ <path d="M304 300 Q330 240 296 196" stroke="${el.cor}" stroke-width="5" fill="none" opacity=".75" stroke-linecap="round"/>
+ <circle cx="104" cy="192" r="9" fill="${el.cor}"><animate attributeName="r" values="7;12;7" dur="1.4s" repeatCount="indefinite"/></circle>
+ <circle cx="296" cy="192" r="9" fill="${el.cor}"><animate attributeName="r" values="12;7;12" dur="1.4s" repeatCount="indefinite"/></circle>
+ </svg>`;
+}
+function fxShapes(el,cor){
+ const r=rng(el.length*997+cor.length*31);let s="";
+ for(let i=0;i<16;i++){const x=18+r()*364,y=14+r()*300,rad=1.6+r()*3.4;
+  s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(1)}" fill="${cor}" opacity="${(.25+r()*.6).toFixed(2)}"/>`;}
+ if(el==="raio"||el==="cosmico")s+=`<path d="M64 40 L44 118 L74 112 L48 196" stroke="${cor}" stroke-width="4" fill="none" opacity=".8" stroke-linejoin="round"/><path d="M342 30 L322 104 L350 98 L326 178" stroke="${cor}" stroke-width="4" fill="none" opacity=".7" stroke-linejoin="round"/>`;
+ if(el==="fogo")s+=`<path d="M52 300 Q30 238 58 196 Q66 240 88 252 Q78 292 96 308Z" fill="${cor}" opacity=".55"/><path d="M348 300 Q370 238 342 196 Q334 240 312 252 Q322 292 304 308Z" fill="${cor}" opacity=".55"/>`;
+ if(el==="gelo"||el==="agua")s+=`<path d="M30 292 Q90 262 150 292 T270 292 T390 292" stroke="${cor}" stroke-width="5" fill="none" opacity=".55"/><path d="M10 318 Q80 290 150 318 T290 318 T410 318" stroke="${cor}" stroke-width="4" fill="none" opacity=".4"/>`;
+ if(el==="natureza")s+=`<path d="M44 310 Q40 250 76 220 Q74 272 96 300Z" fill="${cor}" opacity=".5"/><path d="M356 310 Q360 250 324 220 Q326 272 304 300Z" fill="${cor}" opacity=".5"/>`;
+ return s;
+}
+function enemyPortrait(nome,nivel){
+ const r=rng(nome.length*613+nivel*37);
+ return portrait({nome,el:pick(r,["sombra","veneno","cosmico","fogo"]),pele:pick(r,["#4a5d23","#5b21b6","#7f1d1d","#334155","#3f6212"]),
+  cabelo:"#0b0618",estilo:6,traje:"#1a0a0a",traje2:"#ef4444",emblema:"☠",genero:"m",idade:"adulto"});
+}
+/* ============ ESTADO ============ */
+const LS="mutantis-save-v1";
+let S=load();
+function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.player)return s}catch(e){}
+ return{player:null,coins:300,crystals:20,xp:0,level:1,owned:[],equipped:null,custom:[],wins:0,missions:{},coopLog:[]};}
+function save(){localStorage.setItem(LS,JSON.stringify(S));renderHud();}
+function myHero(){return S.player}
+function equippedHero(){return S.custom.find(c=>c.id===S.equipped)||heroById(S.equipped)||null}
+function allOwned(){return S.owned.map(heroById).filter(Boolean).concat(S.custom)}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
+function fmt(n){return n.toLocaleString("pt-BR")}
+function renderHud(){
+ document.getElementById("hudCoins").textContent=fmt(S.coins);
+ document.getElementById("hudCrystals").textContent=fmt(S.crystals);
+ const p=S.player;
+ document.getElementById("hudName").textContent=p?p.nome:"Novo Mutante";
+ const tier=p?TIERS[p.tier||0]:"—";
+ document.getElementById("hudLevel").textContent=`Nv. ${S.level} · Rank ${tier} · ${S.wins} vitórias`;
+ document.getElementById("hudXp").style.width=Math.min(100,(S.xp%300)/3)+"%";
+ document.getElementById("hudAvatar").innerHTML=p?portrait(p):portrait(STARTERS[0]&&Object.assign({},STARTERS[0],{nome:"?"}));
+}
+function gainXp(x){S.xp+=x;const nl=1+Math.floor(S.xp/300);if(nl>S.level){S.level=nl;S.crystals+=10;toast("🎉 Nível "+nl+"! +10 cristais")}}
+/* ============ NAVEGAÇÃO ============ */
+let tab="mapa",shopFilter="Iniciais",battle=null;
+document.getElementById("nav").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;render();
+});
+function render(){
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ const app=document.getElementById("app");
+ if(!S.player){app.innerHTML=viewCreate();bindCreate();renderHud();return}
+ if(tab==="mapa")app.innerHTML=viewMap();
+ else if(tab==="equipe")app.innerHTML=viewTeam();
+ else if(tab==="mochila")app.innerHTML=viewBag();
+ else if(tab==="evoluir")app.innerHTML=viewEvolve();
+ else app.innerHTML=viewMore();
+ bindView();renderHud();window.scrollTo({top:0});
+}
+/* ============ CRIAR MUTANTE ============ */
+let createEl="raio";
+function viewCreate(){
+ return `<section class="panel create-hero">
+  <h2>Crie seu mutante</h2>
+  <p class="muted">Todo iniciante começa com um poder básico e <b style="color:var(--gold)">300 moedas</b> — já dá pra comprar um dos 10 heróis principais e usar como transformação Classe A.</p>
+  <label>Nome do herói</label>
+  <input type="text" id="cName" maxlength="24" placeholder="Ex.: Kairo" value="">
+  <label>Poder básico</label>
+  <div class="elempick" id="cElems">
+   ${["fogo","gelo","raio"].map(k=>`<button data-el="${k}" class="${createEl===k?"on":""}"><span class="eic">${ELEMENTS[k].icone}</span>${ELEMENTS[k].nome}</button>`).join("")}
+  </div>
+  <p class="muted" id="cElDesc">${ELEMENTS[createEl].poder} — ${ELEMENTS[createEl].regra}</p>
+  <button class="btn gold" id="cGo" style="width:100%;margin-top:10px">⚡ Começar a campanha</button>
+ </section>
+ <div class="sec-title"><h2>Os 10 principais</h2><span>a partir de 190 moedas</span></div>
+ <div class="grid">${HEROES.filter(h=>h.starter).map(h=>cardHTML(h)).join("")}</div>`;
+}
+function bindCreate(){
+ document.getElementById("cElems").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-el]");if(!b)return;createEl=b.dataset.el;
+  document.querySelectorAll("#cElems button").forEach(x=>x.classList.toggle("on",x===b));
+  document.getElementById("cElDesc").textContent=ELEMENTS[createEl].poder+" — "+ELEMENTS[createEl].regra;
+ });
+ document.getElementById("cGo").onclick=()=>{
+  const nome=(document.getElementById("cName").value||"").trim()||"Kairo";
+  const r=rng(nome.length*997+createEl.length*31);
+  S.player={id:"eu",nome,titulo:"O Mutante Desperto",el:createEl,universo:"Você",tier:0,estrelas:2,
+   pele:pick(r,SKINS),cabelo:pick(r,HAIRS),estilo:Math.floor(r()*12),traje:pick(r,SUITS)[0],traje2:ELEMENTS[createEl].cor,
+   emblema:ELEMENTS[createEl].icone,genero:r()<.5?"f":"m",idade:"jovem",stats:mkStats(r,0)};
+  save();tab="mapa";render();toast("Bem-vindo, "+nome+"! +300 moedas 🪙");
+ };
+ bindCards();
+}
+/* ============ CARTAS ============ */
+function stars(n){return "★".repeat(n)+"☆".repeat(5-n)}
+function cardHTML(h){
+ const owned=S.owned.includes(h.id)||S.custom.some(c=>c.id===h.id);
+ const eq=S.equipped===h.id;
+ const el=ELEMENTS[h.el];
+ const art=h.img?`<img src="${h.img}" alt="${h.nome}">`:portrait(h);
+ return `<button class="card ${TIER_CLS[h.tier]}" data-card="${h.id}">
+  <div class="in">
+   <div class="art">${art}
+    <div class="rankseal"><i></i><b>${h.tier>=3?TIERS[h.tier]:h.tier===2?"É":h.tier===1?"R":"C"}</b></div>
+    <div class="stars">${stars(h.estrelas)}</div>
+    <div class="nm"><b>${h.nome}</b><span>${h.titulo}</span></div>
+   </div>
+   <div class="meta">
+    <div class="tp">${el.icone} ${el.nome} · ${h.universo}</div>
+    <div class="pw">${el.poder}</div>
+    <div class="mini-bars">
+     <div>FOR<div class="bar"><i style="width:${h.stats.forca}%"></i></div>${h.stats.forca}</div>
+     <div>AGI<div class="bar"><i style="width:${h.stats.agilidade}%"></i></div>${h.stats.agilidade}</div>
+     <div>RES<div class="bar"><i style="width:${h.stats.resistencia}%"></i></div>${h.stats.resistencia}</div>
+     <div>INT<div class="bar"><i style="width:${h.stats.inteligencia}%"></i></div>${h.stats.inteligencia}</div>
+    </div>
+    <div class="price"><b>🪙 ${fmt(h.preco||0)}</b>
+     ${eq?'<span class="tag eq">Equipado</span>':owned?'<span class="tag owned">Na coleção</span>':`<span class="tag">Rank ${TIERS[h.tier]}</span>`}
+    </div>
+   </div>
+  </div></button>`;
+}
+function bindCards(){
+ document.querySelectorAll("[data-card]").forEach(c=>c.onclick=()=>{
+  const h=heroById(c.dataset.card)||S.custom.find(x=>x.id===c.dataset.card);
+  if(h)openCard(h);
+ });
+}
+function openCard(h){
+ const el=ELEMENTS[h.el];
+ const owned=S.owned.includes(h.id)||S.custom.some(c=>c.id===h.id);
+ const eq=S.equipped===h.id;
+ const art=h.img?`<img src="${h.img}" alt="${h.nome}">`:portrait(h);
+ document.getElementById("sheet").innerHTML=`
+  <div class="bigcard"><div class="card ${TIER_CLS[h.tier]}" style="cursor:default"><div class="in">
+   <div class="art">${art}
+    <div class="rankseal" style="width:54px;height:54px"><i></i><b style="font-size:20px">${TIERS[h.tier]}</b></div>
+    <div class="stars" style="font-size:17px">${stars(h.estrelas)}</div>
+    <div class="nm"><b>${h.nome}</b><span>${h.titulo} · ${h.universo}</span></div>
+   </div>
+   <div class="meta">
+    <div class="tp">${el.icone} Tipo de poder</div><div class="pw" style="font-size:16px">${el.poder}</div>
+    <div class="sf">
+     <div class="forte"><small>▲ PONTO FORTE</small>${el.forte}</div>
+     <div class="fraco"><small>▼ PONTO FRACO</small>${el.fraco}</div>
+    </div>
+    <div class="statrows">
+     <div>FORÇA<div class="bar"><i style="width:${h.stats.forca}%"></i></div>${h.stats.forca}</div>
+     <div>AGILIDADE<div class="bar"><i style="width:${h.stats.agilidade}%"></i></div>${h.stats.agilidade}</div>
+     <div>RESISTÊNCIA<div class="bar"><i style="width:${h.stats.resistencia}%"></i></div>${h.stats.resistencia}</div>
+     <div>INTELIGÊNCIA<div class="bar"><i style="width:${h.stats.inteligencia}%"></i></div>${h.stats.inteligencia}</div>
+    </div>
+    <div class="rule"><small>REGRA DO PODER</small>${el.regra}</div>
+   </div>
+  </div></div></div>
+  <div class="row" style="margin-top:16px">
+   ${owned
+     ?`<button class="btn gold grow" id="mEquip" ${eq?"disabled":""}>${eq?"✅ Transformação equipada":"⚡ Equipar transformação"}</button>`
+     :`<button class="btn gold grow" id="mBuy">🪙 Comprar por ${fmt(h.preco)}</button>`}
+   <button class="btn ghost" id="mClose">Fechar</button>
+  </div>
+  <p class="muted" style="text-align:center;margin-top:10px">Rank ${TIERS[h.tier]} · ${h.estrelas} estrelas · identidade pode ser fundida na aba Evoluir</p>`;
+ document.getElementById("modal").classList.add("on");
+ document.getElementById("mClose").onclick=closeModal;
+ const buy=document.getElementById("mBuy");
+ if(buy)buy.onclick=()=>{
+  if(S.coins<h.preco){toast("Moedas insuficientes — vença batalhas no mapa 🪙");return}
+  S.coins-=h.preco;S.owned.push(h.id);if(!S.equipped)S.equipped=h.id;save();closeModal();render();
+  toast("🎉 "+h.nome+" entrou pra sua coleção!");
+ };
+ const eqb=document.getElementById("mEquip");
+ if(eqb)eqb.onclick=()=>{S.equipped=h.id;save();closeModal();render();toast("⚡ Transformação: "+h.nome)};
+}
+function closeModal(){document.getElementById("modal").classList.remove("on")}
+document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal()});
+/* ============ MAPA ============ */
+function citySVG(){
+ const r=rng(4242);let b="";
+ const cols=["#2d1760","#3b1470","#241245","#4c1d95","#1e1b4b"];
+ for(let i=0;i<46;i++){
+  const x=8+r()*370,y=30+r()*400,w=26+r()*44,h=44+r()*110,c=pick(r,cols);
+  let win="";for(let k=0;k<10;k++)win+=`<rect x="${(x+4+r()*(w-10)).toFixed(0)}" y="${(y+6+r()*(h-14)).toFixed(0)}" width="4" height="6" fill="${r()<.7?"#fbbf24":"#38bdf8"}" opacity="${(.35+r()*.65).toFixed(2)}"/>`;
+  b+=`<g><polygon points="${x},${y} ${x+w/2},${y-13} ${x+w},${y}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x+w/2}" y="${y}" width="${w/2}" height="${h}" fill="rgba(0,0,0,.35)"/>${win}</g>`;
+ }
+ return `<svg viewBox="0 0 400 520" xmlns="http://www.w3.org/2000/svg">
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0a45"/><stop offset=".6" stop-color="#150a2e"/><stop offset="1" stop-color="#0d0522"/></linearGradient></defs>
+ <rect width="400" height="520" fill="url(#sky)"/>
+ <circle cx="338" cy="52" r="24" fill="#e9d5ff" opacity=".9"/><circle cx="328" cy="46" r="20" fill="#1e0a45" opacity=".55"/>
+ ${Array.from({length:40},()=>`<circle cx="${(r()*400).toFixed(0)}" cy="${(r()*150).toFixed(0)}" r="${(0.8+r()*1.6).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.7).toFixed(2)}"/>`).join("")}
+ <path d="M0 400 Q120 360 200 420 T400 400 L400 520 L0 520Z" fill="#0f2a1a"/>
+ <path d="M0 452 Q140 420 400 462 L400 520 L0 520Z" fill="#123524"/>
+ <path d="M-10 330 L410 250 M-10 180 L410 300 M90 -10 L190 530 M310 -10 L230 530" stroke="#0b0618" stroke-width="17"/>
+ <path d="M-10 330 L410 250 M-10 180 L410 300 M90 -10 L190 530 M310 -10 L230 530" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="10 12" opacity=".55"/>
+ <path d="M0 492 Q110 462 190 500 T400 488" stroke="#0ea5e9" stroke-width="13" fill="none" opacity=".75"/>
+ ${b}
+ <path d="M120 374 Q200 300 288 156" stroke="#fff" stroke-width="2.4" stroke-dasharray="2 9" fill="none" opacity=".85" stroke-linecap="round"/>
+ </svg>`;
+}
+function viewMap(){
+ const done=Object.keys(S.missions).length;
+ return `<div class="mapwrap">${citySVG()}
+  <div class="mission"><small>MISSÃO ATUAL</small><b>Limpe o Setor Central</b><span>${Math.min(done,3)}/3 zonas libertadas · campanha aberta</span></div>
+  <div class="online">
+   <div class="p"><span class="mini">${portrait(S.player)}</span>Você<span class="dot"></span></div>
+   <div class="p"><span class="mini">${portrait(Object.assign({},STARTERS[1],{nome:"Irmão"}))}</span>Irmão<span class="dot"></span></div>
+  </div>
+  ${ZONES.map(z=>`<button class="marker ${z.tipo}" data-zone="${z.id}" style="left:${z.x}%;top:${z.y}%">
+    <i><b>${z.tipo==="chefao"?"✊":z.tipo==="combate"?"⚔":z.tipo==="misterio"?"?":"!"}</b></i><span>${z.nome}</span></button>`).join("")}
+  <div class="compass"><b>N</b></div>
+ </div>
+ <div class="sec-title"><h2>Zonas da cidade</h2><span>mundo aberto · escolha a ordem</span></div>
+ <div class="zones">
+  ${ZONES.map(z=>`<button class="zone" data-zone="${z.id}"><b>${z.tipo==="chefao"?"👹":z.tipo==="misterio"?"❓":"⚔️"} ${z.nome}</b>
+   <span>${z.desc} · Nv. ${z.nivel}${S.missions[z.id]?" · ✅ libertada":""}</span>
+   <span class="rw">🪙 ${z.moedas} · +${z.xp} XP</span></button>`).join("")}
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <h2>🏟️ Arena</h2><p class="muted">Batalha rápida contra um mutante selvagem do seu nível. Vença e ganhe moedas pra loja Top 100.</p>
+  <button class="btn gold" id="arenaBtn" style="width:100%">⚔️ Batalhar na arena</button>
+ </div>`;
+}
+/* ============ EQUIPE / MOCHILA ============ */
+function viewTeam(){
+ const eq=equippedHero();
+ return `<section class="panel"><h2>👥 Sua equipe</h2>
+  <p class="muted">Você e seu irmão na campanha. Neste site estático o coop é <b>por código</b>: gere seu código, mande pra ele, e ele importa sua equipe/turno no celular dele (e vice-versa). Sem servidor, sem conta.</p>
+  <div class="list">
+   <div class="item"><div class="thumb">${portrait(S.player)}</div><div class="grow"><b>${S.player.nome} (você)</b><span>${ELEMENTS[S.player.el].icone} ${ELEMENTS[S.player.el].poder} · Nv. ${S.level}</span></div><span class="tag eq">Líder</span></div>
+   <div class="item"><div class="thumb">${portrait(Object.assign({},STARTERS[1],{nome:"Irmão"}))}</div><div class="grow"><b>Irmão</b><span>🌊 Maré Mutante · coop por código</span></div><span class="tag owned">Online</span></div>
+   ${eq?`<div class="item"><div class="thumb">${eq.img?`<img src="${eq.img}">`:portrait(eq)}</div><div class="grow"><b>Transformação: ${eq.nome}</b><span>Rank ${TIERS[eq.tier]} · ${stars(eq.estrelas)} · ${ELEMENTS[eq.el].poder}</span></div><span class="tag eq">Classe A</span></div>`:""}
+  </div></section>
+ <section class="panel" style="margin-top:12px"><h2>🔗 Coop por código</h2>
+  <label>Seu código de convite / turno</label>
+  <textarea class="code" id="coopOut" readonly placeholder="Toque em gerar…"></textarea>
+  <div class="row" style="margin-top:9px"><button class="btn grow" id="coopGen">Gerar meu código</button>
+  <button class="btn ghost grow" id="coopCopy">Copiar</button></div>
+  <label>Código do seu irmão</label>
+  <textarea class="code" id="coopIn" placeholder="Cole o código que ele te mandou…"></textarea>
+  <button class="btn gold" id="coopImport" style="width:100%;margin-top:9px">Importar equipe / turno</button>
+  <div id="coopResult"></div>
+ </section>`;
+}
+function viewBag(){
+ const owned=allOwned();
+ return `<section class="panel"><h2>🎒 Mochila</h2>
+  <p class="muted">🪙 <b style="color:var(--gold)">${fmt(S.coins)} moedas</b> · 💎 ${S.crystals} cristais · ${owned.length} cartas na coleção · ${S.wins} vitórias</p>
+  ${owned.length?`<div class="list">${owned.map(h=>`<div class="item"><div class="thumb">${h.img?`<img src="${h.img}">`:portrait(h)}</div>
+    <div class="grow"><b>${h.nome}</b><span>Rank ${TIERS[h.tier]} · ${stars(h.estrelas)} · ${ELEMENTS[h.el].poder}</span></div>
+    <button class="btn small ${S.equipped===h.id?"gold":"ghost"}" data-equip="${h.id}">${S.equipped===h.id?"Equipado":"Equipar"}</button></div>`).join("")}</div>`
+   :`<p class="muted">Nenhuma carta ainda. Com suas 300 moedas iniciais já dá pra comprar um dos 10 principais na aba Mais → Loja.</p>
+     <button class="btn gold" id="goShop" style="width:100%">🛒 Ir pra loja</button>`}
+ </section>
+ <section class="panel" style="margin-top:12px"><h2>🦸 Criar herói próprio</h2>
+  <p class="muted">Tem imagem do seu herói (ou do seu amigo)? Gaste <b style="color:var(--gold)">400 moedas</b>, envie a imagem e o site sorteia o poder, gerando a carta nível 1 dele.</p>
+  <label>Nome do herói</label><input type="text" id="customName" maxlength="24" placeholder="Nome do herói">
+  <label>Imagem do herói</label><input type="file" id="customImg" accept="image/*" style="color:var(--muted)">
+  <button class="btn gold" id="customGo" style="width:100%;margin-top:13px">🎲 Adicionar herói · 400 moedas</button>
+ </section>`;
+}
+/* ============ EVOLUIR ============ */
+function viewEvolve(){
+ const owned=allOwned();
+ const targets=[S.player].concat(S.custom);
+ return `<section class="panel"><h2>⭐ Evoluir carta</h2>
+  <p class="muted">Compre a <b>identidade</b> de um herói modificado e funda na sua carta: ela sobe de rank — Comum → Raro → Épico → <b style="color:#e879f9">S roxo</b> → <b style="color:var(--gold)">SS dourado</b> → SSS — com moldura nova e atributos maiores. A identidade fundida é consumida.</p>
+  <label>Carta que vai evoluir</label>
+  <select id="evTarget">${targets.map(t=>`<option value="${t.id}">${t.nome} · Rank ${TIERS[t.tier||0]} · ${stars(t.estrelas||2)}</option>`).join("")}</select>
+  <label>Identidade para fundir (da sua coleção)</label>
+  <select id="evIdentity">${owned.length?owned.map(h=>`<option value="${h.id}">${h.nome} · Rank ${TIERS[h.tier]} · ${ELEMENTS[h.el].poder}</option>`).join(""):'<option value="">Nenhuma carta — compre na loja</option>'}</select>
+  <button class="btn gold" id="evGo" style="width:100%;margin-top:14px" ${owned.length?"":"disabled"}>⬆️ EVOLUIR · 150 moedas</button>
+  <div id="evPreview" style="margin-top:14px"></div>
+ </section>
+ <div class="sec-title"><h2>Sua carta atual</h2><span>Rank ${TIERS[S.player.tier||0]}</span></div>
+ <div class="bigcard">${cardHTML(Object.assign({},S.player,{preco:0,universo:"Você"}))}</div>`;
+}
+/* ============ MAIS / LOJA ============ */
+function viewMore(){
+ const filters=["Iniciais"].concat(UNIVERSES);
+ const list=HEROES.filter(h=>shopFilter==="Iniciais"?h.starter:h.universo===shopFilter);
+ return `<div class="sec-title" style="margin-top:2px"><h2>🛒 Loja Top 100</h2><span>🪙 ${fmt(S.coins)}</span></div>
+ <p class="muted" style="margin:0 2px 10px">Heróis modificados inspirados nos grandes universos — cada um é uma pessoa diferente, com arte, poder, ponto forte e fraco próprios. Toque numa carta pra ver a ficha completa.</p>
+ <div class="filters">${filters.map(f=>`<button class="chip ${shopFilter===f?"on":""}" data-filter="${f}">${f}${f==="Iniciais"?" (10)":" (25)"}</button>`).join("")}</div>
+ <div class="grid">${list.map(h=>cardHTML(h)).join("")}</div>
+ <section class="panel" style="margin-top:16px"><h2>⚙️ Jogo</h2>
+  <p class="muted">Progresso salvo neste aparelho (localStorage). Coop com seu irmão é por código na aba Equipe — site estático, sem servidor.</p>
+  <div class="row"><button class="btn ghost grow" id="resetBtn">Recomeçar do zero</button></div>
+ </section>`;
+}
+/* ============ BATALHA ============ */
+function startBattle(zone){
+ const eq=equippedHero();
+ const base=eq||S.player;
+ const nivel=zone?zone.nivel:Math.max(1,S.level);
+ const nomeInimigo=zone?zone.inimigo:pick(Math.random,["Mutante Selvagem","Capanga do Abismo","Fera Neon","Guardião Corrompido"]);
+ const hpMax=620+base.stats.resistencia*9+S.level*40;
+ const eHpMax=520+nivel*150;
+ battle={zone,round:1,turn:"hero",hero:base,enemyNome:nomeInimigo,enemyNivel:nivel,
+  hp:hpMax,hpMax,pe:86,peMax:120,ehp:eHpMax,ehpMax:eHpMax,def:0,log:`<b>${base.nome}</b> entrou em batalha contra <b>${nomeInimigo}</b>!`,busy:false,over:false};
+ tab="batalha";renderBattle();
+}
+function renderBattle(){
+ document.querySelectorAll("#nav button").forEach(b=>b.classList.remove("on"));
+ const b=battle,el=ELEMENTS[b.hero.el];
+ const heroArt=b.hero.img?`<img src="${b.hero.img}" style="width:100%;border-radius:16px">`:portrait(b.hero);
+ document.getElementById("app").innerHTML=`
+ <div class="arena">
+  <div class="scene">
+   <div class="bgart">${citySVG()}</div>
+   <div class="plate hero"><b>${b.hero.nome}</b><span>Herói Mutante · DEF ${30+Math.round(b.hero.stats.resistencia/3)}</span>
+    <div class="hp"><i style="width:${Math.max(0,b.hp/b.hpMax*100)}%"></i><em>PV ${Math.max(0,Math.round(b.hp))} / ${b.hpMax}</em></div>
+    <div class="pe"><i style="width:${b.pe/b.peMax*100}%"></i><em>PE ${b.pe} / ${b.peMax}</em></div></div>
+   <div class="plate enemy"><b>${b.enemyNome}</b><span>Vilão Mutante · Nv. ${b.enemyNivel}</span>
+    <div class="hp"><i style="width:${Math.max(0,b.ehp/b.ehpMax*100)}%"></i><em>PV ${Math.max(0,Math.round(b.ehp))} / ${b.ehpMax}</em></div>
+    <div class="pe"><i style="width:70%"></i><em>PE</em></div></div>
+   <div class="d20" id="d20">${d20SVG("?")}</div>
+   <div class="bolt" id="bolt"><svg viewBox="0 0 400 330" style="width:100%;height:100%"><path d="M150 190 L215 150 L200 185 L275 140" stroke="${el.cor}" stroke-width="7" fill="none" stroke-linejoin="round" filter="drop-shadow(0 0 12px ${el.cor})"/></svg></div>
+   <div id="fx"></div>
+   <div class="fighter hero" id="fHero">${heroArt}</div>
+   <div class="fighter enemy" id="fEnemy">${enemyPortrait(b.enemyNome,b.enemyNivel)}</div>
+  </div>
+  <div class="battlelog" id="blog">${b.log}</div>
+ </div>
+ <div class="actions">
+  <button class="act" data-act="garra" ${b.busy||b.over?"disabled":""}><b>🐾 Garra Psiônica</b><span>12 PE · d20 + Força</span></button>
+  <button class="act" data-act="explosao" ${b.busy||b.over?"disabled":""}><b>${el.icone} Explosão ${el.nome==="Raio"?"Bioelétrica":el.nome}</b><span>24 PE · dano alto</span></button>
+  <button class="act" data-act="defesa" ${b.busy||b.over?"disabled":""}><b>🛡️ Defesa Mutante</b><span>10 PE · reduz próximo dano</span></button>
+  <button class="act" data-act="fugir" ${b.busy||b.over?"disabled":""}><b>🏃 Fugir</b><span>voltar ao mapa</span></button>
+ </div>
+ <div class="turnbar"><div class="t">${b.over?"Fim da batalha":"Seu turno"}</div><span>Rodada ${b.round}</span></div>`;
+ document.querySelectorAll("[data-act]").forEach(btn=>btn.onclick=()=>battleAct(btn.dataset.act));
+ renderHud();window.scrollTo({top:0});
+}
+function d20SVG(v){
+ return `<svg viewBox="0 0 100 100"><polygon points="50,4 92,28 92,74 50,98 8,74 8,28" fill="#3b1470" stroke="#c084fc" stroke-width="3"/>
+ <polygon points="50,18 78,36 50,84 22,36" fill="#5b21b6" stroke="#e9d5ff" stroke-width="1.6"/>
+ <text x="50" y="60" text-anchor="middle" font-family="Archivo Black" font-size="30" fill="#fff">${v}</text></svg>`;
+}
+function fxText(txt,crit,side){
+ const fx=document.getElementById("fx");if(!fx)return;
+ const d=document.createElement("div");d.className="dmg"+(crit?" crit":"");d.textContent=txt;
+ d.style.left=side==="enemy"?"62%":"16%";d.style.top="150px";fx.appendChild(d);
+ setTimeout(()=>d.remove(),1150);
+ if(crit){const bn=document.createElement("div");bn.className="banner";bn.textContent="💥 DANO CRÍTICO!";fx.appendChild(bn);setTimeout(()=>bn.remove(),1200)}
+}
+function battleAct(act){
+ const b=battle;if(!b||b.busy||b.over)return;
+ if(act==="fugir"){battle=null;tab="mapa";render();toast("Você fugiu da batalha 🏃");return}
+ const cost={garra:12,explosao:24,defesa:10}[act];
+ if(b.pe<cost){toast("PE insuficiente — defenda pra recuperar energia");return}
+ b.pe-=cost;b.busy=true;renderBattle();
+ const d20=document.getElementById("d20");d20.classList.add("rolling");
+ let ticks=0;const iv=setInterval(()=>{d20.innerHTML=d20SVG(1+Math.floor(Math.random()*20));if(++ticks>7)clearInterval(iv)},80);
+ setTimeout(()=>{
+  const roll=1+Math.floor(Math.random()*20);
+  d20.innerHTML=d20SVG(roll);d20.classList.remove("rolling");
+  const fh=document.getElementById("fHero"),fe=document.getElementById("fEnemy"),bolt=document.getElementById("bolt");
+  if(act==="defesa"){
+   b.def=0.55;b.pe=Math.min(b.peMax,b.pe+22);
+   b.log=`<b>${b.hero.nome}</b> rolou <b>${roll}</b> e levantou a <b>Defesa Mutante</b>! Próximo dano reduzido.`;
+   fh.classList.add("hurt");
+  }else{
+   const bonus=Math.round((act==="explosao"?b.hero.stats.inteligencia:b.hero.stats.forca)/9);
+   const total=roll+bonus,defesa=13+b.enemyNivel;
+   fh.classList.add("atk-hero");bolt.classList.add("on");
+   if(total>=defesa||roll===20){
+    const crit=roll>=19;
+    let dmg=Math.round((act==="explosao"?95:58)+b.hero.stats.forca*1.15+roll*4.2);
+    if(crit)dmg=Math.round(dmg*1.8);
+    b.ehp-=dmg;fe.classList.add("hurt");fxText("-"+dmg,crit,"enemy");
+    b.log=`<b>${b.hero.nome}</b> rolou <b>${roll}</b> + ${bonus} → <b>Acertou ${b.enemyNome}!</b> ${crit?"Crítico! ":""}${dmg} de dano.`;
+   }else{
+    b.log=`<b>${b.hero.nome}</b> rolou <b>${roll}</b> + ${bonus} → <b>Errou!</b> ${b.enemyNome} desviou (defesa ${defesa}).`;
+    fxText("ERROU",false,"enemy");
+   }
   }
-  function avisar(novoRotulo){
-    banner.textContent='🔔 Sinal novo no site: '+novoRotulo+' — atualize a página para ver entrada, stop e TPs.';
-    banner.classList.add('mostrar'); bip();
-    if('Notification' in window && Notification.permission==='granted'){
-      try{ new Notification('Marllocke XAUBOT — sinal novo', {body:novoRotulo}); }catch(e){}
-    }
-  }
-  function checar(){
-    if(!ativo) return;
-    fetch(location.pathname+'?checagem='+Date.now(), {cache:'no-store'})
-      .then(function(r){return r.text();})
-      .then(function(html){
-        var m=html.match(/data-signal-id="([^"]+)"/), r=html.match(/data-signal-label="([^"]+)"/);
-        if(m && m[1]!==atual){ atual=m[1]; avisar(r?r[1]:'novo sinal de ouro'); }
-      }).catch(function(){});
-  }
-  btn.addEventListener('click', function(){
-    ativo=true; bip();
-    btn.textContent='🔔 Alertas ativados nesta página';
-    status.textContent='Alertas ativados: deixo esta página aberta e aviso com som e destaque quando um sinal novo aparecer aqui. Com a página fechada, não chega push.';
-    if('Notification' in window && Notification.permission==='default'){
-      Notification.requestPermission().then(function(p){
-        if(p==='granted') status.textContent+=' Notificação do navegador permitida.';
-      });
-    }
-    setInterval(checar, 60000); checar();
+  document.getElementById("blog").innerHTML=b.log;
+  setTimeout(()=>{if(b.ehp<=0)return winBattle();enemyTurn()},950);
+ },720);
+}
+function enemyTurn(){
+ const b=battle;if(!b)return;
+ const roll=1+Math.floor(Math.random()*20);
+ const d20=document.getElementById("d20");if(d20)d20.innerHTML=d20SVG(roll);
+ const fe=document.getElementById("fEnemy"),fh=document.getElementById("fHero");
+ fe.classList.add("atk-enemy");
+ const defesa=12+Math.round(b.hero.stats.agilidade/10);
+ if(roll+b.enemyNivel>=defesa){
+  let dmg=Math.round(42+b.enemyNivel*26+roll*3.4);
+  if(b.def){dmg=Math.round(dmg*(1-b.def));b.def=0}
+  b.hp-=dmg;fh.classList.add("hurt");fxText("-"+dmg,roll>=19,"hero");
+  b.log=`<b>${b.enemyNome}</b> rolou <b>${roll}</b> e acertou <b>${b.hero.nome}</b>: ${dmg} de dano.`;
+ }else{
+  b.log=`<b>${b.enemyNome}</b> rolou <b>${roll}</b> e <b>errou</b>! Sua vez, herói.`;
+  fxText("ERROU",false,"hero");
+ }
+ b.round++;b.pe=Math.min(b.peMax,b.pe+14);b.busy=false;
+ setTimeout(()=>{if(b.hp<=0)return loseBattle();renderBattle()},900);
+ document.getElementById("blog").innerHTML=b.log;
+}
+function winBattle(){
+ const b=battle;b.over=true;
+ const moedas=b.zone?b.zone.moedas:90+b.enemyNivel*35;
+ const xp=b.zone?b.zone.xp:45+b.enemyNivel*20;
+ S.coins+=moedas;S.wins++;gainXp(xp);
+ if(b.zone)S.missions[b.zone.id]=true;
+ save();
+ document.getElementById("app").innerHTML=`<section class="panel victory">
+  <div class="rain">${Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%96}%;animation-delay:${(i%9)*0.14}s"></i>`).join("")}</div>
+  <div style="font-size:54px">🏆</div><h2>VITÓRIA!</h2>
+  <p class="muted"><b>${b.hero.nome}</b> derrotou <b>${b.enemyNome}</b> em ${b.round} rodadas.</p>
+  <p style="font-size:20px;font-weight:900;color:var(--gold)">🪙 +${moedas} moedas &nbsp;·&nbsp; ⭐ +${xp} XP</p>
+  <div class="row"><button class="btn gold grow" id="vMap">📍 Voltar ao mapa</button>
+  <button class="btn grow" id="vShop">🛒 Loja Top 100</button></div>
+ </section>`;
+ document.getElementById("vMap").onclick=()=>{battle=null;tab="mapa";render()};
+ document.getElementById("vShop").onclick=()=>{battle=null;tab="mais";render()};
+ renderHud();
+}
+function loseBattle(){
+ const b=battle;b.over=true;
+ document.getElementById("app").innerHTML=`<section class="panel victory">
+  <div style="font-size:54px">💀</div><h2 style="color:#f87171;text-shadow:0 4px 0 #450a0a">DERROTA</h2>
+  <p class="muted"><b>${b.enemyNome}</b> venceu desta vez. Evolua sua carta, compre uma transformação mais forte e tente de novo — herói de verdade levanta.</p>
+  <div class="row"><button class="btn gold grow" id="lMap">📍 Voltar ao mapa</button>
+  <button class="btn grow" id="lRetry">⚔️ Revanche</button></div>
+ </section>`;
+ document.getElementById("lMap").onclick=()=>{battle=null;tab="mapa";render()};
+ document.getElementById("lRetry").onclick=()=>startBattle(b.zone);
+}
+/* ============ BINDINGS ============ */
+function bindView(){
+ bindCards();
+ document.querySelectorAll("[data-zone]").forEach(z=>z.onclick=()=>{
+  const zone=ZONES.find(x=>x.id===z.dataset.zone);if(zone)startBattle(zone);
+ });
+ const arena=document.getElementById("arenaBtn");if(arena)arena.onclick=()=>startBattle(null);
+ document.querySelectorAll("[data-filter]").forEach(c=>c.onclick=()=>{shopFilter=c.dataset.filter;render()});
+ document.querySelectorAll("[data-equip]").forEach(b=>b.onclick=()=>{S.equipped=b.dataset.equip;save();render();toast("⚡ Transformação equipada")});
+ const goShop=document.getElementById("goShop");if(goShop)goShop.onclick=()=>{tab="mais";render()};
+ const reset=document.getElementById("resetBtn");
+ if(reset)reset.onclick=()=>{if(confirm("Recomeçar do zero? Seu progresso neste aparelho será apagado.")){localStorage.removeItem(LS);S=load();tab="mapa";render()}};
+ /* herói personalizado */
+ const customGo=document.getElementById("customGo");
+ if(customGo)customGo.onclick=()=>{
+  if(S.coins<400){toast("Precisa de 400 moedas — vença batalhas no mapa 🪙");return}
+  const nome=(document.getElementById("customName").value||"").trim()||"Herói Misterioso";
+  const file=document.getElementById("customImg").files[0];
+  const finish=img=>{
+   S.coins-=400;
+   const r=Math.random,el=pick(r,EL_KEYS);
+   const hero={id:"custom"+Date.now(),nome,titulo:"Herói Personalizado",el,universo:"Personalizado",tier:0,estrelas:3,
+    pele:pick(r,SKINS),cabelo:pick(r,HAIRS),estilo:Math.floor(r()*12),traje:pick(r,SUITS)[0],traje2:ELEMENTS[el].cor,
+    emblema:ELEMENTS[el].icone,genero:r()<.5?"f":"m",idade:"jovem",stats:mkStats(r,1),preco:400,img:img||null};
+   S.custom.push(hero);S.equipped=hero.id;save();render();
+   toast("🎲 Poder sorteado: "+ELEMENTS[el].poder+"!");
+   setTimeout(()=>openCard(hero),350);
+  };
+  if(file){const fr=new FileReader();fr.onload=()=>finish(fr.result);fr.readAsDataURL(file)}
+  else finish(null);
+ };
+ /* evoluir */
+ const evGo=document.getElementById("evGo");
+ if(evGo)evGo.onclick=()=>{
+  const targetId=document.getElementById("evTarget").value;
+  const identityId=document.getElementById("evIdentity").value;
+  const target=targetId==="eu"?S.player:S.custom.find(c=>c.id===targetId);
+  const identity=heroById(identityId)||S.custom.find(c=>c.id===identityId);
+  if(!target||!identity){toast("Escolha a carta e a identidade");return}
+  if((target.tier||0)>=5){toast("Carta já está no rank SSS máximo 👑");return}
+  if(S.coins<150){toast("Precisa de 150 moedas pra fundir 🪙");return}
+  S.coins-=150;target.tier=(target.tier||0)+1;target.estrelas=Math.min(5,(target.estrelas||2)+1);
+  target.el=identity.el;target.emblema=identity.emblema;
+  ["forca","agilidade","resistencia","inteligencia"].forEach(k=>{
+   target.stats[k]=Math.min(99,Math.round(target.stats[k]*0.65+identity.stats[k]*0.55+8));
   });
-})();
+  S.owned=S.owned.filter(id=>id!==identityId);
+  S.custom=S.custom.filter(c=>c.id!==identityId);
+  if(S.equipped===identityId)S.equipped=target.id==="eu"?null:target.id;
+  save();render();
+  toast("⬆️ "+target.nome+" evoluiu pra Rank "+TIERS[target.tier]+"!");
+ };
+ /* coop por código */
+ const coopGen=document.getElementById("coopGen");
+ if(coopGen)coopGen.onclick=()=>{
+  const payload={jogo:"MUTANTIS",heroi:S.player.nome,poder:ELEMENTS[S.player.el].poder,nivel:S.level,
+   vitorias:S.wins,transformacao:(equippedHero()||{}).nome||"nenhuma",cartas:allOwned().map(h=>h.nome),
+   turno:"Missão atual: "+(ZONES.find(z=>!S.missions[z.id])||ZONES[0]).nome,quando:new Date().toLocaleString("pt-BR")};
+  document.getElementById("coopOut").value=btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  toast("Código gerado — manda pro seu irmão 🔗");
+ };
+ const coopCopy=document.getElementById("coopCopy");
+ if(coopCopy)coopCopy.onclick=()=>{
+  const t=document.getElementById("coopOut");if(!t.value){toast("Gere o código primeiro");return}
+  t.select();navigator.clipboard&&navigator.clipboard.writeText(t.value);toast("Código copiado ✅");
+ };
+ const coopImport=document.getElementById("coopImport");
+ if(coopImport)coopImport.onclick=()=>{
+  try{
+   const p=JSON.parse(decodeURIComponent(escape(atob(document.getElementById("coopIn").value.trim()))));
+   if(p.jogo!=="MUTANTIS")throw 0;
+   document.getElementById("coopResult").innerHTML=`<div class="rule" style="margin-top:12px"><small>EQUIPE IMPORTADA</small>
+    <b>${p.heroi}</b> · ${p.poder} · Nv. ${p.nivel} · ${p.vitorias} vitórias<br>
+    Transformação: ${p.transformacao}<br>Cartas: ${(p.cartas||[]).join(", ")||"nenhuma"}<br>
+    ${p.turno} · enviado em ${p.quando}<br><b>Agora é seu turno na campanha!</b></div>`;
+   S.coins+=25;save();toast("🤝 Coop sincronizado! +25 moedas de bônus");
+  }catch(e){toast("Código inválido — confira e cole de novo")}
+ };
+}
+render();
 </script>
 </body>
 </html>
