@@ -1,10 +1,11 @@
 # MUTANTIS — RPG de Super-Heróis Mutantes
 
-Jogo mobile de mundo aberto: crie seu mutante, explore a cidade, batalhe com d20 estilo RPG de mesa, ganhe moedas, compre heróis do Top 100, crie seu próprio herói com imagem e poder sorteado, evolua sua carta até SSS e jogue coop por código com seu irmão.
+Jogo mobile de mundo aberto: crie seu mutante, explore a cidade, batalhe com d20 estilo RPG de mesa, ganhe moedas, compre heróis do Top 100, crie seu próprio herói com imagem e poder sorteado, evolua sua carta até SSS, jogue coop por código com seu irmão e guarde seu progresso com conta local (nome + PIN) e código de salvamento exportável.
 
 ## Como jogar
 Abra o `index.html` no celular ou publique no GitHub Pages (Settings → Pages → branch main).
 
 ## Conteúdo
-- `index.html` — jogo completo (CSS/JS inline, progresso salvo no aparelho)
+- `index.html` — jogo completo (CSS/JS inline; conta local com PIN, perfis separados e código de salvamento pra restaurar em outro celular — sem servidor, o código é o backup)
 - `assets/` — artes geradas: capa, mapa, fundos de batalha, loja, campanha, Kairo, Dreadtal, 112 retratos de heróis e 16 vilões
+- `build_dist.py` — reconstrói `../mutantis-github-dist/` (artes em base64 em `assets-js/part*.js`) pro GitHub Pages

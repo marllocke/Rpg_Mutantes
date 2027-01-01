@@ -78,8 +78,8 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .hero-banner h3{margin:0 0 6px;font-size:21px;text-transform:uppercase}
 .hero-banner p{margin:0 0 12px;color:#e9d5ff;font-size:13px;font-weight:600;max-width:290px}
 .hero-banner .btn{align-self:flex-start;padding:11px 18px;font-size:14px}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:50;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(10,4,24,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(139,92,246,.5);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
-nav button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:11px;padding:8px 2px;border-radius:14px;display:grid;gap:3px;justify-items:center}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:50;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(10,4,24,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(139,92,246,.5);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:10.5px;padding:8px 2px;border-radius:14px;display:grid;gap:3px;justify-items:center}
 nav button .ic{font-size:21px;line-height:1}
 nav button.on{background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 8px 22px rgba(124,58,237,.5)}
 .page{display:none;animation:fade .28s ease}.page.on{display:block}
@@ -185,6 +185,22 @@ textarea{width:100%;min-height:74px;border:1px solid var(--line);background:#120
 .coin-rain.on{display:block}
 .coin-rain span{position:absolute;top:-40px;font-size:28px;animation:fall 1.9s ease-in forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(560deg);opacity:.15}}
+input[type=password]{width:100%;border:1px solid var(--line);background:#120826;color:var(--text);border-radius:14px;padding:14px;font-size:16px;font-weight:700;letter-spacing:.25em}
+.acc-hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(251,191,36,.55);box-shadow:var(--shadow);margin-top:16px}
+.acc-hero img{width:100%;height:170px;object-fit:cover;object-position:center 22%}
+.acc-hero .over{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,3,15,.9) 10%,transparent 80%);display:flex;flex-direction:column;justify-content:center;padding:18px}
+.acc-hero h3{margin:0 0 6px;font-size:22px;text-transform:uppercase}
+.acc-hero p{margin:0;color:#e9d5ff;font-size:13px;font-weight:600;max-width:300px;line-height:1.5}
+.acc-status{display:flex;gap:12px;align-items:center}
+.acc-status img{width:62px;height:62px;border-radius:16px;object-fit:cover;object-position:top;border:2px solid var(--gold)}
+.acc-form{display:grid;gap:10px}
+.acc-note{border:1px dashed rgba(251,191,36,.6);background:rgba(251,191,36,.07);border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.55;color:#fde68a}
+.acc-row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;background:linear-gradient(180deg,rgba(34,16,74,.9),rgba(18,8,40,.94));border:1px solid rgba(139,92,246,.42);border-radius:16px;padding:12px;margin-bottom:10px}
+.acc-row img{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:top}
+.acc-row .login-line{grid-column:1/-1;display:grid;grid-template-columns:1fr auto auto;gap:8px}
+.acc-row .login-line input{padding:11px 13px;font-size:15px}
+.btn.danger{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff;box-shadow:0 10px 28px rgba(220,38,38,.35)}
+textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 @media(min-width:700px){#app{max-width:640px}nav{width:640px}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -199,6 +215,7 @@ textarea{width:100%;min-height:74px;border:1px solid var(--line);background:#120
   <div class="actions">
     <button class="btn" id="btnPlay">▶ &nbsp;JOGAR AGORA</button>
     <button class="btn ghost" id="btnHow">Como funciona</button>
+    <button class="btn ghost" onclick="openAccountFromSplash()">👤 Conta / código de salvamento</button>
   </div>
 </div>
 
@@ -300,7 +317,7 @@ textarea{width:100%;min-height:74px;border:1px solid var(--line);background:#120
     <div id="teamList"></div>
     <div class="card">
       <h3 style="margin:0 0 6px">🔗 Coop por código</h3>
-      <p class="small muted">Gere seu código, mande pro seu irmão e ele importa sua equipe/turno no celular dele (e vice-versa). Sem conta, sem servidor.</p>
+      <p class="small muted">Gere seu código, mande pro seu irmão e ele importa sua equipe/turno no celular dele (e vice-versa). A conta fica salva neste aparelho; o coop continua por código, sem servidor.</p>
       <textarea id="coopOut" readonly placeholder="Toque em gerar..."></textarea>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
         <button class="btn purple" onclick="genCoop()">Gerar código</button>
@@ -317,8 +334,51 @@ textarea{width:100%;min-height:74px;border:1px solid var(--line);background:#120
     <div class="card" style="display:grid;gap:10px">
       <button class="btn ghost" onclick="showHow()">📖 Como jogar</button>
       <button class="btn ghost" onclick="toggleSound()" id="soundBtn">🔊 Som: ligado</button>
+      <button class="btn ghost" onclick="goPage('conta')">👤 Conta / código de salvamento</button>
       <button class="btn ghost" onclick="resetGame()">🗑️ Recomeçar do zero</button>
     </div>
+  </section>
+
+  <section class="page" id="page-conta">
+    <div class="acc-hero">
+      <img src="assets/cover.jpg" alt="">
+      <div class="over">
+        <h3>👤 Sua conta MUTANTIS</h3>
+        <p>Perfil salvo neste aparelho, com PIN e código de salvamento pra levar seu progresso pra outro celular.</p>
+      </div>
+    </div>
+    <div class="section-title"><h2>🔐 Conta atual</h2><span id="accBadge"></span></div>
+    <div class="card" id="accStatus"></div>
+    <div id="accCreateWrap">
+      <div class="section-title"><h2>✨ Criar conta</h2><span>grátis, neste aparelho</span></div>
+      <div class="card acc-form">
+        <input type="text" id="accNewName" placeholder="Nome de jogador" maxlength="24" autocomplete="username">
+        <input type="password" id="accNewPin" placeholder="PIN / senha curta (4 a 12)" maxlength="12" autocomplete="new-password">
+        <button class="btn" onclick="createAccount()">👤 Criar conta e salvar meu progresso</button>
+        <p class="small muted" style="margin:0">Seu progresso atual de convidado vira o progresso da conta. Cada conta tem moedas, heróis e campanha separados.</p>
+      </div>
+    </div>
+    <div class="section-title"><h2>👥 Contas neste aparelho</h2><span>entrar / trocar</span></div>
+    <div id="accList"></div>
+    <div class="section-title"><h2>💾 Código de salvamento</h2><span>backup completo</span></div>
+    <div class="card acc-form">
+      <p class="small muted" style="margin:0">Gere o código do seu progresso completo (moedas, heróis, campanha, conquistas e herói personalizado). Guarde no WhatsApp, e-mail ou arquivo: com ele você restaura tudo em outro celular.</p>
+      <textarea class="savecode" id="saveOut" readonly placeholder="Toque em gerar código..."></textarea>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <button class="btn purple" onclick="generateSaveCode()">💾 Gerar código</button>
+        <button class="btn ghost" onclick="copySaveCode()">📋 Copiar</button>
+      </div>
+      <button class="btn ghost" onclick="downloadSaveCode()">⬇️ Baixar arquivo .txt do save</button>
+    </div>
+    <div class="section-title"><h2>📥 Restaurar progresso</h2><span>colar código ou arquivo</span></div>
+    <div class="card acc-form">
+      <textarea class="savecode" id="saveIn" placeholder="Cole aqui o código de salvamento (MUTANTIS-SAVE:...)"></textarea>
+      <button class="btn" onclick="importSaveFromText(document.getElementById('saveIn').value)">📥 Importar código colado</button>
+      <label class="btn purple" style="display:block;text-align:center">📂 Importar de arquivo .txt<input type="file" id="saveFile" accept=".txt,text/plain" hidden></label>
+      <p class="small muted" style="margin:0">Antes de sobrescrever qualquer coisa, o jogo mostra um resumo do save e pede sua confirmação.</p>
+    </div>
+    <div style="height:14px"></div>
+    <div class="acc-note">⚠️ <b>Sem servidor:</b> a conta e o PIN ficam salvos <b>neste aparelho</b> (no navegador). O PIN protege seu perfil de quem pegar o celular, mas não é uma conta na nuvem. Se trocar de celular, limpar o navegador ou desinstalar, só o <b>código de salvamento</b> traz seu progresso de volta — gere e guarde ele!</div>
   </section>
 </div>
 
@@ -328,6 +388,7 @@ textarea{width:100%;min-height:74px;border:1px solid var(--line);background:#120
   <button data-page="loja"><span class="ic">🃏</span>Loja</button>
   <button data-page="colecao"><span class="ic">🎒</span>Coleção</button>
   <button data-page="equipe"><span class="ic">👥</span>Equipe</button>
+  <button data-page="conta"><span class="ic">👤</span>Conta</button>
 </nav>
 
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
@@ -455,10 +516,23 @@ const ACHIEVEMENTS=[
  {id:"evolveS",icon:"💜",name:"Rank S",desc:"Evolua sua carta até S",goal:3,key:"tier"}];
 /* ================= ESTADO ================= */
 const SAVE_KEY="mutantis_v3";
+const ACC_KEY="mutantis_accounts_v1";
 let S=null;
+let ACC={accounts:{},currentId:null};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function loadAccounts(){try{ACC=JSON.parse(localStorage.getItem(ACC_KEY))||{accounts:{},currentId:null}}catch(e){ACC={accounts:{},currentId:null}}
+ if(!ACC||typeof ACC!=="object"||!ACC.accounts)ACC={accounts:{},currentId:null}}
+function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}catch(e){toast("⚠️ Memória cheia: imagem do herói muito grande")}}
+function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,achClaimed:[]}}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){toast("⚠️ Memória cheia: imagem do herói muito grande")}}
-function load(){try{S=JSON.parse(localStorage.getItem(SAVE_KEY))||defaultState()}catch(e){S=defaultState()}
+function save(){const acc=currentAccount();
+ if(acc){acc.state=clone(S);acc.lastPlayed=Date.now();saveAccounts();return}
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){toast("⚠️ Memória cheia: imagem do herói muito grande")}}
+function load(){loadAccounts();const acc=currentAccount();
+ if(acc&&acc.state)S=clone(acc.state);
+ else{try{S=JSON.parse(localStorage.getItem(SAVE_KEY))||defaultState()}catch(e){S=defaultState()}}
+ S=Object.assign(defaultState(),S);
  const today=new Date().toDateString();
  if(S.dailyStats.date!==today)S.dailyStats={date:today,battles:0,wins:0,buys:0};
  if(S.daily.date!==today)S.daily={date:today,claimed:[]};}
@@ -558,7 +632,8 @@ function currentCardHTML(){const eq=equippedHero();const t=TIERS[S.cardTier];con
    <div style="margin-top:8px;font-weight:800">${el.icon} ${el.name}${S.cardIdentity?" · identidade: "+S.cardIdentity:""}</div>
    ${[["FOR",st.for],["AGI",st.agi],["RES",st.res],["INT",st.int]].map(([k,v])=>`<div class="stat" style="font-size:12px"><span>${k}</span><span class="bar"><i style="width:${Math.min(100,v)}%"></i></span><span>${v}</span></div>`).join("")}
   </div></div>`}
-function renderCollection(){$("#curRank").textContent="Rank "+TIERS[S.cardTier].name;
+function renderCollection(){if(!S.player){$("#curRank").textContent="";$("#currentCard").innerHTML='<div class="card"><p class="muted" style="margin:0">Crie seu mutante ou entre numa conta pra ver sua carta.</p></div>';$("#colCount").textContent="";$("#colGrid").innerHTML="";$("#evolveList").innerHTML="";return}
+ $("#curRank").textContent="Rank "+TIERS[S.cardTier].name;
  $("#currentCard").innerHTML=currentCardHTML();
  const mine=myHeroes();$("#colCount").textContent=mine.length+" heróis";
  $("#colGrid").innerHTML=mine.length?mine.map(h=>cardHTML(h)).join(""):'<p class="muted">Coleção vazia. Compre um dos 10 iniciais na Loja com suas 300 moedas!</p>';
@@ -568,7 +643,8 @@ function renderCollection(){$("#curRank").textContent="Rank "+TIERS[S.cardTier].
    <div class="grow"><b>${h.name}</b><span class="small muted">${elById(h.element).icon} ${elById(h.element).name} · Rank ${TIERS[h.tier].name}</span></div>
    <button class="smallbtn purple" ${S.coins<cost?"disabled":""} onclick="evolve('${h.id}')">Fundir → ${next.name}<br>🪙 ${cost}</button></div>`}).join("")
   :'<p class="muted small">Compre um herói na Loja para fundir a identidade dele na sua carta.</p>')}
-function renderTeam(){const eq=equippedHero();
+function renderTeam(){if(!S.player){$("#teamList").innerHTML='<div class="card"><p class="muted" style="margin:0">Crie seu mutante ou entre numa conta pra montar sua equipe.</p></div>';$("#achList").innerHTML="";$("#achCount").textContent="";return}
+ const eq=equippedHero();
  $("#teamList").innerHTML=`
   <div class="rowitem"><img src="${eq?eq.img:ASSETS["assets/hero-kairo.jpg"]}" alt=""><div class="grow">
    <b>${S.player.name} (você)</b><span class="small muted">${elById(eq?eq.element:S.player.element).icon} ${elById(eq?eq.element:S.player.element).name} · Nv. ${S.player.level} · Rank ${TIERS[S.cardTier].name}</span></div>
@@ -583,7 +659,7 @@ function renderTeam(){const eq=equippedHero();
   <div class="grow"><b>${a.name} ${ok?"✅":""}</b><span class="small muted">${a.desc} · ${fmt(cur)}/${fmt(a.goal)}</span>
   <div class="progress"><i style="width:${cur/a.goal*100}%"></i></div></div></div>`}).join("");
  $("#achCount").textContent=done+"/"+ACHIEVEMENTS.length}
-function renderAll(){renderHUD();renderMap();renderArena();renderShop();renderCollection();renderTeam()}
+function renderAll(){renderHUD();renderMap();renderArena();renderShop();renderCollection();renderTeam();renderAccount()}
 /* ================= AÇÕES ================= */
 function openModal(html){$("#sheet").innerHTML='<button class="close-x" onclick="closeModal()">✕</button>'+html;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
@@ -653,6 +729,153 @@ function createCustomHero(){const name=($("#customName").value||"").trim();
  S.custom.push(h);S.equipped=h.id;save();renderAll();coinRain();
  toast("🎲 Poder sorteado: "+el.icon+" "+el.name+" · Rank "+TIERS[tier].name);
  openHero(h.id)}
+
+/* ================= CONTA + CÓDIGO DE SALVAMENTO ================= */
+function fnv(str){let x=0x811c9dc5;for(let i=0;i<str.length;i++){x^=str.charCodeAt(i);x=Math.imul(x,0x01000193)}return("0000000"+(x>>>0).toString(16)).slice(-8)}
+async function hashPin(pin,salt){
+ try{if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+":"+pin));
+  return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}}catch(e){}
+ return fnv(salt+":"+pin)+fnv(pin+":"+salt)}
+function accountAvatar(st){if(!st)return"assets/hero-kairo.jpg";
+ if(st.equipped){const h=heroById(st.equipped)||(st.custom||[]).find(c=>c.id===st.equipped);if(h)return h.img}
+ return"assets/hero-kairo.jpg"}
+function renderAccount(){const box=$("#accStatus");if(!box)return;
+ const acc=currentAccount();
+ $("#accBadge").textContent=acc?"logado":"convidado";
+ $("#accCreateWrap").style.display=acc?"none":"block";
+ if(acc){const st=acc.state||S;
+  box.innerHTML=`<div class="acc-status"><img src="${accountAvatar(st)}" alt="">
+   <div class="grow" style="flex:1"><b style="font-size:17px">${esc(acc.name)}</b><br>
+   <span class="small muted">${S.player?esc(S.player.name)+" · Nv. "+S.player.level+" · Rank "+TIERS[S.cardTier].name:"sem mutante criado ainda"} · 🪙 ${fmt(S.coins)} · ${myHeroes().length} heróis</span><br>
+   <span class="small green" style="font-weight:900">✅ Progresso salvando automaticamente nesta conta</span></div></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
+    <button class="btn purple" onclick="generateSaveCode();document.getElementById('saveOut').scrollIntoView({behavior:'smooth'})">💾 Gerar código</button>
+    <button class="btn ghost" onclick="logoutAccount()">🚪 Sair da conta</button>
+   </div>`;
+ }else{
+  box.innerHTML=`<div class="acc-status"><img src="${accountAvatar(S)}" alt="">
+   <div style="flex:1"><b style="font-size:17px">Modo convidado</b><br>
+   <span class="small muted">${S.player?esc(S.player.name)+" · Nv. "+S.player.level+" · 🪙 "+fmt(S.coins):"Nenhum mutante criado ainda"} — progresso salvo só neste aparelho, sem PIN.</span><br>
+   <span class="small gold" style="font-weight:900">Crie uma conta abaixo pra proteger e separar seu perfil.</span></div></div>`;
+ }
+ const list=Object.values(ACC.accounts).sort((a,b)=>(b.lastPlayed||0)-(a.lastPlayed||0));
+ $("#accList").innerHTML=list.length?list.map(a=>{const st=a.state||{};const me=ACC.currentId===a.id;
+  return `<div class="acc-row" style="${me?"border-color:var(--gold)":""}"><img src="${accountAvatar(st)}" alt="">
+   <div><b>${esc(a.name)} ${me?'<span class="tag" style="--tc:#fbbf24">ATUAL</span>':""}</b><br>
+   <span class="small muted">${st.player?esc(st.player.name)+" · Nv. "+st.player.level:"sem mutante"} · 🪙 ${fmt(st.coins||0)} · ${(st.owned||[]).length+(st.custom||[]).length} heróis</span></div>
+   ${me?"":`<div class="login-line"><input type="password" id="accPin-${a.id}" placeholder="PIN" maxlength="12" autocomplete="current-password">
+    <button class="smallbtn" onclick="loginAccount('${a.id}')">Entrar</button>
+    <button class="smallbtn purple" onclick="deleteAccount('${a.id}')" title="Apagar conta">🗑️</button></div>`}
+  </div>`}).join("")
+ :'<div class="card"><p class="muted small" style="margin:0">Nenhuma conta criada neste aparelho ainda. Crie a sua acima — ou importe um código de salvamento pra recuperar um perfil de outro celular.</p></div>'}
+async function createAccount(){const name=($("#accNewName").value||"").trim();const pin=$("#accNewPin").value||"";
+ if(name.length<2){toast("✏️ Escolha um nome de jogador (2+ letras)");return}
+ if(pin.length<4||pin.length>12){toast("🔐 PIN precisa ter de 4 a 12 caracteres");return}
+ if(Object.values(ACC.accounts).some(a=>a.name.toLowerCase()===name.toLowerCase())){toast("⚠️ Já existe uma conta com esse nome neste aparelho");return}
+ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ const id="acc-"+Date.now().toString(36)+Math.floor(Math.random()*999);
+ ACC.accounts[id]={id,name,salt,pinHash:await hashPin(pin,salt),createdAt:Date.now(),lastPlayed:Date.now(),state:clone(S)};
+ ACC.currentId=id;saveAccounts();
+ try{localStorage.removeItem(SAVE_KEY)}catch(e){}
+ $("#accNewPin").value="";renderAll();coinRain();beep(1175,.16,"triangle",.07);
+ toast("👤 Conta "+name+" criada! Progresso salvo nela.");
+ if(!S.player)showCreate()}
+async function loginAccount(id){const a=ACC.accounts[id];if(!a)return;
+ const pin=(document.getElementById("accPin-"+id)||{}).value||"";
+ if(await hashPin(pin,a.salt)!==a.pinHash){toast("🔐 PIN incorreto");beep(220,.16,"square",.04);return}
+ save();ACC.currentId=id;a.lastPlayed=Date.now();saveAccounts();
+ S=Object.assign(defaultState(),clone(a.state||defaultState()));loadDailyFix();
+ enterGame();goPage("mapa");toast("👋 Bem-vindo de volta, "+a.name+"!");beep(880,.16,"triangle",.06);
+ if(!S.player)showCreate()}
+function loadDailyFix(){const today=new Date().toDateString();
+ if(!S.dailyStats||S.dailyStats.date!==today)S.dailyStats={date:today,battles:0,wins:0,buys:0};
+ if(!S.daily||S.daily.date!==today)S.daily={date:today,claimed:[]}}
+function logoutAccount(){save();ACC.currentId=null;saveAccounts();
+ try{S=Object.assign(defaultState(),JSON.parse(localStorage.getItem(SAVE_KEY))||defaultState())}catch(e){S=defaultState()}
+ loadDailyFix();toast("🚪 Você saiu da conta. Progresso guardado nela.");
+ if(S.player){enterGame();goPage("conta")}else{$("#app").style.display="none";$("#mainNav").style.display="none";$("#splash").style.display="flex"}}
+async function deleteAccount(id){const a=ACC.accounts[id];if(!a)return;
+ const pin=(document.getElementById("accPin-"+id)||{}).value||"";
+ if(await hashPin(pin,a.salt)!==a.pinHash){toast("🔐 Digite o PIN da conta pra apagar");return}
+ if(!confirm("Apagar a conta "+a.name+" e todo o progresso dela neste aparelho? Isso não tem volta (só com código de salvamento)."))return;
+ delete ACC.accounts[id];if(ACC.currentId===id)ACC.currentId=null;saveAccounts();renderAll();
+ toast("🗑️ Conta "+a.name+" apagada")}
+function openAccountFromSplash(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();goPage("conta")}
+/* ---- código de salvamento ---- */
+function b64urlEncode(str){const bytes=new TextEncoder().encode(str);let bin="";
+ for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+ return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function b64urlDecode(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";
+ const bin=atob(s);const bytes=new Uint8Array(bin.length);
+ for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+ return new TextDecoder().decode(bytes)}
+function buildSaveCode(){const acc=currentAccount();
+ const payload={app:"MUTANTIS",v:1,exportedAt:new Date().toISOString(),
+  account:acc?acc.name:(S.player?S.player.name:"Convidado"),state:S};
+ const json=JSON.stringify(payload);
+ return"MUTANTIS-SAVE:v1:"+b64urlEncode(json)+"."+fnv(json)}
+function generateSaveCode(){$("#saveOut").value=buildSaveCode();
+ toast("💾 Código gerado! Copie ou baixe e guarde bem");beep(990,.14,"triangle",.06)}
+function copySaveCode(){const t=$("#saveOut");if(!t.value)generateSaveCode();
+ t.select();if(navigator.clipboard)navigator.clipboard.writeText(t.value);toast("📋 Código de salvamento copiado")}
+function downloadSaveCode(){const code=buildSaveCode();$("#saveOut").value=code;
+ const acc=currentAccount();const who=(acc?acc.name:(S.player?S.player.name:"convidado")).replace(/[^\w-]+/g,"-");
+ const blob=new Blob(["MUTANTIS — código de salvamento de "+who+"\nGerado em "+new Date().toLocaleString("pt-BR")+"\nCole o código abaixo na aba Conta > Restaurar progresso:\n\n"+code+"\n"],{type:"text/plain;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="mutantis-save-"+who+".txt";document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("⬇️ Arquivo do save baixado")}
+function parseSaveCode(text){const m=String(text||"").match(/MUTANTIS-SAVE:v1:([A-Za-z0-9\-_]+)\.([0-9a-f]{8})/);
+ if(!m)throw new Error("formato");
+ const json=b64urlDecode(m[1]);
+ if(fnv(json)!==m[2])throw new Error("checksum");
+ const payload=JSON.parse(json);
+ if(!payload||payload.app!=="MUTANTIS"||!payload.state||typeof payload.state!=="object")throw new Error("payload");
+ return payload}
+let pendingImport=null;
+function importSaveFromText(text){let payload;
+ try{payload=parseSaveCode(text)}catch(e){toast("⚠️ Código de salvamento inválido ou incompleto");return}
+ pendingImport=payload;const st=payload.state;const acc=currentAccount();
+ const heroes=(st.owned||[]).length+(st.custom||[]).length;
+ openModal(`<h2 style="margin:4px 0">📥 Restaurar progresso?</h2>
+  <div class="kv">
+   <div class="box"><b class="gold">👤 Conta do save</b>${esc(payload.account||"—")}</div>
+   <div class="box"><b style="color:#7dd3fc">🧬 Mutante</b>${st.player?esc(st.player.name)+" · Nv. "+st.player.level:"—"}</div>
+   <div class="box"><b class="gold">🪙 Moedas / 🔮</b>${fmt(st.coins||0)} / ${fmt(st.crystals||0)}</div>
+   <div class="box"><b class="green">🃏 Heróis / 🏆 Vitórias</b>${heroes} heróis · ${st.wins||0} vitórias · cap. ${st.chapters||0}/12</div>
+  </div>
+  <p class="small muted">Exportado em ${payload.exportedAt?new Date(payload.exportedAt).toLocaleString("pt-BR"):"data desconhecida"}.</p>
+  <div class="acc-note">⚠️ <b>Substituir</b> apaga o progresso atual ${acc?"da conta <b>"+esc(acc.name)+"</b>":"de convidado"} e coloca este save no lugar. Não tem volta — se quiser, gere um código do progresso atual antes.</div>
+  <div style="height:14px"></div>
+  <button class="btn danger" style="width:100%" onclick="confirmImportOverwrite()">⚠️ Substituir meu progresso atual</button>
+  <div style="height:14px"></div>
+  <p class="small muted" style="margin:0 0 8px">Ou crie uma <b>nova conta</b> com este save, sem apagar a atual:</p>
+  <input type="password" id="impPin" placeholder="PIN da nova conta (4 a 12)" maxlength="12" autocomplete="new-password">
+  <div style="height:10px"></div>
+  <button class="btn purple" style="width:100%" onclick="confirmImportAsAccount()">👤 Criar conta com este save</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="pendingImport=null;closeModal()">Cancelar</button>`)}
+function applyImportedState(){S=Object.assign(defaultState(),clone(pendingImport.state));loadDailyFix();save()}
+function confirmImportOverwrite(){if(!pendingImport)return;applyImportedState();pendingImport=null;
+ closeModal();enterGame();goPage("conta");coinRain();toast("📥 Progresso restaurado com sucesso!");beep(1046,.2,"triangle",.07)}
+async function confirmImportAsAccount(){if(!pendingImport)return;
+ const pin=($("#impPin")||{}).value||"";
+ if(pin.length<4||pin.length>12){toast("🔐 PIN precisa ter de 4 a 12 caracteres");return}
+ let name=String(pendingImport.account||(pendingImport.state.player||{}).name||"Jogador").trim()||"Jogador";
+ if(Object.values(ACC.accounts).some(a=>a.name.toLowerCase()===name.toLowerCase()))name=name+" 2";
+ const salt=Math.random().toString(36).slice(2)+Date.now().toString(36);
+ const id="acc-"+Date.now().toString(36)+Math.floor(Math.random()*999);
+ save();
+ ACC.accounts[id]={id,name,salt,pinHash:await hashPin(pin,salt),createdAt:Date.now(),lastPlayed:Date.now(),state:clone(pendingImport.state)};
+ ACC.currentId=id;saveAccounts();pendingImport=null;
+ S=Object.assign(defaultState(),clone(ACC.accounts[id].state));loadDailyFix();
+ closeModal();enterGame();goPage("conta");coinRain();
+ toast("👤 Conta "+name+" criada com o save importado!");beep(1046,.2,"triangle",.07)}
+document.addEventListener("change",e=>{
+ if(e.target.id!=="saveFile"||!e.target.files[0])return;
+ const reader=new FileReader();
+ reader.onload=()=>importSaveFromText(String(reader.result||""));
+ reader.readAsText(e.target.files[0]);e.target.value=""});
+
 /* ================= COOP ================= */
 function genCoop(){const eq=equippedHero();
  const data={name:S.player.name,level:S.player.level,wins:S.wins,tier:S.cardTier,
@@ -817,11 +1040,14 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>🃏 <b>Loja Top 100:</b> compre heróis modificados, equipe como transformação classe A.</p>
  <p>🧬 <b>Evolução:</b> funda a identidade de um herói na sua carta e suba até SSS.</p>
  <p>✨ <b>Seu herói:</b> envie uma imagem, o poder é sorteado e vira carta.</p>
- <p>👥 <b>Coop:</b> gere seu código e jogue com seu irmão, cada um no seu celular.</p></div>
+ <p>👥 <b>Coop:</b> gere seu código e jogue com seu irmão, cada um no seu celular.</p>
+ <p>👤 <b>Conta:</b> crie sua conta com PIN na aba Conta — cada perfil tem progresso separado neste aparelho.</p>
+ <p>💾 <b>Código de salvamento:</b> gere e guarde seu código; com ele você restaura tudo em outro celular. Sem servidor, ele é seu único backup!</p></div>
  <button class="btn" style="width:100%" onclick="closeModal()">Entendi, bora jogar!</button>`)}
 function toggleSound(){S.sound=!S.sound;save();$("#soundBtn").textContent=S.sound?"🔊 Som: ligado":"🔇 Som: desligado";toast(S.sound?"🔊 Som ligado":"🔇 Som desligado")}
-function resetGame(){if(!confirm("Recomeçar do zero? Sua coleção e progresso serão apagados."))return;
- localStorage.removeItem(SAVE_KEY);location.reload()}
+function resetGame(){const acc=currentAccount();
+ if(!confirm("Recomeçar do zero? A coleção e o progresso "+(acc?"da conta "+acc.name:"de convidado")+" serão apagados."+(acc?" A conta e o PIN continuam.":"")))return;
+ S=defaultState();save();location.reload()}
 $("#btnPlay").addEventListener("click",()=>{beep(784,.14,"triangle",.06);
  if(S.player)enterGame();else{$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();showCreate()}});
 $("#btnHow").addEventListener("click",showHow);
