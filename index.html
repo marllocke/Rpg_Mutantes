@@ -329,6 +329,41 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
  55%{transform:translate(var(--fx),var(--fy)) rotate(-4deg) scale(1.28);opacity:1}
  100%{transform:translate(var(--fx),calc(var(--fy) - 34px)) rotate(3deg) scale(1.05);opacity:0}}
 .shield-txt{color:#7dd3fc;font-weight:900}
+/* Mão do oponente: versos roxo/dourado no topo */
+.foe-hand{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 6px 2px;
+ background:linear-gradient(180deg,rgba(88,28,135,.55),rgba(30,10,69,.55));border:1px solid #7c3aed88;
+ border-radius:14px;padding:6px 10px;box-shadow:inset 0 1px 0 #ffffff22}
+.foe-hand .fh-label{font-size:11px;font-weight:900;letter-spacing:.04em;color:#e9d5ff;line-height:1.35}
+.foe-hand .fh-label b{color:var(--gold)}
+.foe-backs{display:flex;align-items:center;padding:2px 0}
+.card-back{width:34px;height:48px;margin-left:-11px;border-radius:7px;position:relative;flex:0 0 auto;
+ background:radial-gradient(circle at 50% 38%,#a855f7 0 16%,transparent 17%),
+  repeating-linear-gradient(45deg,#3b1470 0 6px,#2a0a52 6px 12px);
+ border:2px solid var(--gold);box-shadow:0 6px 14px rgba(0,0,0,.6),0 0 10px rgba(168,85,247,.55);
+ transform-origin:50% 120%}
+.card-back:first-child{margin-left:0}
+.card-back::after{content:"M";position:absolute;inset:0;display:grid;place-items:center;
+ font-family:"Archivo Black";font-size:15px;color:#fde68a;text-shadow:0 2px 8px #000}
+.foe-backs .card-back:nth-child(1){transform:rotate(-9deg) translateY(3px)}
+.foe-backs .card-back:nth-child(2){transform:rotate(-4deg)}
+.foe-backs .card-back:nth-child(3){transform:rotate(0)}
+.foe-backs .card-back:nth-child(4){transform:rotate(4deg)}
+.foe-backs .card-back:nth-child(n+5){transform:rotate(9deg) translateY(3px)}
+.foe-played{display:flex;gap:5px;flex-wrap:wrap;margin:0 6px 4px;min-height:0}
+.foe-played .fp-chip{font-size:10.5px;font-weight:900;color:#fff;border:1px solid var(--rc2);
+ background:linear-gradient(180deg,#3b1470,#180738);border-radius:99px;padding:3px 9px;
+ box-shadow:0 0 9px var(--rglow)}
+.turn-pill{border-radius:99px;padding:6px 12px;font-weight:900;border:1px solid}
+.turn-pill.mine{background:rgba(20,83,45,.9);border-color:#4ade80;box-shadow:0 0 16px rgba(74,222,128,.45)}
+.turn-pill.foe{background:rgba(127,29,29,.9);border-color:#f87171;box-shadow:0 0 16px rgba(239,68,68,.5)}
+.foe-reveal{position:fixed;z-index:121;left:50%;top:30%;width:150px;aspect-ratio:3/4.35;
+ transform:translate(-50%,-50%);pointer-events:none;
+ animation:foeReveal .95s cubic-bezier(.2,.8,.25,1) forwards;
+ filter:drop-shadow(0 0 30px rgba(168,85,247,.95))}
+@keyframes foeReveal{0%{transform:translate(-50%,-130%) rotateY(90deg) scale(.7);opacity:0}
+ 35%{transform:translate(-50%,-50%) rotateY(0) scale(1.18);opacity:1}
+ 78%{transform:translate(-50%,-50%) scale(1.1);opacity:1}
+ 100%{transform:translate(-50%,-38%) scale(1);opacity:0}}
 @media(max-width:380px){.hand-fan{min-height:162px}.hand-fan .ability-card .ceffect{display:none}
  .hand-fan .ability-card .cname{min-height:34px}.album-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -923,29 +958,58 @@ function drawToHand(B,n,rng){
   B.hand.push(B.deckPile.pop());
  }
 }
-function enemyIntentFor(B){
- const e=B.enemy,frac=e.hp/e.maxHp;
- if(e.boss&&frac<0.45&&B.round%5===0)return "heal";
- if(e.boss&&frac<0.35&&B.round%2===0)return "fury";
- if(B.round%3===0)return "heavy";
- if(B.round%4===0)return "def";
- if(e.level>=5&&B.round%5===2)return "deb";
- return "atk";
+/* Baralho temático do oponente: elemento dele manda, raridade sobe
+   com o nível/chefão. Ele joga cartas de verdade no turno dele. */
+function buildEnemyDeck(enemy,rng){
+ rng=rng||Math.random;
+ const lvl=enemy.level||1,boss=!!enemy.boss;
+ const rarPool=lvl<=2?["comum","comum","comum","rara"]:
+  lvl<=5?["comum","comum","rara","rara","epica"]:
+  lvl<=9?["comum","rara","rara","epica","epica"]:
+  ["rara","rara","epica","epica","lendaria"];
+ const want={ataque:4,especial:2,defesa:2,combo:1,buff:1,debuff:1,contra:1,cura:1};
+ const deck=[];
+ Object.keys(want).forEach(type=>{
+  for(let n=0;n<want[type];n++){
+   const rarity=boss&&n===0&&type==="especial"?"lendaria":rarPool[Math.floor(rng()*rarPool.length)];
+   let pool=CARD_CATALOG.filter(c=>c.type===type&&c.rarity===rarity&&c.element===enemy.el.id);
+   if(!pool.length)pool=CARD_CATALOG.filter(c=>c.type===type&&c.rarity===rarity);
+   if(!pool.length)pool=CARD_CATALOG.filter(c=>c.type===type);
+   deck.push(pool[Math.floor(rng()*pool.length)].id);
+  }});
+ return shuffleArr(deck.slice(0,boss?15:12),rng);
 }
-const INTENT_LABEL={atk:"⚔️ vai atacar",heavy:"💢 GOLPE PESADO vindo!",fury:"🔥 FÚRIA: ataque brutal!",
- def:"🛡️ vai se defender",heal:"💚 vai se curar",deb:"🔻 vai drenar sua energia"};
+function enemyEnergyFor(B){
+ const e=B.enemy;
+ return Math.min(4,2+(e.level>=3?1:0)+((e.boss&&e.level<10)?1:0));
+}
+function drawEnemyHand(B,n,rng){
+ while(B.ehand.length<n){
+  if(!B.edeckPile.length){if(!B.ediscard.length)break;B.edeckPile=shuffleArr(B.ediscard.splice(0),rng)}
+  B.ehand.push(B.edeckPile.pop());
+ }
+}
+function startEnemyTurn(B,rng){
+ B.turn="foe";B.eshield=0;B.eCounter=0;
+ B.eenergy=enemyEnergyFor(B)+(B.ebonusEnergy||0);B.ebonusEnergy=0;
+ B.emaxEnergy=Math.max(B.eenergy,enemyEnergyFor(B));
+ drawEnemyHand(B,4,rng);
+}
 function startCardTurn(B,rng){
  B.shield=0;B.counter=0;B.comboChain=0;B.drawUsed=false;B.defDrawUsed=false;
  B.energy=3+(B.round>=4?1:0)+(B.bonusEnergy||0);B.bonusEnergy=0;
  B.maxEnergy=Math.max(B.energy,3+(B.round>=4?1:0));
  drawToHand(B,4,rng);
- B.intent=enemyIntentFor(B);
+ B.turn="me";
 }
 function newCardBattleState(o){
- const B={round:1,hand:[],deckPile:shuffleArr((o.deckIds||[]).slice(),o.rng),discard:[],
+ const B={round:1,turn:"me",hand:[],deckPile:shuffleArr((o.deckIds||[]).slice(),o.rng),discard:[],
   energy:3,maxEnergy:3,bonusEnergy:0,shield:0,eshield:0,buff:0,weak:0,vuln:0,counter:0,
-  comboChain:0,drawUsed:false,intent:"atk",myDef:o.myDef||12,
+  ehand:[],edeckPile:buildEnemyDeck(o.enemy,o.rng),ediscard:[],ePlayed:[],
+  eenergy:0,emaxEnergy:0,ebonusEnergy:0,ebuff:0,eCounter:0,meWeak:0,meVuln:0,
+  comboChain:0,drawUsed:false,myDef:o.myDef||12,
   me:o.me,enemy:o.enemy,statsDelta:{crits:0,cardsPlayed:0}};
+ drawEnemyHand(B,4,o.rng);
  startCardTurn(B,o.rng);
  return B;
 }
@@ -963,11 +1027,12 @@ function playCardCore(B,handIdx,roll,rng){
   ev.roll=r;ev.bonus=bonus;
   if(!hit){ev.hit=false;return 0}
   let dmg=power+B.me.stats.for*0.35+rng()*22;
-  dmg*=1+B.buff*0.25+B.vuln*0.22;
+  dmg*=1+B.buff*0.25+B.vuln*0.22-B.meWeak*0.12;
   if(card.element===B.enemy.el.weak)dmg*=1.35;
   if(crit){dmg*=1.7;ev.crit=true;B.statsDelta.crits++}
   dmg=Math.round(dmg);
   if(B.eshield>0){const ab=Math.min(B.eshield,dmg);B.eshield-=ab;dmg-=ab;ev.absorbed=ab}
+  if(B.eCounter>0&&dmg>0){const ref=Math.round(B.eCounter);B.me.hp-=ref;ev.reflected=(ev.reflected||0)+ref;B.eCounter=0}
   B.enemy.hp-=dmg;ev.dmg+=dmg;return dmg;
  };
  if(card.type==="ataque"||card.type==="especial"){
@@ -1002,50 +1067,94 @@ function playCardCore(B,handIdx,roll,rng){
  B.comboChain++;
  return ev;
 }
-function enemyTurnCore(B,roll,rng){
+function enemyChooseCard(B,rng){
  rng=rng||Math.random;
- const e=B.enemy;const ev={intent:B.intent,dmg:0,crit:false,hit:true,heal:0,shield:0,log:""};
- if(B.intent==="def"){
-  ev.shield=75+e.level*15;B.eshield+=ev.shield;
-  ev.log="🛡️ "+e.name+" levantou escudo de "+B.eshield+". Ataque com cuidado!";
-  return ev;
- }
- if(B.intent==="heal"){
-  ev.heal=Math.min(Math.round(e.maxHp*0.10),e.maxHp-e.hp);e.hp+=ev.heal;
-  ev.log="💚 "+e.name+" se curou em "+ev.heal+" PV!";
-  return ev;
- }
- if(B.intent==="deb"){
-  B.bonusEnergy=-1;
-  ev.log="🔻 "+e.name+" drenou sua energia: -1 no próximo turno!";
-  return ev;
- }
- const r=roll||1+Math.floor(rng()*20);
- ev.roll=r;ev.crit=r>=19;
+ const playable=B.ehand.map((id,i)=>i).filter(i=>cardById(B.ehand[i]).cost<=B.eenergy);
+ if(!playable.length)return -1;
+ const e=B.enemy,frac=e.hp/e.maxHp;
+ const score=i=>{const c=cardById(B.ehand[i]);let sc;
+  if(c.type==="cura")sc=frac<0.45?260:8;
+  else if(c.type==="defesa")sc=(B.buff>0||B.vuln>0)?190:120;
+  else if(c.type==="contra")sc=110;
+  else if(c.type==="buff")sc=B.ebuff<2&&frac>0.35?175:20;
+  else if(c.type==="debuff")sc=B.meWeak<2?165:25;
+  else{sc=c.power/Math.max(c.cost,1)*1.6;
+   if(B.me.hp<300)sc+=160;
+   if(c.element===B.me.el.weak)sc*=1.3}
+  return sc};
+ /* vilão fraco joga meio no aleatório; chefão joga bem */
+ if(!e.boss&&e.level<=3&&rng()<0.4)return playable[Math.floor(rng()*playable.length)];
+ let best=playable[0],bs=-1;
+ playable.forEach(i=>{const sc=score(i);if(sc>bs){bs=sc;best=i}});
+ return best;
+}
+function playEnemyCardCore(B,handIdx,roll,rng){
+ rng=rng||Math.random;
+ const id=B.ehand[handIdx];const card=cardById(id);
+ if(!card||B.eenergy<card.cost)return null;
+ B.ehand.splice(handIdx,1);B.ediscard.push(id);B.ePlayed.push(id);B.eenergy-=card.cost;
+ const e=B.enemy;
+ const ev={card:card,dmg:0,crit:false,hit:true,heal:0,shield:0,log:""};
  const bonus=4+Math.floor(e.level/2);
- if(!ev.crit&&r+bonus<B.myDef){
-  ev.hit=false;ev.log="🎲 "+e.name+" rolou "+r+" → você desviou!";return ev;
+ const scale=0.70+Math.min(e.level,6)*0.02+(e.boss?0.05:0);
+ const strike=(power)=>{
+  const r=roll||1+Math.floor(rng()*20);
+  const crit=r>=19;const hit=crit||r+bonus>=B.myDef;
+  ev.roll=r;ev.bonus=bonus;
+  if(!hit){ev.hit=false;return 0}
+  let dmg=power*scale+e.level*3.2+rng()*20;
+  dmg*=1+B.ebuff*0.22+B.meVuln*0.2-B.weak*0.13;
+  dmg*=1+Math.max(0,B.round-10)*0.06;
+  if(card.element===B.me.el.weak)dmg*=1.3;
+  if(crit)dmg*=1.6;
+  if(B.counter>0){dmg*=0.45;e.hp-=B.counter;ev.reflected=B.counter;B.counter=0}
+  dmg=Math.round(dmg);
+  if(B.shield>0){const ab=Math.min(B.shield,dmg);B.shield-=ab;dmg-=ab;ev.absorbed=ab}
+  B.me.hp-=dmg;ev.dmg+=dmg;if(crit)ev.crit=true;return dmg;
+ };
+ if(card.type==="ataque"||card.type==="especial"){
+  strike(card.power);
+  if(card.type==="especial"&&ev.hit)B.meVuln=Math.min(3,B.meVuln+1);
+  ev.log=ev.hit?("🎴 "+e.name+" jogou "+card.name+"! d20 "+ev.roll+" + "+bonus+" → -"+ev.dmg+" PV em você"+(ev.crit?" CRÍTICO!":"")+(ev.absorbed?" (escudo absorveu "+ev.absorbed+")":"")+(ev.reflected?" · seu contra-ataque refletiu "+ev.reflected+"!":""))
+               :("🎴 "+e.name+" jogou "+card.name+"... d20 "+ev.roll+" + "+bonus+" → você desviou!");
+ }else if(card.type==="combo"){
+  strike(card.power);strike(card.power);
+  ev.log="🌀 "+e.name+" jogou "+card.name+"! Dois golpes → -"+ev.dmg+" PV em você"+(ev.crit?" CRÍTICO!":"");
+ }else if(card.type==="defesa"){
+  B.eshield+=Math.round(card.power*1.15);ev.shield=B.eshield;
+  drawEnemyHand(B,Math.min(6,B.ehand.length+1),rng);
+  ev.log="🛡️ "+e.name+" jogou "+card.name+"! Escudo de "+B.eshield+" e comprou 1 carta.";
+ }else if(card.type==="cura"){
+  ev.heal=Math.min(Math.round(card.power*1.1),e.maxHp-e.hp);e.hp+=ev.heal;
+  ev.log="💚 "+e.name+" jogou "+card.name+" e se curou em "+ev.heal+" PV!";
+ }else if(card.type==="buff"){
+  B.ebuff=Math.min(2,B.ebuff+1);B.eenergy+=1;
+  ev.log="🔺 "+e.name+" jogou "+card.name+"! Dano dele +"+(B.ebuff*22)+"% e +1 energia.";
+ }else if(card.type==="debuff"){
+  B.meWeak=Math.min(3,B.meWeak+1);B.meVuln=Math.min(3,B.meVuln+1);
+  ev.dmg=Math.round(20+B.meWeak*8+e.level*1.5);
+  if(B.shield>0){const ab=Math.min(B.shield,ev.dmg);B.shield-=ab;ev.dmg-=ab;ev.absorbed=ab}
+  B.me.hp-=ev.dmg;
+  ev.log="🔻 "+e.name+" jogou "+card.name+"! -"+ev.dmg+" PV, você enfraquecido e vulnerável.";
+ }else if(card.type==="contra"){
+  B.eCounter=Math.max(B.eCounter,Math.round(card.power*1.3));
+  ev.log="↩️ "+e.name+" jogou "+card.name+"! Postura de contra-ataque: reflete "+B.eCounter+".";
  }
- let dmg=(104+Math.min(e.level,13)*14+rng()*42)*(e.boss?1.12:1);
- if(B.intent==="heavy")dmg*=2.25;
- if(B.intent==="fury")dmg*=1.85;
- if(ev.crit){dmg*=1.7;B.statsDelta.crits++}
- dmg*=1-B.weak*0.15;
- dmg*=1+Math.max(0,B.round-10)*0.07;
- if(B.counter>0){dmg*=0.45;e.hp-=B.counter;ev.reflected=B.counter;B.counter=0}
- dmg=Math.round(dmg);
- if(B.shield>0){const ab=Math.min(B.shield,dmg);B.shield-=ab;dmg-=ab;ev.absorbed=ab}
- B.me.hp-=dmg;ev.dmg=dmg;
- ev.log="🎲 "+e.name+" rolou "+r+" → -"+dmg+" PV em você"+(ev.crit?" CRÍTICO!":"")+
-  (ev.absorbed?" (escudo absorveu "+ev.absorbed+")":"")+(ev.reflected?" · contra-ataque refletiu "+ev.reflected+"!":"");
  return ev;
 }
 function endCardTurnCore(B,rng){
  B.discard.push.apply(B.discard,B.hand.splice(0));
- const ev=enemyTurnCore(B,null,rng);
+ startEnemyTurn(B,rng);
+ const events=[];let guard=0;
+ while(guard++<3&&B.me.hp>0&&B.enemy.hp>0){
+  const idx=enemyChooseCard(B,rng);if(idx<0)break;
+  const ev=playEnemyCardCore(B,idx,null,rng);if(!ev)break;
+  events.push(ev);
+ }
+ B.ediscard.push.apply(B.ediscard,B.ehand.splice(0));
  B.round++;
  if(B.me.hp>0&&B.enemy.hp>0)startCardTurn(B,rng);
- return ev;
+ return events;
 }
 function strategicCardPick(B){
  let best=-1,bestScore=0;
@@ -1055,10 +1164,10 @@ function strategicCardPick(B){
   if((c.type==="ataque"||c.type==="especial"||c.type==="combo")&&B.enemy.hp<460)sc=300+c.power;
   else if(c.type==="cura")sc=B.me.hp<B.me.maxHp*0.62?240:6;
   else if(c.type==="defesa")sc=205;
-  else if(c.type==="contra")sc=(B.intent==="heavy"||B.intent==="fury")?108:15;
+  else if(c.type==="contra")sc=B.me.hp<B.me.maxHp*0.75?150:60;
   else if(c.type==="buff")sc=B.buff<3&&B.enemy.hp>B.enemy.maxHp*0.3?210:14;
   else if(c.type==="debuff")sc=B.weak<3&&B.enemy.hp>B.enemy.maxHp*0.3?200:12;
-  else{sc=c.power/Math.max(c.cost,1);if(B.intent==="def")sc*=0.3}
+  else{sc=c.power/Math.max(c.cost,1);if(B.eshield>120)sc*=0.35}
   if(sc>bestScore){bestScore=sc;best=i}
  });
  return best;
@@ -1071,7 +1180,7 @@ function simulateCardBattle(o){
  const B=newCardBattleState({deckIds:o.deckIds,rng:rng,myDef:12+tier,
   me:{name:"Você",hp:meHp,maxHp:meHp,tier:tier,stats:{for:52+tier*7+(o.forBonus||0),agi:50,res:48,int:50},el:elById(o.element||"raio")},
   enemy:{name:"Vilão",hp:enemyHp,maxHp:enemyHp,level:level,boss:!!o.boss,
-   def:Math.round(11+Math.min(6,level*0.35)+(o.boss?1:0)),el:elById(o.enemyElement||"sombra")}});
+   def:Math.round(12+Math.min(6,level*0.35)+(o.boss?1:0)),el:elById(o.enemyElement||"sombra")}});
  while(B.round<=40){
   let guard=0;
   while(guard++<12){
@@ -1321,7 +1430,7 @@ function abilityCardHTML(card,opts){
  const owned=S.cardsOwned.includes(card.id);
  const prog=cardUnlockProgress(card,S);
  const inDeck=S.deck.filter(id=>id===card.id).length;
- const locked=!owned&&!opts.hand;
+ const locked=!owned&&!opts.hand&&!opts.foe;
  const playable=opts.hand&&opts.energy>=card.cost;
  const tag=opts.hand?"button":"div";
  const attrs=opts.hand?(' onclick="playHandCard('+opts.index+',this)" '+(playable?"":"disabled")):"";
@@ -2346,7 +2455,10 @@ function applyLiveAction(a,mine){if(!B||!B.live||B.rewarded||!a)return;
   blog("🎲 "+actor.name+" rolou "+roll+" → acertou "+target.name+"! -"+dmg+" PV"+(a.crit?" CRÍTICO!":""))}
  B.seq=seq;B.lastSeq=seq;MP.seq=seq;MP.lastSeq=seq;
  if(checkLiveEnd()){syncLiveView();renderBattle();return}
- advanceLiveTurn();syncLiveView();renderBattle();
+ advanceLiveTurn();
+ banner(B.turnId===MP.clientId?"SEU TURNO!":"TURNO DE "+turnName().toUpperCase()+"!");
+ blog(B.turnId===MP.clientId?"🟢 Seu turno — ataque, especial, defesa ou transformação.":"🔴 Turno de "+turnName()+" — aguardando a jogada dele...");
+ syncLiveView();renderBattle();
  if(B.liveMode==="coop"&&B.turnId==="boss"&&MP.role==="host")setTimeout(hostBossTurn,900)}
 function advanceLiveTurn(){const order=B.liveMode==="coop"?[B.fighters[0].id,B.fighters[1].id,"boss"]:[B.fighters[0].id,B.fighters[1].id];
  let i=order.indexOf(B.turnId);
@@ -2424,7 +2536,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
    hp:900+opts.pvp.stats.res*6+level*45,pe:100,def:11+Math.floor(opts.pvp.stats.agi/18)+opts.pvp.tier}
    :{name:foe.name,img:foe.img,el:elById(foe.element),level:level,boss:isBoss,
     hp:Math.round((1000+Math.min(level,13)*125)*(isBoss?1.22:1)),pe:100,
-    def:Math.round(11+Math.min(6,level*0.35)+(isBoss?1:0))}};
+    def:Math.round(12+Math.min(6,level*0.35)+(isBoss?1:0))}};
  B.me.maxHp=B.me.hp;B.enemy.maxHp=B.enemy.hp;
  ensureCards(S);
  Object.assign(B,newCardBattleState({deckIds:S.deck.slice(),me:B.me,enemy:B.enemy,myDef:12+S.cardTier}));
@@ -2436,7 +2548,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  $("#plateFoeName").textContent=foe.name;
  $("#plateFoeSub").textContent=opts.pvp?((opts.pvp.simulated?"SIMULADO · ":"Jogador real · ")+opts.pvp.hero_name+" · Nv. "+level):"Vilão Mutante · Nv. "+level;
  $("#battle").classList.add("on");
- blog("🃏 "+label+" — "+foe.name+" apareceu! "+INTENT_LABEL[B.intent]+". Jogue suas cartas!");
+ blog("🃏 "+label+" — "+foe.name+" apareceu com "+B.ehand.length+" cartas na mão (versos no topo). Seu turno: jogue suas cartas!");
  renderBattle();beep(523,.12,"triangle",.05)}
 function blog(t){$("#bLog").textContent=t}
 function renderBattle(){if(!B)return;
@@ -2444,12 +2556,13 @@ function renderBattle(){if(!B)return;
  $("#hpFoe").style.width=Math.max(0,B.enemy.hp/B.enemy.maxHp*100)+"%";
  if(B.live){$("#peMe").style.width=B.me.pe+"%";$("#peFoe").style.width=B.enemy.pe+"%"}
  else{$("#peMe").style.width=(B.energy/Math.max(B.maxEnergy,1)*100)+"%";
-  $("#peFoe").style.width=Math.min(100,(B.eshield||0)/3)+"%"}
+  $("#peFoe").style.width=(B.emaxEnergy?B.eenergy/B.emaxEnergy*100:0)+"%"}
  $("#hpMeTxt").textContent="PV "+Math.max(0,Math.round(B.me.hp))+" / "+B.me.maxHp+
   (B.live?" · PE "+B.me.pe+" / 100":" · ⚡ "+B.energy+" energia"+
    (B.shield?" · 🛡️ "+B.shield:"")+(B.buff?" · 🔺+"+(B.buff*25)+"%":"")+(B.counter?" · ↩️ "+B.counter:""));
  $("#hpFoeTxt").textContent="PV "+Math.max(0,Math.round(B.enemy.hp))+" / "+B.enemy.maxHp+" · DEF "+B.enemy.def+
-  (!B.live&&B.eshield?" · 🛡️ "+B.eshield:"")+(!B.live&&B.vuln?" · 🔻 vulnerável x"+B.vuln:"");
+  (!B.live&&B.eshield?" · 🛡️ "+B.eshield:"")+(!B.live&&B.vuln?" · 🔻 vulnerável x"+B.vuln:"")+
+  (!B.live&&B.ebuff?" · 🔺+"+(B.ebuff*22)+"%":"")+(!B.live&&B.eCounter?" · ↩️ "+B.eCounter:"");
  const dis=B.busy?"disabled":"";
  if(B.live){
   $("#bActions").classList.remove("cards-mode");
@@ -2458,15 +2571,27 @@ function renderBattle(){if(!B)return;
   <button class="atk blue" ${dis} onclick="playerAttack('special')">${B.me.el.icon} ${B.me.special}<small>24 PE · dano pesado</small></button>
   <button class="atk dark" ${dis} onclick="playerAttack('defend')">🛡️ Defesa Mutante<small>10 PE · metade do dano + recupera PE</small></button>
   <button class="atk dark" ${dis} onclick="playerAttack('transform')">⚡ Transformar<small>${B.transformed?"já transformado":"classe A · +dano o resto da luta"}</small></button>
-  <div class="turn-row"><span class="turn">${B.turnId===MP.clientId?"Seu turno":"Turno de "+esc(turnName())} · combate clássico ao vivo</span><span>Rodada ${B.round}</span>
+  <div class="turn-row"><span class="turn-pill ${B.turnId===MP.clientId?"mine":"foe"}">${B.turnId===MP.clientId?"🟢 SEU TURNO":"🔴 TURNO DE "+esc(turnName()).toUpperCase()}</span><span>Rodada ${B.round} · combate clássico ao vivo</span>
   <button class="smallbtn purple" onclick="flee()">🏃 Fugir</button></div>`;
   return}
  $("#bActions").classList.add("cards-mode");
  const orbs=Array.from({length:Math.max(B.maxEnergy,B.energy)},(_,i)=>
   `<i class="${i<B.energy?"":"off"}"></i>`).join("");
+ const eorbs=Array.from({length:Math.max(B.emaxEnergy||0,B.eenergy||0)},(_,i)=>
+  `<i class="${i<(B.eenergy||0)?"":"off"}"></i>`).join("");
+ const backs=Array.from({length:(B.ehand||[]).length},()=>'<div class="card-back"></div>').join("");
+ const played=(B.ePlayed||[]).slice(-4).map(id=>{const c=cardById(id);
+  return c?`<span class="fp-chip rar-${c.rarity}">${c.icon} ${esc(c.name)}</span>`:""}).join("");
+ const myTurn=B.turn!=="foe"&&!B.busy;
  $("#bActions").innerHTML=`
-  <div class="intent-bar"><span class="intent">${INTENT_LABEL[B.intent]}</span>
-   <span class="energy-orbs" title="Energia">${orbs}</span>
+  <div class="foe-hand">
+   <div class="fh-label">🎴 Cartas de <b>${esc(B.enemy.name)}</b><br>${(B.ehand||[]).length} na mão · baralho ${(B.edeckPile||[]).length} · descarte ${(B.ediscard||[]).length}</div>
+   <div class="foe-backs">${backs||'<span class="small muted">mão vazia</span>'}</div>
+   <span class="energy-orbs" title="Energia do oponente">${eorbs}</span>
+  </div>
+  ${played?`<div class="foe-played"><span class="small muted" style="font-weight:900">Ele já jogou:</span>${played}</div>`:""}
+  <div class="intent-bar"><span class="turn-pill ${myTurn?"mine":"foe"}">${myTurn?"🟢 SEU TURNO":"🔴 TURNO DE "+esc(B.enemy.name).toUpperCase()}</span>
+   <span class="energy-orbs" title="Sua energia">${orbs}</span>
    <span>Rodada ${B.round} · 🎴 ${B.deckPile.length} · 🗑️ ${B.discard.length}</span></div>
   <div class="hand-fan">${B.hand.map((id,i)=>abilityCardHTML(cardById(id),{hand:true,index:i,energy:B.busy?0:B.energy})).join("")||
    '<p class="muted" style="font-weight:900">Mão vazia — encerre o turno pra comprar 4 cartas.</p>'}</div>
@@ -2476,7 +2601,7 @@ function renderBattle(){if(!B)return;
    <button class="smallbtn purple" onclick="flee()">🏃</button>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin:7px 6px 0;font-size:12px;font-weight:900">
-   <span>${B.busy?"Turno do oponente...":"Seu turno — toque numa carta"}</span>
+   <span>${B.busy?"Turno do oponente — ele está jogando as cartas dele...":"Suas cartas — toque pra jogar"}</span>
    <button class="smallbtn purple" style="padding:7px 11px;font-size:12px" ${B.busy||B.transformed?"disabled":""} onclick="transformCardUI()">⚡ Transformar${B.transformed?" ✓":""}</button>
   </div>`;
 }
@@ -2505,8 +2630,10 @@ function playHandCard(i,el){
   else if(card.type==="cura"||card.type==="buff"){floatDmg("me","+"+ev.heal,false);sfx("coin")}
   else if(card.type==="defesa"||card.type==="contra"){banner(card.type==="defesa"?"ESCUDO!":"CONTRA-ATAQUE!");sfx("transform")}
   else if(!ev.hit)sfx("miss");
+  if(ev.reflected){floatDmg("me","-"+ev.reflected,false);blog(ev.log+" · contra-ataque dele refletiu "+ev.reflected+" em você!")}
   renderBattle();
   if(B.enemy.hp<=0){B.busy=true;setTimeout(winBattle,850)}
+  else if(B.me.hp<=0){B.busy=true;setTimeout(loseBattle,850)}
  };
  if(card.type==="ataque"||card.type==="especial"||card.type==="combo"){
   animateActor("#actorMe","atk-me");rollD20(apply);
@@ -2523,24 +2650,56 @@ function transformCardUI(){
  banner("TRANSFORMAÇÃO!");sfx("transform");
  blog("⚡ Transformação classe A! Dano +25% o resto da luta.");renderBattle();
 }
+function revealFoeCard(card){
+ try{const wrap=document.createElement("div");wrap.className="foe-reveal";
+  wrap.innerHTML=abilityCardHTML(card,{foe:true});
+  document.body.appendChild(wrap);setTimeout(()=>wrap.remove(),980)}catch(e){}
+}
 function endCardTurnUI(){
  if(!B||B.live||B.busy)return;
- B.busy=true;B.discard.push.apply(B.discard,B.hand.splice(0));renderBattle();
- const finish=(roll)=>{
-  const ev=enemyTurnCore(B,roll);
-  blog(ev.log);
-  if(ev.dmg>0){animateActor("#actorMe","hit");floatDmg("me","-"+ev.dmg,ev.crit);
-   if(ev.crit)banner("CRÍTICO DO VILÃO!");sfx(ev.crit?"crit":"hurt")}
-  else if(ev.intent==="def"||ev.intent==="heal"||ev.intent==="deb")sfx("miss");
-  if(ev.reflected)floatDmg("foe","-"+ev.reflected,false);
-  B.round++;B.busy=false;
-  if(B.enemy.hp<=0){renderBattle();setTimeout(winBattle,800);return}
+ B.busy=true;B.discard.push.apply(B.discard,B.hand.splice(0));
+ startEnemyTurn(B);
+ banner("TURNO DE "+B.enemy.name.toUpperCase()+"!");
+ sfx("dice");
+ blog("🔴 Turno de "+B.enemy.name+" — ele comprou até "+B.ehand.length+" cartas e vai jogar as dele...");
+ renderBattle();
+ let played=0;
+ const step=()=>{
+  if(!B||B.live)return;
   if(B.me.hp<=0){renderBattle();setTimeout(loseBattle,800);return}
-  startCardTurn(B);renderBattle();
+  if(B.enemy.hp<=0){renderBattle();setTimeout(winBattle,800);return}
+  const idx=played<3?enemyChooseCard(B):-1;
+  if(idx<0){
+   B.ediscard.push.apply(B.ediscard,B.ehand.splice(0));
+   B.round++;B.busy=false;startCardTurn(B);
+   banner("SEU TURNO!");sfx("coin");
+   blog("🟢 Seu turno! "+B.enemy.name+" está com "+B.ehand.length+" cartas na mão. Jogue as suas!");
+   renderBattle();return;
+  }
+  const card=cardById(B.ehand[idx]);
+  revealFoeCard(card);played++;
+  const apply=(roll)=>{
+   if(!B||B.live)return;
+   const at=B.ehand.indexOf(card.id);
+   const ev=at>=0?playEnemyCardCore(B,at,roll):null;
+   if(ev){
+    blog(ev.log);
+    if(ev.dmg>0){animateActor("#actorMe","hit");floatDmg("me","-"+ev.dmg,ev.crit);
+     if(ev.crit)banner("CRÍTICO DO OPONENTE!");sfx(ev.crit?"crit":"hurt")}
+    else if(ev.heal>0){floatDmg("foe","+"+ev.heal,false);sfx("coin")}
+    else if(card.type==="defesa"||card.type==="contra"){banner(card.type==="defesa"?"ESCUDO DELE!":"CONTRA-ATAQUE DELE!");sfx("transform")}
+    else if(!ev.hit)sfx("miss");
+    if(ev.reflected)floatDmg("foe","-"+ev.reflected,false);
+   }
+   renderBattle();
+   setTimeout(step,900);
+  };
+  if(card.type==="ataque"||card.type==="especial"||card.type==="combo"){
+   animateActor("#actorFoe","atk-foe");
+   setTimeout(()=>rollD20(apply),520);
+  }else setTimeout(()=>apply(null),760);
  };
- if(B.intent==="atk"||B.intent==="heavy"||B.intent==="fury"){
-  animateActor("#actorFoe","atk-foe");rollD20(finish);
- }else setTimeout(()=>finish(null),650);
+ setTimeout(step,1050);
 }
 function commitBattleStats(won){
  ensureCards(S);
@@ -2673,7 +2832,7 @@ function enterGame(){$("#splash").style.display="none";$("#app").style.display="
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
- <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. Ataque rola d20 + Força contra a Defesa do vilão; crítico em 19–20 e fraqueza elemental +35%. A intenção do vilão aparece no topo: golpe pesado pede defesa/contra-ataque, defesa dele pede buff/cura. Encerrar o turno descarta a mão e compra 4 novas.</p>
+ <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 e fraqueza elemental +35%.</p>
  <p>🎴 <b>220 cartas:</b> você começa com 4 básicas comuns, sem comprar. As outras 216 (rara, épica, lendária) se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
  <p>🪙 <b>Moedas:</b> vença batalhas, complete missões diárias e eventos. Você começa com 300.</p>
  <p>🃏 <b>Loja Top 100:</b> compre heróis modificados, equipe como transformação classe A.</p>
@@ -2682,7 +2841,7 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>👥 <b>Coop:</b> gere seu código e jogue com seu irmão, cada um no seu celular.</p>
  <p>👤 <b>Conta:</b> crie sua conta com PIN na aba Conta — cada perfil tem progresso separado neste aparelho.</p>
  <p>💾 <b>Código de salvamento:</b> gere e guarde seu código; com ele você restaura tudo em outro celular.</p>
- <p>🌐 <b>Multiplayer:</b> PvP assíncrono usa a batalha de cartas contra o perfil do oponente. A sala ao vivo (PvP/coop com código e chat) segue no combate clássico sincronizado, rotulado na tela.</p>
+ <p>🌐 <b>Multiplayer:</b> PvP assíncrono usa a batalha de cartas contra o perfil do oponente, com turno dele jogando cartas. A sala ao vivo (PvP/coop com código e chat) tem turnos alternados com banner de turno, no combate clássico sincronizado rotulado na tela.</p>
  <p>🏆 <b>Conta online + Ranking Global:</b> crie sua conta com e-mail e senha na aba Conta pra sincronizar o save na nuvem e disputar o ranking da temporada com jogadores do mundo todo.</p></div>
  <button class="btn" style="width:100%" onclick="closeModal()">Entendi, bora jogar!</button>`)}
 function toggleSound(){S.sound=!S.sound;save();syncSoundUI();refreshMusic();if(S.sound)sfx("coin");toast(S.sound?"🔊 Som ligado":"🔇 Som desligado")}
@@ -2700,7 +2859,7 @@ const TUT_STEPS=[
  {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
-  text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b> por turno. Ataque rola <b>d20 + Força</b> contra a Defesa — <b>19–20 é crítico!</b> Olhe a <b>intenção do vilão</b>: golpe pesado vindo pede defesa ou contra-ataque. Agora perder é bem possível se jogar no automático!"},
+  text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>: as cartas dele ficam no topo (versos roxos) e ele joga uma a uma na sua frente. Ataque rola <b>d20 + Força</b> — <b>19–20 é crítico!</b>"},
  {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"220 cartas pra conquistar",
   text:"Você começa com <b>4 cartas básicas</b>, sem comprar nada. As outras <b>216</b> têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... Lendária é pra quem merece! Monte seu <b>baralho de 12</b> aqui na Coleção."},
  {page:"loja",sel:"#page-loja .hero-banner",icon:"🃏",title:"Loja Top 100",
