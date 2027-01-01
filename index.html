@@ -6,6 +6,15 @@
 <meta name="theme-color" content="#0b0618">
 <meta name="description" content="MUTANTIS — RPG de super-heróis mutantes. Mundo aberto, batalhas com d20, cartas colecionáveis, evolução até SSS e coop com amigos.">
 <title>MUTANTIS — RPG de Super-Heróis Mutantes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MUTANTIS">
+<meta name="application-name" content="MUTANTIS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -216,6 +225,31 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .live-bar{display:none;position:relative;z-index:3;margin:0 14px 8px;background:rgba(7,3,15,.88);border:1px solid rgba(56,189,248,.55);border-radius:14px;padding:9px 11px;font-size:12.5px;font-weight:800}
 .live-bar.on{display:block}.live-bar .mp-quick{margin-top:8px}.live-bar .mp-quick button{padding:6px 9px;font-size:12px}
 .season-pill{display:inline-block;border:1px solid rgba(251,191,36,.65);color:#fde68a;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:900}
+/* ===== Pacote profissional: tutorial / sons / PWA ===== */
+.hud-btn{border:1px solid var(--line);background:rgba(34,16,74,.85);color:#fff;width:38px;height:38px;border-radius:12px;font-weight:900;font-size:17px;flex:none}
+#installBanner{position:fixed;left:14px;right:14px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;max-width:532px;margin:0 auto;background:linear-gradient(180deg,#2b1260,#150833);border:1px solid var(--gold);border-radius:18px;padding:12px 14px;display:none;align-items:center;gap:12px;box-shadow:var(--shadow)}
+#installBanner.on{display:flex}
+#installBanner img{width:46px;height:46px;border-radius:12px}
+#installBanner .tx{flex:1;font-size:13px;line-height:1.4}
+#installBanner .tx b{color:var(--gold)}
+#installBanner .btn{padding:11px 14px;font-size:14px;border-radius:12px}
+#installBanner .x{background:transparent;border:0;color:var(--muted);font-size:18px;padding:4px}
+#tutorial{position:fixed;inset:0;z-index:95;display:none;background:rgba(4,1,12,.55)}
+#tutorial.on{display:block}
+#tutCard{position:absolute;left:14px;right:14px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:532px;margin:0 auto;background:linear-gradient(180deg,#2b1260,#12062e);border:1px solid var(--gold);border-radius:22px;padding:18px;box-shadow:var(--shadow);animation:up .3s ease}
+#tutCard .tut-ic{font-size:38px;line-height:1}
+#tutCard h3{margin:8px 0 6px;font-size:20px;color:#fff}
+#tutCard p{margin:0;color:var(--muted);line-height:1.55;font-size:14.5px}
+#tutCard p b{color:var(--gold)}
+.tut-dots{display:flex;gap:6px;margin:14px 0}
+.tut-dots i{height:6px;flex:1;border-radius:99px;background:#3b1d78}
+.tut-dots i.on{background:linear-gradient(90deg,var(--violet),var(--gold))}
+.tut-actions{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px}
+.tut-actions .btn{padding:13px 10px;font-size:15px}
+.tut-skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;background:rgba(10,4,24,.85);border:1px solid var(--line);color:#fff;border-radius:99px;padding:9px 16px;font-weight:900}
+.tut-hl{outline:3px solid var(--gold)!important;outline-offset:4px;border-radius:18px;box-shadow:0 0 0 6px rgba(251,191,36,.25),0 0 34px rgba(251,191,36,.55)!important;position:relative;z-index:2;transition:outline-color .3s}
+.vol-row{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;font-weight:800}
+.vol-row input[type=range]{width:100%;accent-color:var(--gold);height:28px}
 @media(min-width:700px){#app{max-width:640px}nav{width:640px}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -245,6 +279,8 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       </div>
       <div class="pill">🪙 <span id="hudCoins">300</span><span class="plus">+</span></div>
       <div class="pill">🔮 <span id="hudCrystals">20</span></div>
+      <button class="hud-btn" id="helpBtn" title="Tutorial" onclick="startTutorial(true)">?</button>
+      <button class="hud-btn" id="hudSoundBtn" title="Som" onclick="toggleSound()">🔊</button>
     </div>
   </header>
 
@@ -348,7 +384,11 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
     <div class="section-title"><h2>⚙️ Mais</h2></div>
     <div class="card" style="display:grid;gap:10px">
       <button class="btn ghost" onclick="showHow()">📖 Como jogar</button>
+      <button class="btn ghost" onclick="startTutorial(true)">🎓 Rever tutorial guiado</button>
       <button class="btn ghost" onclick="toggleSound()" id="soundBtn">🔊 Som: ligado</button>
+      <button class="btn ghost" onclick="toggleMusic()" id="musicBtn">🎵 Música ambiente: ligada</button>
+      <div class="vol-row"><span>🔈</span><input type="range" id="volRange" min="0" max="100" value="70" oninput="setVolume(this.value)"><span id="volVal">70%</span></div>
+      <button class="btn" onclick="installApp()" id="installBtn">📲 Instalar app MUTANTIS</button>
       <button class="btn ghost" onclick="goPage('conta')">👤 Conta / código de salvamento</button>
       <button class="btn ghost" onclick="resetGame()">🗑️ Recomeçar do zero</button>
     </div>
@@ -527,6 +567,26 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   <div class="b-actions" id="bActions"></div>
 </div>
 
+<div id="installBanner">
+  <img src="icons/icon.svg" alt="">
+  <div class="tx"><b>Instale o MUTANTIS</b><br>Ícone na tela inicial, tela cheia e abre rapidinho — igual app de loja.</div>
+  <button class="btn" onclick="installApp()">Instalar</button>
+  <button class="x" onclick="dismissInstall()" aria-label="Fechar">✕</button>
+</div>
+<div id="tutorial">
+  <button class="tut-skip" onclick="endTutorial()">Pular ✕</button>
+  <div id="tutCard">
+    <div class="tut-ic" id="tutIcon">🗺️</div>
+    <h3 id="tutTitle"></h3>
+    <p id="tutText"></p>
+    <div class="tut-dots" id="tutDots"></div>
+    <div class="tut-actions">
+      <button class="btn ghost" id="tutPrev" onclick="tutStep(-1)">← Voltar</button>
+      <button class="btn ghost" onclick="endTutorial()">Pular</button>
+      <button class="btn" id="tutNext" onclick="tutStep(1)">Próximo →</button>
+    </div>
+  </div>
+</div>
 <div class="coin-rain" id="coinRain"></div>
 <div id="toast"></div>
 <script>window.ASSETS={};document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("img[src^=\"assets/\"]").forEach(i=>{if(ASSETS[i.getAttribute("src")])i.src=ASSETS[i.getAttribute("src")]});const c=document.querySelector("#splash .cover");if(c)c.style.backgroundImage=`url(${ASSETS["assets/cover.jpg"]})`});</script>
@@ -631,7 +691,7 @@ function loadAccounts(){try{ACC=JSON.parse(localStorage.getItem(ACC_KEY))||{acco
 function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}catch(e){toast("⚠️ Memória cheia: imagem do herói muito grande")}}
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0}}
+function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0}}
 function save(){if(S)S._updatedAt=Date.now();
  const acc=currentAccount();
  if(acc){acc.state=clone(S);acc.lastPlayed=Date.now();saveAccounts()}
@@ -647,15 +707,89 @@ function load(){loadAccounts();const acc=currentAccount();
 const fmt=n=>n.toLocaleString("pt-BR");
 const starsTxt=n=>"★".repeat(n)+"☆".repeat(5-n);
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
-let audioCtx=null;
-function beep(f=660,d=.09,type="sine",g=.05){if(!S||!S.sound)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),gn=audioCtx.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(g,audioCtx.currentTime);gn.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+d);o.connect(gn).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+/* ================= SONS (WebAudio sintetizado) ================= */
+let audioCtx=null,masterGain=null,musicGain=null,musicTimer=null,musicStep=0,audioUnlocked=false;
+function ensureAudio(){try{
+ if(!audioCtx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.connect(audioCtx.destination);
+  musicGain=audioCtx.createGain();const lp=audioCtx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;
+  musicGain.connect(lp);lp.connect(masterGain)}
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ applyVolume();return audioCtx}catch(e){return null}}
+function applyVolume(){if(masterGain)masterGain.gain.value=(S&&S.sound)?Math.max(0,Math.min(1,S.volume==null?.7:S.volume)):0;
+ if(musicGain)musicGain.gain.value=.16}
+function tone(f,d=.12,type="sine",g=.06,delay=0,slideTo=null){if(!S||!S.sound)return;const ctx=ensureAudio();if(!ctx)return;
+ try{const t=ctx.currentTime+delay,o=ctx.createOscillator(),gn=ctx.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t+d);
+ gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.012);
+ gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(gn);gn.connect(masterGain);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function noiseHit(d=.15,g=.12,delay=0,freq=1200){if(!S||!S.sound)return;const ctx=ensureAudio();if(!ctx)return;
+ try{const t=ctx.currentTime+delay,len=Math.max(1,ctx.sampleRate*d),buf=ctx.createBuffer(1,len,ctx.sampleRate),ch=buf.getChannelData(0);
+ for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*(1-i/len);
+ const src=ctx.createBufferSource();src.buffer=buf;
+ const bp=ctx.createBiquadFilter();bp.type="bandpass";bp.frequency.value=freq;bp.Q.value=.8;
+ const gn=ctx.createGain();gn.gain.setValueAtTime(g,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);
+ src.connect(bp);bp.connect(gn);gn.connect(masterGain);src.start(t)}catch(e){}}
+function beep(f=660,d=.09,type="sine",g=.05){tone(f,d,type,g)}
+function sfx(name){if(!S||!S.sound)return;
+ switch(name){
+  case "click":tone(720,.05,"triangle",.035);break;
+  case "hit":noiseHit(.13,.16,0,900);tone(180,.14,"triangle",.1,0,70);break;
+  case "crit":noiseHit(.22,.2,0,1600);tone(1318,.28,"sawtooth",.07);tone(1975,.34,"triangle",.06,.06);tone(2637,.4,"sine",.05,.12);break;
+  case "hurt":tone(196,.2,"sawtooth",.07,0,98);noiseHit(.12,.1,0,500);break;
+  case "miss":tone(320,.16,"sine",.05,0,160);break;
+  case "dice":for(let i=0;i<6;i++)noiseHit(.045,.07,i*.09,2200+Math.random()*900);break;
+  case "win":[523,659,784,1046].forEach((f,i)=>tone(f,.32,"triangle",.08,i*.13));tone(1318,.55,"sine",.06,.55);break;
+  case "lose":[392,330,262,196].forEach((f,i)=>tone(f,.38,"triangle",.07,i*.17));break;
+  case "buy":tone(988,.1,"square",.04);tone(1318,.16,"square",.04,.08);tone(1760,.24,"triangle",.06,.16);break;
+  case "evolve":[440,554,659,880,1108].forEach((f,i)=>tone(f,.3,"triangle",.07,i*.1));noiseHit(.5,.05,.1,3000);break;
+  case "levelup":[659,784,988,1318].forEach((f,i)=>tone(f,.26,"triangle",.07,i*.1));break;
+  case "transform":tone(220,.5,"sawtooth",.05,0,880);noiseHit(.45,.06,0,2400);break;
+  case "error":tone(220,.16,"square",.045);tone(185,.2,"square",.045,.1);break;
+  case "coin":tone(1568,.08,"square",.035);tone(2093,.18,"square",.035,.06);break;
+ }}
+/* Música ambiente: pad em loop (Am – F – C – G), discreta */
+const MUSIC_CHORDS=[[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]];
+function playChord(freqs){const ctx=audioCtx;if(!ctx||!musicGain)return;
+ freqs.forEach((f,i)=>{try{const t=ctx.currentTime,o=ctx.createOscillator(),o2=ctx.createOscillator(),gn=ctx.createGain();
+  o.type="triangle";o.frequency.value=f;o2.type="sine";o2.frequency.value=f*2;
+  const g2=ctx.createGain();g2.gain.value=.25;
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.05/(i+1),t+1.2);
+  gn.gain.setValueAtTime(.05/(i+1),t+3.4);gn.gain.linearRampToValueAtTime(0,t+4.8);
+  o.connect(gn);o2.connect(g2);g2.connect(gn);gn.connect(musicGain);
+  o.start(t);o2.start(t);o.stop(t+4.9);o2.stop(t+4.9)}catch(e){}});
+ tone(MUSIC_CHORDS[musicStep%4][0]/2,4.6,"sine",.028)}
+function startMusic(){if(musicTimer||!audioUnlocked||!S||!S.sound||S.music===false)return;
+ if(!ensureAudio())return;playChord(MUSIC_CHORDS[musicStep%4]);musicStep++;
+ musicTimer=setInterval(()=>{if(document.hidden)return;playChord(MUSIC_CHORDS[musicStep%4]);musicStep++},4600)}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}}
+function refreshMusic(){if(S&&S.sound&&S.music!==false&&audioUnlocked)startMusic();else stopMusic();applyVolume()}
+document.addEventListener("pointerdown",()=>{if(!audioUnlocked){audioUnlocked=true;ensureAudio();refreshMusic()}
+ else if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume()},{passive:true});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button");
+ if(b&&!b.disabled&&!b.closest("#tutorial"))sfx("click")});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stopMusic();else refreshMusic()});
+function setVolume(v){S.volume=Math.max(0,Math.min(1,v/100));save();applyVolume();
+ const lbl=$("#volVal");if(lbl)lbl.textContent=Math.round(S.volume*100)+"%";
+ if(S.volume>0&&!S.sound){S.sound=true;syncSoundUI()}refreshMusic()}
+function toggleMusic(){S.music=S.music===false?true:false;save();syncSoundUI();refreshMusic();
+ toast(S.music?"🎵 Música ambiente ligada":"🔇 Música ambiente desligada")}
+function syncSoundUI(){const on=!!(S&&S.sound);
+ const b1=$("#soundBtn");if(b1)b1.textContent=on?"🔊 Som: ligado":"🔇 Som: desligado";
+ const b2=$("#hudSoundBtn");if(b2)b2.textContent=on?"🔊":"🔇";
+ const mb=$("#musicBtn");if(mb)mb.textContent=(S&&S.music===false)?"🎵 Música ambiente: desligada":"🎵 Música ambiente: ligada";
+ const vr=$("#volRange"),vl=$("#volVal"),vol=Math.round(((S&&S.volume!=null)?S.volume:.7)*100);
+ if(vr)vr.value=vol;if(vl)vl.textContent=vol+"%"}
+
 function myHeroes(){return[...S.owned.map(heroById).filter(Boolean),...S.custom]}
 function equippedHero(){return S.equipped?(heroById(S.equipped)||S.custom.find(h=>h.id===S.equipped)):null}
 function playerStats(){const eq=equippedHero();const t=S.cardTier;const bonus=eq?Math.round(eq.power/4):0;
  return{for:52+t*7+bonus,agi:50+t*6+bonus,res:48+t*7+bonus,int:50+t*6+bonus}}
 function score(){return S.wins*120+S.chapters*300+myHeroes().length*90+S.cardTier*500+(S.player?S.player.level*200:0)+(S.pvpPoints||0)}
 function gainXP(xp){if(!S.player)return;S.player.xp+=xp;let need=S.player.level*300;
- while(S.player.xp>=need){S.player.xp-=need;S.player.level++;S.crystals+=5;need=S.player.level*300;toast("🎉 Nível "+S.player.level+"! +5 🔮");beep(880,.18,"triangle",.07)}}
+ while(S.player.xp>=need){S.player.xp-=need;S.player.level++;S.crystals+=5;need=S.player.level*300;toast("🎉 Nível "+S.player.level+"! +5 🔮");sfx("levelup")}}
 function coinRain(){const r=$("#coinRain");r.innerHTML="";r.classList.add("on");
  for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["🪙","⭐","🔮"][i%3];s.style.left=Math.random()*100+"vw";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}
  setTimeout(()=>r.classList.remove("on"),2900)}
@@ -797,7 +931,7 @@ function buyHero(id){const h=heroById(id);if(!h||S.owned.includes(id))return;
  if(S.coins<h.cost){toast("🪙 Moedas insuficientes — vença batalhas!");return}
  S.coins-=h.cost;S.owned.push(id);S.dailyStats.buys++;
  if(!S.equipped)S.equipped=id;
- save();renderAll();openHero(id);coinRain();beep(1175,.16,"triangle",.07);
+ save();renderAll();openHero(id);coinRain();sfx("buy");
  toast("🃏 "+h.name+" entrou pra sua coleção!")}
 function equipHero(id){S.equipped=id;save();renderAll();closeModal();
  const h=heroById(id)||S.custom.find(c=>c.id===id);toast("⚡ Transformação: "+(h?h.name:""));beep(784,.14,"triangle",.06)}
@@ -806,7 +940,7 @@ function evolve(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h||S.c
  if(S.coins<cost){toast("🪙 Faltam moedas pra fundir");return}
  S.coins-=cost;S.cardTier++;S.cardStars=Math.min(5,S.cardStars+1);S.cardIdentity=h.name;
  if(!S.equipped)S.equipped=id;
- save();renderAll();coinRain();beep(1046,.25,"triangle",.08);
+ save();renderAll();coinRain();sfx("evolve");
  toast("🧬 Sua carta evoluiu para Rank "+TIERS[S.cardTier].name+"!")}
 let customImgData=null;
 document.addEventListener("change",e=>{
@@ -1686,7 +1820,7 @@ function applyLiveAction(a,mine){if(!B||!B.live||B.rewarded||!a)return;
  else if(!a.hit){blog("🎲 "+actor.name+" rolou "+roll+" + "+clampInt(a.bonus,0,30)+" → errou "+target.name+"!")}
  else{target.hp-=dmg;target.defending=false;
   animateActor(target.id===B.meId?"#actorMe":"#actorFoe","hit");
-  floatDmg(target.id===B.meId?"me":"foe","-"+dmg,!!a.crit);
+  floatDmg(target.id===B.meId?"me":"foe","-"+dmg,!!a.crit);sfx(a.crit?"crit":(target.id===B.meId?"hurt":"hit"));
   if(a.crit)banner("DANO CRÍTICO!");
   blog("🎲 "+actor.name+" rolou "+roll+" → acertou "+target.name+"! -"+dmg+" PV"+(a.crit?" CRÍTICO!":""))}
  B.seq=seq;B.lastSeq=seq;MP.seq=seq;MP.lastSeq=seq;
@@ -1792,7 +1926,7 @@ function renderBattle(){if(!B)return;
   <button class="atk dark" ${dis} onclick="playerAttack('transform')">⚡ Transformar<small>${B.transformed?"já transformado":"classe A · +dano o resto da luta"}</small></button>
   <div class="turn-row"><span class="turn">${B.live?(B.turnId===MP.clientId?"Seu turno":"Turno de "+esc(turnName())):(B.busy?"Turno do oponente...":"Seu turno")}</span><span>Rodada ${B.round}</span>
   <button class="smallbtn purple" onclick="flee()">🏃 Fugir</button></div>`}
-function rollD20(cb){const d=$("#d20");d.classList.remove("rolling");void d.offsetWidth;
+function rollD20(cb){sfx("dice");const d=$("#d20");d.classList.remove("rolling");void d.offsetWidth;
  d.classList.add("rolling");let n=0;
  const iv=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*20);beep(300+Math.random()*500,.04,"square",.02);if(++n>9){clearInterval(iv);
   const final=1+Math.floor(Math.random()*20);d.textContent=final;
@@ -1806,7 +1940,7 @@ function animateActor(id,cls){const a=$(id);a.classList.remove(cls);void a.offse
  setTimeout(()=>a.classList.remove(cls),560)}
 function playerAttack(kind){if(!B)return;if(B.live){livePlayerAttack(kind);return}if(B.busy)return;
  if(kind==="transform"){if(B.transformed){toast("⚡ Já transformado");return}
-  B.transformed=true;banner("TRANSFORMAÇÃO!");beep(1046,.3,"sawtooth",.05);
+  B.transformed=true;banner("TRANSFORMAÇÃO!");sfx("transform");
   blog("⚡ "+B.me.name+" liberou a transformação classe A! Dano aumentado.");renderBattle();return}
  const cost=kind==="special"?24:kind==="defend"?10:12;
  if(B.me.pe<cost){toast("🔮 PE insuficiente — defenda pra recuperar");return}
@@ -1819,14 +1953,14 @@ function playerAttack(kind){if(!B)return;if(B.live){livePlayerAttack(kind);retur
   const bonus=Math.floor(B.me.stats.for/14)+S.cardTier+(B.transformed?3:0);
   const total=roll+bonus;const crit=roll>=19;const hit=crit||total>=B.enemy.def;
   if(!hit){blog("🎲 "+B.me.name+" rolou "+roll+" + "+bonus+" = "+total+" → errou "+B.enemy.name+" (DEF "+B.enemy.def+")!");
-   beep(220,.16,"square",.04);setTimeout(enemyTurn,850);return}
+   sfx("miss");setTimeout(enemyTurn,850);return}
   let dmg=(kind==="special"?150:82)+B.me.stats.for*1.5+Math.random()*70+(B.transformed?70:0);
   const weakBonus=B.me.el.id===B.enemy.el.weak;
   if(weakBonus)dmg*=1.45;
   if(crit)dmg*=1.9;
   dmg=Math.round(dmg);B.enemy.hp-=dmg;
   animateActor("#actorFoe","hit");floatDmg("foe","-"+dmg,crit);
-  if(crit){banner("DANO CRÍTICO!");beep(1318,.25,"sawtooth",.06)}else beep(740,.12,"triangle",.06);
+  if(crit){banner("DANO CRÍTICO!");sfx("crit")}else sfx("hit");
   blog("🎲 "+B.me.name+" rolou "+roll+" + "+bonus+" → acertou "+B.enemy.name+"! -"+dmg+" PV"+(weakBonus?" (fraqueza elemental!)":"")+(crit?" CRÍTICO!":""));
   renderBattle();
   if(B.enemy.hp<=0)setTimeout(winBattle,950);else setTimeout(enemyTurn,1000)})}
@@ -1843,7 +1977,7 @@ function enemyTurn(){if(!B)return;
   if(roll>=19){dmg*=1.8;banner(B.mode==="pvp"?"CRÍTICO DO OPONENTE!":"CRÍTICO DO VILÃO!")}
   if(B.defending){dmg*=.45;B.defending=false}
   dmg=Math.round(dmg);B.me.hp-=dmg;
-  animateActor("#actorMe","hit");floatDmg("me","-"+dmg,roll>=19);beep(196,.18,"sawtooth",.05);
+  animateActor("#actorMe","hit");floatDmg("me","-"+dmg,roll>=19);sfx(roll>=19?"crit":"hurt");
   blog("🎲 "+B.enemy.name+" rolou "+roll+" → acertou "+B.me.name+"! -"+dmg+" PV");
   B.busy=false;B.round++;B.me.pe=Math.min(100,B.me.pe+10);renderBattle();
   if(B.me.hp<=0)setTimeout(loseBattle,950)})}
@@ -1855,7 +1989,7 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  if(B.opts.chapter){S.chapters=Math.max(S.chapters,B.opts.chapter.n);coins+=40}
  if(B.opts.zone&&!S.zonesDone.includes(B.opts.zone.id))S.zonesDone.push(B.opts.zone.id);
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
- coinRain();beep(1046,.3,"triangle",.07);
+ coinRain();sfx("win");
  const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");renderAll();
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
@@ -1870,7 +2004,7 @@ function loseBattle(){if(!B)return;if(B.live){finishLiveBattle(false);return}
  endBattleCommon();S.losses++;
  let pvpPts=0;if(B.mode==="pvp"){S.pvpLosses=(S.pvpLosses||0)+1;pvpPts=B.pvp.simulated?3:8;S.pvpPoints=(S.pvpPoints||0)+pvpPts}
  save();if(B.mode==="pvp")publishRanking(false);
- const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");renderAll();beep(164,.35,"sawtooth",.05);
+ const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");renderAll();sfx("lose");
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">💀</div><h2 style="margin:6px 0">DERROTA</h2>
   <p class="muted">${wasPvp?foe+" venceu o duelo. +"+pvpPts+" pontos PvP de participação — revanche na aba Multiplayer!":foe+" venceu desta vez. Evolua sua carta, compre heróis mais fortes e volte pra revanche."}</p>
@@ -1902,7 +2036,8 @@ function pickElement(id){chosenElement=id;$$(".elem").forEach(b=>b.classList.tog
 function createPlayer(){const name=($("#newName").value||"Kairo").trim()||"Kairo";
  S.player={name,element:chosenElement,level:1,xp:0};save();closeModal();enterGame();
  toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}
-function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll()}
+function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
+ if(S.player&&!S.tutorialSeen)setTimeout(()=>{if(!S.tutorialSeen&&!$("#battle").classList.contains("on"))startTutorial(false)},700)}
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
@@ -1917,15 +2052,87 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>🌐 <b>Multiplayer:</b> desafie perfis de outros jogadores no PvP assíncrono ou crie uma sala ao vivo (PvP/coop) e mande o código pro seu irmão — turnos e chat sincronizados. Sem servidor, o PvP é contra perfis simulados rotulados.</p>
  <p>🏆 <b>Conta online + Ranking Global:</b> crie sua conta com e-mail e senha na aba Conta pra sincronizar o save na nuvem e disputar o ranking da temporada com jogadores do mundo todo.</p></div>
  <button class="btn" style="width:100%" onclick="closeModal()">Entendi, bora jogar!</button>`)}
-function toggleSound(){S.sound=!S.sound;save();$("#soundBtn").textContent=S.sound?"🔊 Som: ligado":"🔇 Som: desligado";toast(S.sound?"🔊 Som ligado":"🔇 Som desligado")}
+function toggleSound(){S.sound=!S.sound;save();syncSoundUI();refreshMusic();if(S.sound)sfx("coin");toast(S.sound?"🔊 Som ligado":"🔇 Som desligado")}
 function resetGame(){const acc=currentAccount();
  if(!confirm("Recomeçar do zero? A coleção e o progresso "+(acc?"da conta "+acc.name:"de convidado")+" serão apagados."+(acc?" A conta e o PIN continuam.":"")))return;
  S=defaultState();save();location.reload()}
 $("#btnPlay").addEventListener("click",()=>{beep(784,.14,"triangle",.06);
  if(S.player)enterGame();else{$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();showCreate()}});
 $("#btnHow").addEventListener("click",showHow);
+
+/* ================= TUTORIAL GUIADO ================= */
+const TUT_STEPS=[
+ {page:"mapa",sel:"#page-mapa .mapwrap",icon:"🗺️",title:"Bem-vindo a MUTANTIS!",
+  text:"Este é o <b>mundo aberto</b>. Toque nos marcadores do mapa pra lutar nas zonas da cidade e limpar o Setor Central."},
+ {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
+  text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
+ {page:"arena",sel:"#page-arena .hero-banner",icon:"🎲",title:"Batalha com d20",
+  text:"Igual RPG de mesa: você <b>rola o d20 + bônus</b> contra a Defesa do vilão. <b>19–20 é crítico!</b> Fraqueza elemental dá +45% de dano."},
+ {page:"loja",sel:"#page-loja .hero-banner",icon:"🃏",title:"Loja Top 100",
+  text:"Você começa com <b>300 moedas</b> — já compra um dos <b>10 heróis principais</b>. Depois, colecione os Top 100 e equipe como <b>transformação classe A</b>."},
+ {page:"colecao",sel:"#page-colecao .card",icon:"🧬",title:"Evolua sua carta",
+  text:"Funda a <b>identidade de poder</b> de um herói na sua carta e suba de tier: Comum → Raro → Épico → <b>S roxo</b> → <b>SS dourado</b> → SSS."},
+ {page:"multiplayer",sel:"#page-multiplayer .mp-hero",icon:"🌐",title:"Jogue com seu irmão",
+  text:"<b>PvP</b> contra outros jogadores e <b>sala ao vivo</b> com código: crie a sala, mande o código e lutem juntos, cada um no seu celular."},
+ {page:"conta",sel:"#onlineCard",icon:"👤",title:"Conta online e ranking",
+  text:"Crie sua <b>conta online</b> pra salvar o progresso na nuvem e disputar o <b>Ranking Global</b> da temporada. Boa caçada, mutante! 🔥"}];
+let tutIdx=0,tutActive=false;
+function startTutorial(manual){if(tutActive)return;
+ if($("#splash").style.display!=="none"&&!S.player){/* da splash, entra primeiro */}
+ tutActive=true;tutIdx=0;$("#tutorial").classList.add("on");showTutStep();sfx("coin")}
+function showTutStep(){const st=TUT_STEPS[tutIdx];if(!st){endTutorial();return}
+ goPage(st.page);
+ $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
+ setTimeout(()=>{const el=document.querySelector(st.sel);
+  if(el){el.classList.add("tut-hl");el.scrollIntoView({behavior:"smooth",block:"start"})}},80);
+ $("#tutIcon").textContent=st.icon;$("#tutTitle").textContent=st.title;$("#tutText").innerHTML=st.text;
+ $("#tutDots").innerHTML=TUT_STEPS.map((_,i)=>'<i class="'+(i<=tutIdx?"on":"")+'"></i>').join("");
+ $("#tutPrev").style.visibility=tutIdx===0?"hidden":"visible";
+ $("#tutNext").textContent=tutIdx===TUT_STEPS.length-1?"🎮 Começar a jogar!":"Próximo →"}
+function tutStep(dir){tutIdx+=dir;sfx("click");
+ if(tutIdx>=TUT_STEPS.length){endTutorial();toast("🎮 Tutorial completo! Bora jogar, mutante!");return}
+ if(tutIdx<0)tutIdx=0;showTutStep()}
+function endTutorial(){tutActive=false;$("#tutorial").classList.remove("on");
+ $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
+ if(S&&!S.tutorialSeen){S.tutorialSeen=true;save()}goPage("mapa")}
+/* ================= PWA: instalar + service worker ================= */
+let deferredInstall=null;
+const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;maybeInstallBanner()});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;$("#installBanner").classList.remove("on");
+ toast("📲 MUTANTIS instalado! Procure o ícone na tela inicial");sfx("win")});
+function maybeInstallBanner(){if(isStandalone()||(S&&S.installDismissed))return;
+ if($("#app").style.display==="none")return;
+ if(deferredInstall||isIOS())setTimeout(()=>{if(!tutActive)$("#installBanner").classList.add("on")},2500)}
+function dismissInstall(){$("#installBanner").classList.remove("on");
+ if(S){S.installDismissed=true;save()}}
+async function installApp(){sfx("click");
+ if(isStandalone()){toast("📲 Você já está usando o app instalado!");return}
+ if(deferredInstall){deferredInstall.prompt();
+  try{const r=await deferredInstall.userChoice;
+   if(r&&r.outcome==="accepted")$("#installBanner").classList.remove("on")}catch(e){}
+  deferredInstall=null;return}
+ if(isIOS()){openModal(`<div style="text-align:center;padding:8px 0">
+  <div style="font-size:56px">📲</div><h2 style="margin:6px 0">Instalar no iPhone</h2>
+  <p class="muted" style="line-height:1.6;text-align:left">1️⃣ Toque no botão <b>Compartilhar</b> do Safari (quadrado com seta pra cima).<br>
+  2️⃣ Role e toque em <b>“Adicionar à Tela de Início”</b>.<br>
+  3️⃣ Confirme em <b>Adicionar</b> — o ícone do MUTANTIS aparece igual app de loja, em tela cheia.</p>
+  <button class="btn" style="width:100%" onclick="closeModal()">Entendi!</button></div>`);return}
+ openModal(`<div style="text-align:center;padding:8px 0">
+  <div style="font-size:56px">📲</div><h2 style="margin:6px 0">Instalar o MUTANTIS</h2>
+  <p class="muted" style="line-height:1.6;text-align:left">No menu do navegador (⋮), toque em <b>“Instalar app”</b> ou <b>“Adicionar à tela inicial”</b>. O jogo vira um ícone na tela inicial, abre em tela cheia e carrega rapidinho.</p>
+  <button class="btn" style="width:100%" onclick="closeModal()">Entendi!</button></div>`)}
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){
+ window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").then(reg=>{
+  reg.addEventListener("updatefound",()=>{const nw=reg.installing;if(!nw)return;
+   nw.addEventListener("statechange",()=>{if(nw.state==="installed"&&navigator.serviceWorker.controller)
+    toast("✨ Nova versão do MUTANTIS pronta — reabra o jogo pra atualizar")})});
+ }).catch(()=>{})})}
+
 load();
 initOnline();
+syncSoundUI();
 if(S.player){/* splash mostra continuar */}
 </script>
 </body>
