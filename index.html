@@ -418,6 +418,25 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .pack-banner{border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:12px;
  background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(124,58,237,.22));
  box-shadow:0 0 22px rgba(251,191,36,.3)}
+.el-tag{margin-top:4px;font-size:9px;font-weight:900;letter-spacing:.04em;border-radius:99px;
+ padding:3px 7px;text-align:center;color:#fff}
+.el-tag.adv{background:linear-gradient(180deg,#22c55e,#15803d);box-shadow:0 0 12px rgba(34,197,94,.8)}
+.el-tag.dis{background:linear-gradient(180deg,#ef4444,#991b1b);box-shadow:0 0 12px rgba(239,68,68,.7)}
+.el-tag.resist{background:linear-gradient(180deg,#64748b,#334155);box-shadow:0 0 12px rgba(100,116,139,.8)}
+.el-tag.field{background:linear-gradient(180deg,#a855f7,#6d28d9);box-shadow:0 0 12px rgba(168,85,247,.8)}
+.status-chip{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:99px;
+ padding:1px 7px;margin-left:4px;font-size:10.5px;background:rgba(0,0,0,.45)}
+.field-chip{border:1px solid #a855f7;background:rgba(88,28,135,.75);border-radius:99px;
+ padding:5px 10px;font-weight:900;box-shadow:0 0 14px rgba(168,85,247,.55)}
+.chart-row{display:flex;gap:8px;align-items:flex-start;border:1px solid rgba(255,255,255,.14);
+ border-radius:14px;padding:9px 11px;margin-bottom:8px;background:rgba(255,255,255,.04);text-align:left}
+.chart-row .ci{font-size:24px;line-height:1}
+.photo-stage{position:relative;width:min(82vw,340px);aspect-ratio:3/4;margin:0 auto;overflow:hidden;
+ border:3px solid var(--gold);border-radius:18px;background:#0b0618;touch-action:none;
+ box-shadow:0 0 26px rgba(251,191,36,.45);cursor:grab}
+.photo-stage:active{cursor:grabbing}
+.photo-stage img{position:absolute;left:50%;top:50%;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.photo-frame-hint{position:absolute;inset:8px;border:2px dashed rgba(255,255,255,.45);border-radius:12px;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.pack-slot{animation:none}}
 @media(max-width:380px){.hand-fan{min-height:162px}.hand-fan .ability-card .ceffect{display:none}
  .hand-fan .ability-card .cname{min-height:34px}.album-grid{grid-template-columns:repeat(2,1fr)}}
@@ -541,6 +560,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       </div>
     </div>
     <div class="essence-bar" id="essenceBarAlbum"></div>
+    <button class="btn ghost" style="width:100%;padding:11px;margin-bottom:10px" onclick="showElementChart()">🌈 Tabela de vantagens elementais</button>
     <div class="filters" id="cardFilters"></div>
     <div class="album-grid" id="cardAlbum"></div>
     <div class="section-title"><h2>✨ Criar seu herói</h2><span>400 moedas</span></div>
@@ -549,7 +569,8 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <input type="text" id="customName" placeholder="Nome do herói">
       <div style="height:10px"></div>
       <label class="btn purple" style="display:block;text-align:center">🖼️ Escolher imagem<input type="file" id="customFile" accept="image/*" hidden></label>
-      <img id="customPreview" style="display:none;width:100%;border-radius:16px;margin-top:12px;aspect-ratio:1/1;object-fit:cover" alt="">
+      <img id="customPreview" style="display:none;width:100%;border-radius:16px;margin-top:12px;aspect-ratio:3/4;object-fit:cover" alt="">
+      <button class="btn ghost" id="customEditBtn" style="display:none;width:100%;padding:11px;margin-top:10px" onclick="reopenPhotoEditor()">✂️ Ajustar foto (arrastar, zoom, girar)</button>
       <div style="height:10px"></div>
       <button class="btn" style="width:100%" onclick="createCustomHero()">🎲 Sortear poder e criar carta · 400 🪙</button>
     </div>
@@ -576,6 +597,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
     <div class="section-title"><h2>⚙️ Mais</h2></div>
     <div class="card" style="display:grid;gap:10px">
       <button class="btn ghost" onclick="showHow()">📖 Como jogar</button>
+      <button class="btn ghost" onclick="showElementChart()">🌈 Tabela de vantagens elementais</button>
       <button class="btn ghost" onclick="startTutorial(true)">🎓 Rever tutorial guiado</button>
       <button class="btn ghost" onclick="toggleSound()" id="soundBtn">🔊 Som: ligado</button>
       <button class="btn ghost" onclick="toggleMusic()" id="musicBtn">🎵 Música ambiente: ligada</button>
@@ -817,6 +839,102 @@ const ELEMENTS=[
  {id:"vento",color:"#5eead4",icon:"🌪️",name:"Aerocinese",weak:"terra",strong:"Mobilidade e cortes de ar",weakTxt:"Preso em espaços fechados",atk:"Lâmina de Vento",special:"Furacão Mutante"},
  {id:"cosmico",color:"#818cf8",icon:"🌌",name:"Energia Cósmica",weak:"mente",strong:"Poder bruto de outro universo",weakTxt:"Instável: pode falhar sob pressão",atk:"Rajada Cósmica",special:"Big Bang Pessoal"}];
 const elById=id=>ELEMENTS.find(e=>e.id===id)||ELEMENTS[0];
+/* ===== SISTEMA COMPLETO DE ELEMENTOS =====
+   Tabela aprovada: forte contra 2 (+25% dano, crítico em 18+),
+   fraco contra 2 (-15%). Resistência quase anula (x0,25).
+   Status por elemento, clima de campo e combos no mesmo turno. */
+const EL_CHART={
+ raio:{strong:["agua","metal"],weak:["terra","planta"]},
+ fogo:{strong:["planta","gelo"],weak:["agua","terra"]},
+ gelo:{strong:["planta","vento"],weak:["fogo","metal"]},
+ agua:{strong:["fogo","terra"],weak:["raio","planta"]},
+ terra:{strong:["raio","fogo"],weak:["agua","planta"]},
+ planta:{strong:["agua","terra"],weak:["fogo","gelo"]},
+ metal:{strong:["gelo","terra"],weak:["fogo","raio"]},
+ luz:{strong:["sombra","mente"],weak:["sombra","cosmico"]},
+ sombra:{strong:["luz","mente"],weak:["luz","cosmico"]},
+ mente:{strong:["vento","planta"],weak:["sombra","luz"]},
+ vento:{strong:["fogo","planta"],weak:["gelo","mente"]},
+ cosmico:{strong:["luz","sombra"],weak:["mente","metal"]}};
+/* defensor -> elementos que ele quase anula */
+const EL_RESIST={terra:["raio"],metal:["planta"],vento:["terra"],gelo:["agua"],cosmico:["mente"]};
+const EL_STATUS={
+ fogo:{id:"queimadura",icon:"🔥",name:"Queimadura",desc:"dano a cada turno",turns:2},
+ gelo:{id:"congelado",icon:"❄️",name:"Congelado",desc:"-1 energia no próximo turno",turns:1},
+ raio:{id:"paralisia",icon:"⚡",name:"Paralisia",desc:"30% de a carta falhar",turns:2},
+ planta:{id:"veneno",icon:"🌿",name:"Veneno",desc:"dano crescente por turno",turns:3},
+ mente:{id:"confusao",icon:"🧠",name:"Confusão",desc:"25% de se acertar",turns:2},
+ sombra:{id:"cegueira",icon:"🌑",name:"Cegueira",desc:"-3 pra acertar",turns:2},
+ agua:{id:"encharcado",icon:"🌊",name:"Encharcado",desc:"prepara o Choque ⚡",turns:2},
+ terra:{id:"atordoado",icon:"🪨",name:"Atordoado",desc:"-1 energia no próximo turno",turns:1},
+ vento:{id:"desequilibrado",icon:"🌪️",name:"Desequilibrado",desc:"perde 1 carta da mão",turns:1},
+ metal:{id:"sangramento",icon:"⚙️",name:"Sangramento",desc:"dano a cada turno",turns:2},
+ cosmico:{id:"distorcao",icon:"🌌",name:"Distorção",desc:"-1 energia no próximo turno",turns:1},
+ luz:{id:"purificacao",icon:"✨",name:"Purificação",desc:"remove todos os status",turns:0}};
+const EL_IMMUNE={metal:["veneno"],terra:["paralisia"],gelo:["congelado"],
+ fogo:["queimadura"],mente:["confusao"],sombra:["cegueira"]};
+const EL_COMBOS=[
+ {a:"agua",b:"raio",name:"CHOQUE!",icon:"🌊⚡",dmg:42,statusEl:"raio"},
+ {a:"fogo",b:"vento",name:"INCÊNDIO!",icon:"🔥🌪️",dmg:36,statusEl:"fogo"},
+ {a:"gelo",b:"terra",name:"QUEBRA-GELO!",icon:"❄️🪨",dmg:36,breakShield:true},
+ {a:"planta",b:"fogo",name:"EXPLOSÃO VERDE!",icon:"🌿🔥",dmg:46},
+ {a:"luz",b:"sombra",name:"ECLIPSE!",icon:"✨🌑",dmg:40,stripBuff:true},
+ {a:"sombra",b:"luz",name:"ECLIPSE!",icon:"🌑✨",dmg:40,stripBuff:true},
+ {a:"terra",b:"metal",name:"ESMAGAMENTO!",icon:"🪨⚙️",dmg:38,statusEl:"metal"},
+ {a:"mente",b:"cosmico",name:"COLAPSO!",icon:"🧠🌌",dmg:44,statusEl:"cosmico"},
+ {a:"vento",b:"gelo",name:"NEVASCA!",icon:"🌪️❄️",dmg:34,statusEl:"gelo"}];
+function elementMatchup(atk,def){
+ if((EL_RESIST[def]||[]).includes(atk))return{kind:"resist",mult:.25,label:"resistência"};
+ const c=EL_CHART[atk];
+ if(c&&c.strong.includes(def))return{kind:"adv",mult:1.25,label:"vantagem"};
+ if(c&&c.weak.includes(def))return{kind:"dis",mult:.85,label:"desvantagem"};
+ return{kind:"neutral",mult:1,label:""}}
+function fieldMult(B,el){
+ if(!B||!B.field)return 1;
+ if(el===B.field)return 1.15;
+ if(EL_CHART[B.field]&&EL_CHART[B.field].strong.includes(el))return .9;
+ return 1}
+function findCombo(prev,cur){return EL_COMBOS.find(c=>c.a===prev&&c.b===cur)||null}
+function statusIcon(id){const s=Object.values(EL_STATUS).find(x=>x.id===id);return s?s.icon+" "+s.name:id}
+function statusChips(map){
+ const ids=Object.keys(map||{});
+ if(!ids.length)return "";
+ return ids.map(id=>'<span class="status-chip">'+statusIcon(id)+" "+map[id].turns+"t</span>").join("")}
+/* Aplica status do elemento na vítima ("me"|"foe"). Retorna texto ou "". */
+function applyElementStatus(B,victim,element,rng,force){
+ const st=EL_STATUS[element];if(!st||st.id==="purificacao")return "";
+ const victimEl=victim==="me"?B.me.el.id:B.enemy.el.id;
+ if((EL_IMMUNE[victimEl]||[]).includes(st.id))return "🛡️ imune a "+st.name+"!";
+ const map=victim==="me"?B.statusMe:B.statusFoe;
+ const cur=map[st.id]||{turns:0,stack:0};
+ cur.turns=Math.max(cur.turns,st.turns);cur.stack=Math.min(3,(cur.stack||0)+1);
+ map[st.id]=cur;
+ if(st.id==="desequilibrado"){
+  const hand=victim==="me"?B.hand:B.ehand;
+  if(hand.length){const i=Math.floor((rng||Math.random)()*hand.length);
+   const lost=cardById(hand.splice(i,1)[0]);
+   return st.icon+" "+st.name+"! Perdeu a carta "+(lost?lost.name:"")+" da mão!"}}
+ return st.icon+" "+st.name+" aplicado!"}
+/* Dano por turno + expiração. Chamado no início do turno da vítima. */
+function tickStatuses(B,victim){
+ const map=victim==="me"?B.statusMe:B.statusFoe;
+ const who=victim==="me"?B.me:B.enemy;
+ const logs=[];
+ Object.keys(map).forEach(id=>{
+  const s=map[id];
+  let dmg=0;
+  if(id==="queimadura")dmg=26;
+  else if(id==="veneno")dmg=14+s.stack*10;
+  else if(id==="sangramento")dmg=22;
+  if(dmg>0){who.hp-=dmg;logs.push(statusIcon(id)+": -"+dmg+" PV em "+who.name)}
+  s.turns--;
+  if(s.turns<=0)delete map[id];
+ });
+ return logs}
+function energyPenalty(map){
+ let pen=0;
+ ["congelado","atordoado","distorcao"].forEach(id=>{if(map&&map[id])pen++});
+ return Math.min(2,pen)}
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const STARTERS=[
  ["Olho de Rubi","O Olhar que Perfura","raio"],["Camaleoa Azul","A Sombra Colorida","sombra"],
@@ -949,13 +1067,13 @@ function cardUnlockFor(rarity,k){
 }
 function cardEffectText(type,power){
  switch(type){
-  case "ataque":return "d20 + Força. Causa "+power+" de dano (+Força). Fraqueza elemental +35%.";
+  case "ataque":return "d20 + Força. Causa "+power+" de dano (+Força). Vantagem elemental +25% e crítico em 18+.";
   case "especial":return "d20 + Força. "+power+" de dano pesado e deixa o alvo vulnerável (+18%).";
   case "defesa":return "Escudo de "+Math.round(power*1.5)+", contra-golpe, compra 1 carta e +1 energia.";
   case "cura":return "Recupera "+Math.round(power*1.45)+" PV na hora.";
   case "buff":return "+25% de dano (acumula até 2x), +1 energia, compra 1 carta e +35 PV.";
   case "debuff":return "30+ de dano direto. Alvo causa -15% e fica vulnerável (+18%). Acumula.";
-  case "combo":return "Dois golpes de d20, "+power+" de dano cada. Crítico em 19–20.";
+  case "combo":return "Dois golpes de d20, "+power+" de dano cada. Combina com o elemento anterior do turno!";
   case "contra":return "Postura: próximo golpe inimigo -55% e reflete "+Math.round(power*1.8)+" de dano.";
  }
  return "";
@@ -1344,14 +1462,16 @@ function drawEnemyHand(B,n,rng){
  }
 }
 function startEnemyTurn(B,rng){
- B.turn="foe";B.eshield=0;B.eCounter=0;
- B.eenergy=enemyEnergyFor(B)+(B.ebonusEnergy||0);B.ebonusEnergy=0;
+ B.turn="foe";B.eshield=0;B.eCounter=0;B.eTurnElements=[];
+ B.statusLogs=tickStatuses(B,"foe");
+ B.eenergy=Math.max(1,enemyEnergyFor(B)+(B.ebonusEnergy||0)-energyPenalty(B.statusFoe));B.ebonusEnergy=0;
  B.emaxEnergy=Math.max(B.eenergy,enemyEnergyFor(B));
  drawEnemyHand(B,4,rng);
 }
 function startCardTurn(B,rng){
- B.shield=0;B.counter=0;B.comboChain=0;B.drawUsed=false;B.defDrawUsed=false;
- B.energy=3+(B.round>=4?1:0)+(B.bonusEnergy||0);B.bonusEnergy=0;
+ B.shield=0;B.counter=0;B.comboChain=0;B.drawUsed=false;B.defDrawUsed=false;B.turnElements=[];
+ if(B.round>1||Object.keys(B.statusMe||{}).length)B.statusLogs=tickStatuses(B,"me");
+ B.energy=Math.max(1,3+(B.round>=4?1:0)+(B.bonusEnergy||0)-energyPenalty(B.statusMe));B.bonusEnergy=0;
  B.maxEnergy=Math.max(B.energy,3+(B.round>=4?1:0));
  drawToHand(B,4,rng);
  B.turn="me";
@@ -1362,6 +1482,7 @@ function newCardBattleState(o){
   ehand:[],edeckPile:buildEnemyDeck(o.enemy,o.rng),ediscard:[],ePlayed:[],
   eenergy:0,emaxEnergy:0,ebonusEnergy:0,ebuff:0,eCounter:0,meWeak:0,meVuln:0,
   comboChain:0,drawUsed:false,myDef:o.myDef||12,
+  field:o.field||null,statusMe:{},statusFoe:{},turnElements:[],eTurnElements:[],statusLogs:[],
   me:o.me,enemy:o.enemy,statsDelta:{crits:0,cardsPlayed:0}};
  drawEnemyHand(B,4,o.rng);
  startCardTurn(B,o.rng);
@@ -1374,15 +1495,23 @@ function playCardCore(B,handIdx,roll,rng){
  B.hand.splice(handIdx,1);B.discard.push(id);B.energy-=card.cost;
  B.statsDelta.cardsPlayed++;
  const ev={card:card,dmg:0,crit:false,hit:true,heal:0,shield:0,log:""};
- const bonus=Math.floor(B.me.stats.for/14)+(B.me.tier||0);
+ const prevEl=B.turnElements.length?B.turnElements[B.turnElements.length-1]:null;
+ B.turnElements.push(card.element);
+ if(B.statusMe.paralisia&&rng()<.3){ev.hit=false;ev.fizzled="paralisia";
+  ev.log="⚡ Paralisia! "+card.name+" falhou e a carta foi perdida.";B.comboChain++;return ev}
+ if(B.statusMe.confusao&&rng()<.25){ev.hit=false;ev.fizzled="confusao";
+  ev.dmg=30;B.me.hp-=30;
+  ev.log="🧠 Confusão! Você se acertou com "+card.name+": -30 PV.";B.comboChain++;return ev}
+ const bonus=Math.floor(B.me.stats.for/14)+(B.me.tier||0)-(B.statusMe.cegueira?3:0);
  const strike=(power)=>{
   const r=roll||1+Math.floor(rng()*20);
-  const crit=r>=19;const hit=crit||r+bonus>=B.enemy.def;
+  const m=elementMatchup(card.element,B.enemy.el.id);ev.matchup=m;
+  const crit=r>=(m.kind==="adv"?18:19);const hit=crit||r+bonus>=B.enemy.def;
   ev.roll=r;ev.bonus=bonus;
   if(!hit){ev.hit=false;return 0}
   let dmg=power+B.me.stats.for*0.35+rng()*22;
   dmg*=1+B.buff*0.25+B.vuln*0.22-B.meWeak*0.12;
-  if(card.element===B.enemy.el.weak)dmg*=1.35;
+  dmg*=m.mult*fieldMult(B,card.element);
   if(crit){dmg*=1.7;ev.crit=true;B.statsDelta.crits++}
   dmg=Math.round(dmg);
   if(B.eshield>0){const ab=Math.min(B.eshield,dmg);B.eshield-=ab;dmg-=ab;ev.absorbed=ab}
@@ -1418,6 +1547,24 @@ function playCardCore(B,handIdx,roll,rng){
   B.counter=Math.max(B.counter,Math.round(card.power*1.8));
   ev.log="↩️ "+card.name+"! Postura de contra-ataque: reflete "+B.counter+".";
  }
+ /* status elemental + combo do turno + purificação */
+ if((card.type==="ataque"||card.type==="especial"||card.type==="combo")&&ev.hit){
+  if(rng()<(card.type==="especial"?.45:.3)){
+   const t=applyElementStatus(B,"foe",card.element,rng);
+   if(t){ev.statusApplied=t;ev.log+=" "+t}}
+  const combo=prevEl?findCombo(prevEl,card.element):null;
+  if(combo&&B.enemy.hp>0){
+   if(combo.breakShield)B.eshield=0;
+   if(combo.stripBuff)B.ebuff=0;
+   B.enemy.hp-=combo.dmg;ev.dmg+=combo.dmg;ev.combo=combo;
+   ev.log+=" "+combo.icon+" COMBO "+combo.name+" +"+combo.dmg+" de dano!";
+   if(combo.statusEl){const t=applyElementStatus(B,"foe",combo.statusEl,rng,true);
+    if(t)ev.log+=" "+t}}
+ }
+ if(card.element==="luz"&&Object.keys(B.statusMe).length){
+  B.statusMe={};ev.log+=" ✨ Purificação! Seus status foram removidos."}
+ if(card.type==="cura"&&Object.keys(B.statusMe).length){
+  B.statusMe={};ev.log+=" 💚 Status removidos pela cura."}
  B.comboChain++;
  return ev;
 }
@@ -1434,7 +1581,7 @@ function enemyChooseCard(B,rng){
   else if(c.type==="debuff")sc=B.meWeak<2?165:25;
   else{sc=c.power/Math.max(c.cost,1)*1.6;
    if(B.me.hp<300)sc+=160;
-   if(c.element===B.me.el.weak)sc*=1.3}
+   sc*=elementMatchup(c.element,B.me.el.id).mult*fieldMult(B,c.element)}
   return sc};
  /* vilão fraco joga meio no aleatório; chefão joga bem */
  if(!e.boss&&e.level<=3&&rng()<0.4)return playable[Math.floor(rng()*playable.length)];
@@ -1449,17 +1596,25 @@ function playEnemyCardCore(B,handIdx,roll,rng){
  B.ehand.splice(handIdx,1);B.ediscard.push(id);B.ePlayed.push(id);B.eenergy-=card.cost;
  const e=B.enemy;
  const ev={card:card,dmg:0,crit:false,hit:true,heal:0,shield:0,log:""};
- const bonus=4+Math.floor(e.level/2);
+ const prevEl=B.eTurnElements.length?B.eTurnElements[B.eTurnElements.length-1]:null;
+ B.eTurnElements.push(card.element);
+ if(B.statusFoe.paralisia&&rng()<.3){ev.hit=false;ev.fizzled="paralisia";
+  ev.log="⚡ Paralisia! "+e.name+" falhou ao jogar "+card.name+".";return ev}
+ if(B.statusFoe.confusao&&rng()<.25){ev.hit=false;ev.fizzled="confusao";
+  ev.dmg=30;e.hp-=30;
+  ev.log="🧠 Confusão! "+e.name+" se acertou com "+card.name+": -30 PV.";return ev}
+ const bonus=4+Math.floor(e.level/2)-(B.statusFoe.cegueira?3:0);
  const scale=0.70+Math.min(e.level,6)*0.02+(e.boss?0.05:0);
  const strike=(power)=>{
   const r=roll||1+Math.floor(rng()*20);
-  const crit=r>=19;const hit=crit||r+bonus>=B.myDef;
+  const m=elementMatchup(card.element,B.me.el.id);ev.matchup=m;
+  const crit=r>=(m.kind==="adv"?18:19);const hit=crit||r+bonus>=B.myDef;
   ev.roll=r;ev.bonus=bonus;
   if(!hit){ev.hit=false;return 0}
   let dmg=power*scale+e.level*3.2+rng()*20;
   dmg*=1+B.ebuff*0.22+B.meVuln*0.2-B.weak*0.13;
   dmg*=1+Math.max(0,B.round-10)*0.06;
-  if(card.element===B.me.el.weak)dmg*=1.3;
+  dmg*=m.mult*fieldMult(B,card.element);
   if(crit)dmg*=1.6;
   if(B.counter>0){dmg*=0.45;e.hp-=B.counter;ev.reflected=B.counter;B.counter=0}
   dmg=Math.round(dmg);
@@ -1494,6 +1649,23 @@ function playEnemyCardCore(B,handIdx,roll,rng){
   B.eCounter=Math.max(B.eCounter,Math.round(card.power*1.3));
   ev.log="↩️ "+e.name+" jogou "+card.name+"! Postura de contra-ataque: reflete "+B.eCounter+".";
  }
+ if((card.type==="ataque"||card.type==="especial"||card.type==="combo")&&ev.hit){
+  if(rng()<(card.type==="especial"?.45:.3)){
+   const t=applyElementStatus(B,"me",card.element,rng);
+   if(t){ev.statusApplied=t;ev.log+=" "+t}}
+  const combo=prevEl?findCombo(prevEl,card.element):null;
+  if(combo&&B.me.hp>0){
+   if(combo.breakShield)B.shield=0;
+   if(combo.stripBuff)B.buff=0;
+   B.me.hp-=combo.dmg;ev.dmg+=combo.dmg;ev.combo=combo;
+   ev.log+=" "+combo.icon+" COMBO "+combo.name+" +"+combo.dmg+" de dano em você!";
+   if(combo.statusEl){const t=applyElementStatus(B,"me",combo.statusEl,rng,true);
+    if(t)ev.log+=" "+t}}
+ }
+ if(card.element==="luz"&&Object.keys(B.statusFoe).length){
+  B.statusFoe={};ev.log+=" ✨ "+e.name+" se purificou!"}
+ if(card.type==="cura"&&Object.keys(B.statusFoe).length){
+  B.statusFoe={};ev.log+=" 💚 Status dele removidos pela cura."}
  return ev;
 }
 function endCardTurnCore(B,rng){
@@ -1521,7 +1693,7 @@ function strategicCardPick(B){
   else if(c.type==="contra")sc=B.me.hp<B.me.maxHp*0.75?150:60;
   else if(c.type==="buff")sc=B.buff<3&&B.enemy.hp>B.enemy.maxHp*0.3?210:14;
   else if(c.type==="debuff")sc=B.weak<3&&B.enemy.hp>B.enemy.maxHp*0.3?200:12;
-  else{sc=c.power/Math.max(c.cost,1);if(B.eshield>120)sc*=0.35}
+  else{sc=c.power/Math.max(c.cost,1)*elementMatchup(c.element,B.enemy.el.id).mult*fieldMult(B,c.element);if(B.eshield>120)sc*=0.35}
   if(sc>bestScore){bestScore=sc;best=i}
  });
  return best;
@@ -1533,7 +1705,7 @@ function simulateCardBattle(o){
  const enemyHp=Math.round((1000+Math.min(level,13)*125)*(o.boss?1.22:1));
  const B=newCardBattleState({deckIds:o.deckIds,rng:rng,myDef:12+tier,
   me:{name:"Você",hp:meHp,maxHp:meHp,tier:tier,stats:{for:52+tier*7+(o.forBonus||0),agi:50,res:48,int:50},el:elById(o.element||"raio")},
-  enemy:{name:"Vilão",hp:enemyHp,maxHp:enemyHp,level:level,boss:!!o.boss,
+  field:o.field||null,enemy:{name:"Vilão",hp:enemyHp,maxHp:enemyHp,level:level,boss:!!o.boss,
    def:Math.round(12+Math.min(6,level*0.35)+(o.boss?1:0)),el:elById(o.enemyElement||"sombra")}});
  while(B.round<=40){
   let guard=0;
@@ -1565,7 +1737,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1809,6 +1981,17 @@ function abilityCardHTML(card,opts){
    <div class="art"><img loading="lazy" src="${heroImgByIndex(card.artIndex)}" alt="">
     <span class="el-ic">${elById(card.element).icon}</span></div>
    <div class="cost-orb">${card.cost}</div>
+   ${(()=>{if(!B||B.live||(!opts.hand&&!opts.foe))return "";
+     if(!["ataque","especial","combo"].includes(card.type))return "";
+     const m=elementMatchup(card.element,opts.hand?B.enemy.el.id:B.me.el.id);
+     const fm=fieldMult(B,card.element);
+     let t="";
+     if(m.kind==="adv")t='<div class="el-tag adv">⚔️ VANTAGEM +25% · crítico 18+</div>';
+     else if(m.kind==="dis")t='<div class="el-tag dis">⚠️ DESVANTAGEM -15%</div>';
+     else if(m.kind==="resist")t='<div class="el-tag resist">🧱 RESISTÊNCIA -75%</div>';
+     if(fm>1)t+='<div class="el-tag field">🌍 CAMPO +15%</div>';
+     else if(fm<1)t+='<div class="el-tag dis">🌍 CAMPO -10%</div>';
+     return t})()}
    ${card.power>1?`<div class="pow-badge">${card.power}</div>`:""}
    ${locked?'<div class="lock-veil">🔒</div>':""}
    <div class="cbody">
@@ -1991,18 +2174,109 @@ function evolve(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h||S.c
  save();renderAll();coinRain();sfx("evolve");
  toast("🧬 Sua carta evoluiu para Rank "+TIERS[S.cardTier].name+"!")}
 let customImgData=null;
+let customImgOriginal=null; /* imagem original em memória, pra reabrir o editor */
 document.addEventListener("change",e=>{
  if(e.target.id!=="customFile"||!e.target.files[0])return;
  const reader=new FileReader();
- reader.onload=()=>{const img=new Image();img.onload=()=>{
-   const c=document.createElement("canvas");const s=Math.min(512,img.width);
-   c.width=s;c.height=s;const ctx=c.getContext("2d");
-   const side=Math.min(img.width,img.height);
-   ctx.drawImage(img,(img.width-side)/2,0,side,side,0,0,s,s);
-   customImgData=c.toDataURL("image/jpeg",.82);
-   const p=$("#customPreview");p.src=customImgData;p.style.display="block"};
+ reader.onload=()=>{const img=new Image();
+  img.onload=()=>{customImgOriginal=img;openPhotoEditor(img)};
+  img.onerror=()=>toast("⚠️ Não consegui abrir essa imagem");
   img.src=reader.result};
- reader.readAsDataURL(e.target.files[0])});
+ reader.readAsDataURL(e.target.files[0]);
+ e.target.value=""});
+function reopenPhotoEditor(){
+ if(customImgOriginal)openPhotoEditor(customImgOriginal);
+ else toast("🖼️ Escolha uma imagem primeiro")}
+/* ===== EDITOR DE FOTO do herói próprio =====
+   Arrastar pra posicionar, pinça ou slider pra zoom (dá pra
+   afastar até caber o corpo inteiro), girar, moldura 3:4 igual
+   à carta. Confirmar salva cortado 600x800 leve. */
+let PE=null;
+function openPhotoEditor(img){
+ PE={img:img,zoom:1,x:0,y:0,rot:0,pointers:new Map(),pinchDist:0};
+ openModal(`<h2 style="margin:4px 0">✂️ Ajustar foto do herói</h2>
+ <p class="small muted" style="margin:0 0 12px;line-height:1.55">Arraste a foto pra posicionar, use <b>pinça</b> ou o <b>slider</b> pra aproximar/afastar — afastando até o fim cabe o <b>corpo inteiro</b> na moldura da carta.</p>
+ <div class="photo-stage" id="photoStage">
+  <img id="photoImg" alt="">
+  <div class="photo-frame-hint"></div>
+ </div>
+ <div style="display:flex;align-items:center;gap:10px;margin:14px 0 4px">
+  <span style="font-weight:900">🔍</span>
+  <input type="range" id="photoZoom" min="40" max="320" value="100" style="flex:1" oninput="photoSetZoom(this.value/100)">
+  <span id="photoZoomVal" class="small" style="font-weight:900;min-width:44px;text-align:right">100%</span>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:10px 0">
+  <button class="btn ghost" style="padding:11px" onclick="photoRotate(-90)">↺ Girar</button>
+  <button class="btn ghost" style="padding:11px" onclick="photoFitBody()">🧍 Corpo inteiro</button>
+  <button class="btn ghost" style="padding:11px" onclick="photoRotate(90)">↻ Girar</button>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+  <button class="btn ghost" style="padding:13px" onclick="closeModal()">Cancelar</button>
+  <button class="btn" style="padding:13px" onclick="confirmPhoto()">✅ Usar esta foto</button>
+ </div>`);
+ const stage=$("#photoStage"),im=$("#photoImg");
+ im.src=img.src;
+ const W=stage.clientWidth,H=stage.clientHeight;
+ PE.baseScale=Math.min(W/img.naturalWidth,H/img.naturalHeight); /* cabe tudo */
+ PE.stageW=W;PE.stageH=H;
+ photoApply();
+ stage.addEventListener("pointerdown",e=>{
+  stage.setPointerCapture(e.pointerId);
+  PE.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PE.pointers.size===2){
+   const pts=[...PE.pointers.values()];
+   PE.pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)}});
+ stage.addEventListener("pointermove",e=>{
+  if(!PE.pointers.has(e.pointerId))return;
+  const prev=PE.pointers.get(e.pointerId);
+  PE.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(PE.pointers.size===2){
+   const pts=[...PE.pointers.values()];
+   const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(PE.pinchDist>0)photoSetZoom(PE.zoom*d/PE.pinchDist,true);
+   PE.pinchDist=d;
+  }else{
+   PE.x+=e.clientX-prev.x;PE.y+=e.clientY-prev.y;photoApply()}});
+ const up=e=>{PE.pointers.delete(e.pointerId);PE.pinchDist=0};
+ stage.addEventListener("pointerup",up);
+ stage.addEventListener("pointercancel",up);
+}
+function photoApply(){
+ if(!PE)return;
+ const im=$("#photoImg");if(!im)return;
+ const w=PE.img.naturalWidth*PE.baseScale*PE.zoom;
+ im.style.width=w+"px";
+ im.style.transform="translate(-50%,-50%) translate("+PE.x+"px,"+PE.y+"px) rotate("+PE.rot+"deg)";
+ const z=$("#photoZoom");if(z)z.value=Math.round(PE.zoom*100);
+ const zv=$("#photoZoomVal");if(zv)zv.textContent=Math.round(PE.zoom*100)+"%";
+}
+function photoSetZoom(z,fromPinch){
+ if(!PE)return;
+ PE.zoom=Math.max(.4,Math.min(3.2,z));
+ photoApply();
+}
+function photoRotate(deg){if(!PE)return;PE.rot=(PE.rot+deg)%360;photoApply();sfx("click")}
+function photoFitBody(){if(!PE)return;PE.zoom=1;PE.x=0;PE.y=0;photoApply();sfx("click");
+ toast("🧍 Foto afastada: corpo inteiro na moldura")}
+function confirmPhoto(){
+ if(!PE)return;
+ const OUT_W=600,OUT_H=800;
+ const c=document.createElement("canvas");c.width=OUT_W;c.height=OUT_H;
+ const ctx=c.getContext("2d");
+ ctx.fillStyle="#150a2e";ctx.fillRect(0,0,OUT_W,OUT_H);
+ const k=OUT_W/PE.stageW;
+ ctx.translate(OUT_W/2+PE.x*k,OUT_H/2+PE.y*k);
+ ctx.rotate(PE.rot*Math.PI/180);
+ const s=PE.baseScale*PE.zoom*k;
+ ctx.scale(s,s);
+ ctx.drawImage(PE.img,-PE.img.naturalWidth/2,-PE.img.naturalHeight/2);
+ customImgData=c.toDataURL("image/jpeg",.82);
+ const p=$("#customPreview");
+ if(p){p.src=customImgData;p.style.display="block"}
+ const b=$("#customEditBtn");if(b)b.style.display="block";
+ closeModal();sfx("coin");
+ toast("✅ Foto ajustada! Agora sorteia o poder do herói");
+}
 function createCustomHero(){const name=($("#customName").value||"").trim();
  if(!name){toast("✏️ Dê um nome ao herói");return}
  if(!customImgData){toast("🖼️ Escolha a imagem do herói");return}
@@ -2964,7 +3238,11 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
     def:Math.round(12+Math.min(6,level*0.35)+(isBoss?1:0))}};
  B.me.maxHp=B.me.hp;B.enemy.maxHp=B.enemy.hp;
  ensureCards(S);
- Object.assign(B,newCardBattleState({deckIds:S.deck.slice(),me:B.me,enemy:B.enemy,myDef:12+S.cardTier}));
+ const FIELD_BY_ZONE={central:"metal",porto:"agua",parque:"planta",metro:"terra",torre:"sombra",morro:"luz"};
+ const fieldEl=opts.zone?FIELD_BY_ZONE[opts.zone.id]
+  :opts.chapter?ELEMENTS[(opts.chapter.n-1)%ELEMENTS.length].id
+  :opts.pvp?null:foe.element;
+ Object.assign(B,newCardBattleState({deckIds:S.deck.slice(),me:B.me,enemy:B.enemy,myDef:12+S.cardTier,field:fieldEl}));
  $("#bBg").src=bg;
  $("#actorMeImg").src=B.me.img;$("#plateMeImg").src=B.me.img;
  $("#actorFoeImg").src=foe.img;$("#plateFoeImg").src=foe.img;
@@ -2973,8 +3251,10 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  $("#plateFoeName").textContent=foe.name;
  $("#plateFoeSub").textContent=opts.pvp?((opts.pvp.simulated?"SIMULADO · ":"Jogador real · ")+opts.pvp.hero_name+" · Nv. "+level):"Vilão Mutante · Nv. "+level;
  $("#battle").classList.add("on");
- blog("🃏 "+label+" — "+foe.name+" apareceu com "+B.ehand.length+" cartas na mão (versos no topo). Seu turno: jogue suas cartas!");
- renderBattle();beep(523,.12,"triangle",.05)}
+ blog("🃏 "+label+" — "+foe.name+" apareceu com "+B.ehand.length+" cartas na mão (versos no topo). Seu turno: jogue suas cartas!"+
+  (B.field?" 🌍 Campo de "+elById(B.field).icon+" "+elById(B.field).name+": cartas desse elemento +15% de dano, as fracas contra ele -10%.":""));
+ renderBattle();beep(523,.12,"triangle",.05);
+ if(B.field)setTimeout(()=>banner("🌍 CAMPO: "+elById(B.field).icon+" "+elById(B.field).name.toUpperCase()),350)}
 function blog(t){$("#bLog").textContent=t}
 function renderBattle(){if(!B)return;
  $("#hpMe").style.width=Math.max(0,B.me.hp/B.me.maxHp*100)+"%";
@@ -2985,9 +3265,11 @@ function renderBattle(){if(!B)return;
  $("#hpMeTxt").textContent="PV "+Math.max(0,Math.round(B.me.hp))+" / "+B.me.maxHp+
   (B.live?" · PE "+B.me.pe+" / 100":" · ⚡ "+B.energy+" energia"+
    (B.shield?" · 🛡️ "+B.shield:"")+(B.buff?" · 🔺+"+(B.buff*25)+"%":"")+(B.counter?" · ↩️ "+B.counter:""));
+ if(!B.live)$("#hpMeTxt").innerHTML+="<br>"+elById(B.me.el.id).icon+" "+elById(B.me.el.id).name+statusChips(B.statusMe);
  $("#hpFoeTxt").textContent="PV "+Math.max(0,Math.round(B.enemy.hp))+" / "+B.enemy.maxHp+" · DEF "+B.enemy.def+
   (!B.live&&B.eshield?" · 🛡️ "+B.eshield:"")+(!B.live&&B.vuln?" · 🔻 vulnerável x"+B.vuln:"")+
   (!B.live&&B.ebuff?" · 🔺+"+(B.ebuff*22)+"%":"")+(!B.live&&B.eCounter?" · ↩️ "+B.eCounter:"");
+ if(!B.live)$("#hpFoeTxt").innerHTML+="<br>"+B.enemy.el.icon+" "+B.enemy.el.name+statusChips(B.statusFoe);
  const dis=B.busy?"disabled":"";
  if(B.live){
   $("#bActions").classList.remove("cards-mode");
@@ -3050,8 +3332,9 @@ function playHandCard(i,el){
   const ev=playCardCore(B,i,roll);B.busy=false;
   if(!ev){renderBattle();return}
   blog(ev.log);
+  if(ev.combo){banner(ev.combo.icon+" COMBO "+ev.combo.name);sfx("crit")}
   if(ev.dmg>0){animateActor("#actorFoe","hit");floatDmg("foe","-"+ev.dmg,ev.crit);
-   if(ev.crit){banner("DANO CRÍTICO!");sfx("crit")}else sfx("hit")}
+   if(ev.crit&&!ev.combo){banner("DANO CRÍTICO!");sfx("crit")}else if(!ev.combo)sfx("hit")}
   else if(card.type==="cura"||card.type==="buff"){floatDmg("me","+"+ev.heal,false);sfx("coin")}
   else if(card.type==="defesa"||card.type==="contra"){banner(card.type==="defesa"?"ESCUDO!":"CONTRA-ATAQUE!");sfx("transform")}
   else if(!ev.hit)sfx("miss");
@@ -3086,7 +3369,8 @@ function endCardTurnUI(){
  startEnemyTurn(B);
  banner("TURNO DE "+B.enemy.name.toUpperCase()+"!");
  sfx("dice");
- blog("🔴 Turno de "+B.enemy.name+" — ele comprou até "+B.ehand.length+" cartas e vai jogar as dele...");
+ blog("🔴 Turno de "+B.enemy.name+" — ele comprou até "+B.ehand.length+" cartas e vai jogar as dele..."+
+  ((B.statusLogs&&B.statusLogs.length)?" "+B.statusLogs.join(" · "):""));
  renderBattle();
  let played=0;
  const step=()=>{
@@ -3098,8 +3382,12 @@ function endCardTurnUI(){
    B.ediscard.push.apply(B.ediscard,B.ehand.splice(0));
    B.round++;B.busy=false;startCardTurn(B);
    banner("SEU TURNO!");sfx("coin");
-   blog("🟢 Seu turno! "+B.enemy.name+" está com "+B.ehand.length+" cartas na mão. Jogue as suas!");
-   renderBattle();return;
+   blog("🟢 Seu turno! "+B.enemy.name+" está com "+B.ehand.length+" cartas na mão. Jogue as suas!"+
+    ((B.statusLogs&&B.statusLogs.length)?" "+B.statusLogs.join(" · "):""));
+   renderBattle();
+   if(B.me.hp<=0){B.busy=true;setTimeout(loseBattle,800)}
+   else if(B.enemy.hp<=0){B.busy=true;setTimeout(winBattle,800)}
+   return;
   }
   const card=cardById(B.ehand[idx]);
   revealFoeCard(card);played++;
@@ -3109,8 +3397,9 @@ function endCardTurnUI(){
    const ev=at>=0?playEnemyCardCore(B,at,roll):null;
    if(ev){
     blog(ev.log);
+    if(ev.combo)banner(ev.combo.icon+" COMBO "+ev.combo.name);
     if(ev.dmg>0){animateActor("#actorMe","hit");floatDmg("me","-"+ev.dmg,ev.crit);
-     if(ev.crit)banner("CRÍTICO DO OPONENTE!");sfx(ev.crit?"crit":"hurt")}
+     if(ev.crit&&!ev.combo)banner("CRÍTICO DO OPONENTE!");sfx(ev.crit||ev.combo?"crit":"hurt")}
     else if(ev.heal>0){floatDmg("foe","+"+ev.heal,false);sfx("coin")}
     else if(card.type==="defesa"||card.type==="contra"){banner(card.type==="defesa"?"ESCUDO DELE!":"CONTRA-ATAQUE DELE!");sfx("transform")}
     else if(!ev.hit)sfx("miss");
@@ -3267,19 +3556,40 @@ function createPlayer(){const name=($("#newName").value||"Kairo").trim()||"Kairo
  if(drawn)showStarterPack(drawn,false);
  else{toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}}
 function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
- if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen))setTimeout(maybeTutorial,700);
+ if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen||!S.elementTutorialSeen))setTimeout(maybeTutorial,700);
  if(S.player&&(!S.starterCards||S.starterCards.length<4)&&!S.veteranPackOffered){
   S.veteranPackOffered=true;save();
   setTimeout(()=>toast("🎁 Novidade: sorteie suas 4 cartas iniciais na Coleção!"),1600)}}
 function maybeTutorial(){
- if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen&&S.wheelTutorialSeen))return;
+ if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen&&S.wheelTutorialSeen&&S.elementTutorialSeen))return;
  if($("#battle").classList.contains("on")||$("#modal").classList.contains("on")){
   setTimeout(maybeTutorial,1500);return}
  startTutorial(false)}
+function showElementChart(){
+ const rows=ELEMENTS.map(e=>{const c=EL_CHART[e.id];const st=EL_STATUS[e.id];
+  const resistedBy=Object.keys(EL_RESIST).filter(d=>EL_RESIST[d].includes(e.id));
+  const nm=id=>elById(id).icon+" "+elById(id).name.split(" ")[0];
+  return `<div class="chart-row"><span class="ci">${e.icon}</span><div>
+   <b style="color:${e.color}">${e.name}</b><br>
+   <span class="small">⚔️ Forte contra <b>${c.strong.map(nm).join(" e ")}</b> (+25%, crítico 18+)<br>
+   ⚠️ Fraco contra <b>${c.weak.map(nm).join(" e ")}</b> (-15%)<br>
+   ${resistedBy.length?"🧱 Quase anulado por <b>"+resistedBy.map(nm).join(", ")+"</b> (-75%)<br>":""}
+   ${st.icon} Status: <b>${st.name}</b> — ${st.desc}</span></div></div>`}).join("");
+ const combos=EL_COMBOS.map(c=>`<span class="fp-chip" style="--rc2:#a855f7;--rglow:rgba(168,85,247,.6)">${c.icon} ${c.name} +${c.dmg}</span>`).join(" ");
+ openModal(`<h2 style="margin:4px 0">🌈 Tabela de vantagens elementais</h2>
+ <div class="small" style="line-height:1.6">
+ <p>⚔️ <b>Vantagem +25%</b> de dano e crítico no <b>18+</b> · ⚠️ <b>desvantagem -15%</b> · 🧱 <b>resistência -75%</b>. Vale pros dois lados — a carta na sua mão mostra o selo!</p>
+ <p>🌍 <b>Clima de campo:</b> cada zona/capítulo tem um elemento do campo: cartas dele <b>+15%</b>, as fracas contra ele <b>-10%</b>.</p>
+ <p>🌀 <b>Combos no mesmo turno</b> (jogue um elemento depois do outro):<br>${combos}</p>
+ <p>💚 Carta de <b>cura</b> e de <b>luz ✨</b> removem seus status. Alguns elementos são <b>imunes</b>: metal a veneno, terra a paralisia, gelo a congelado, fogo a queimadura, mente a confusão, sombra a cegueira.</p>
+ ${rows}</div>
+ <button class="btn" style="width:100%" onclick="closeModal()">Entendi, bora montar o baralho!</button>`)}
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
- <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 e fraqueza elemental +35%.</p>
+ <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
+ <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
+ <button class="btn purple" style="width:100%;padding:11px" onclick="showElementChart()">🌈 Ver tabela de vantagens</button>
  <p>🎴 <b>286 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
  <p>🎡 <b>Roleta diária:</b> todo dia um giro grátis na roda dourada do mapa — moedas, essência, desconto de 10% a 30%, carta bônus ou personagem. Sem prêmio vazio.</p>
  <p>🌌 <b>Portal do Chefão:</b> vencer chefão tem chance de abrir o portal de energia (super chefão Nv. 20+ é giro garantido) com prêmios melhores: desconto de até 50%, essência em dobro, carta rara bônus. O cupom vale na próxima conquista rara+ e desconta moedas e essências.</p>
@@ -3311,6 +3621,8 @@ const TUT_STEPS=[
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
   text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>: as cartas dele ficam no topo (versos roxos) e ele joga uma a uma na sua frente. Ataque rola <b>d20 + Força</b> — <b>19–20 é crítico!</b>"},
+ {page:"colecao",sel:"#essenceBarAlbum",icon:"🌈",title:"Vantagem elemental!",
+  text:"Cada elemento é <b>forte contra 2</b> (+25% de dano, crítico em 18+) e <b>fraco contra 2</b> (-15%). Tem <b>status</b> (queimadura, congelado, paralisia...), <b>clima de campo</b> e <b>combos</b>: água depois raio = <b>Choque!</b> A carta na mão mostra o selo de vantagem — monte o baralho pensando no chefão!"},
  {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"286 cartas pra conquistar",
   text:"Suas <b>4 iniciais</b> foram sorteadas de um bolo de <b>100 comuns</b> — ninguém começa igual. As outras têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... E no topo, só <b>50 Super Raras 👑</b>! Monte seu <b>baralho de 12</b> aqui na Coleção."},
  {page:"mapa",sel:"#dailyWheelBanner",icon:"🎡",title:"Roletas!",
@@ -3343,7 +3655,7 @@ function tutStep(dir){tutIdx+=dir;sfx("click");
  if(tutIdx<0)tutIdx=0;showTutStep()}
 function endTutorial(){tutActive=false;$("#tutorial").classList.remove("on");
  $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
- if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;S.wheelTutorialSeen=true;save()}goPage("mapa")}
+ if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;S.wheelTutorialSeen=true;S.elementTutorialSeen=true;save()}goPage("mapa")}
 /* ================= PWA: instalar + service worker ================= */
 let deferredInstall=null;
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
