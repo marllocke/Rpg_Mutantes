@@ -76,9 +76,9 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .mapwrap{position:relative;border-radius:24px;overflow:hidden;border:2px solid rgba(139,92,246,.65);box-shadow:var(--shadow),0 0 42px rgba(124,58,237,.35)}
 .mapwrap>img{width:100%;aspect-ratio:1/1.08;object-fit:cover}
 .mapwrap::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,3,15,.28),transparent 30%,transparent 68%,rgba(7,3,15,.72));pointer-events:none}
-.mission-banner{position:absolute;top:12px;left:12px;z-index:3;background:linear-gradient(135deg,rgba(124,58,237,.94),rgba(59,20,112,.94));border:1px solid #c084fc;border-radius:14px;padding:10px 12px;max-width:62%;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.mission-banner{position:absolute;top:10px;left:10px;z-index:3;background:linear-gradient(135deg,rgba(124,58,237,.92),rgba(59,20,112,.92));border:1px solid #c084fc;border-radius:12px;padding:7px 10px;max-width:44%;box-shadow:0 10px 26px rgba(0,0,0,.5);pointer-events:none}
 .mission-banner b{font-size:10px;letter-spacing:.22em;color:#e9d5ff}
-.mission-banner div{font-weight:900;font-size:14px;margin-top:2px}
+.mission-banner div{font-weight:900;font-size:12px;margin-top:1px;line-height:1.25}
 .marker{position:absolute;z-index:3;width:52px;height:64px;margin:-32px 0 0 -26px;border:0;background:transparent;color:#fff}
 .marker .dia{width:38px;height:38px;margin:auto;transform:rotate(45deg);border-radius:10px;display:grid;place-items:center;border:2px solid #fff3;box-shadow:0 8px 22px rgba(0,0,0,.55);animation:bob 2.2s ease-in-out infinite}
 .marker .dia span{transform:rotate(-45deg);font-size:18px}
@@ -120,6 +120,59 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .mnode.locked{opacity:.38}
 .mnode.boss .dot{border-color:#ef4444}
 .mmap-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+
+.map-expand-btn{position:absolute;right:10px;top:10px;z-index:5;border:1px solid #c084fc;background:rgba(7,3,15,.88);color:#fff;border-radius:12px;padding:9px 12px;font-weight:900;font-size:13px;box-shadow:0 8px 22px rgba(0,0,0,.55)}
+.radar-dot{position:absolute;z-index:4;transform:translate(-50%,-50%);border:0;background:transparent;display:grid;justify-items:center;gap:2px;padding:0;cursor:pointer}
+.radar-dot .ph{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(69,10,10,.92);border:3px solid #ef4444;animation:radarPulse 1.1s ease-in-out infinite}
+.radar-dot small{font-size:9.5px;font-weight:900;color:#fff;background:rgba(127,29,29,.9);border-radius:99px;padding:2px 7px;white-space:nowrap}
+@keyframes radarPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}50%{box-shadow:0 0 0 16px rgba(239,68,68,0)}}
+#bigMap{position:fixed;inset:0;z-index:74;background:#05020c;display:none;flex-direction:column}
+#bigMap.on{display:flex}
+#bmViewport{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#0b0618}
+#bmViewport:active{cursor:grabbing}
+#bmWorld{position:absolute;left:0;top:0;width:1600px;height:1600px;transform-origin:0 0;will-change:transform}
+#bmBg{position:absolute;inset:0;background-size:800px 800px;background-repeat:repeat;filter:saturate(1.15) brightness(.92)}
+#bmBg::after{content:"";position:absolute;inset:0;background:
+ repeating-linear-gradient(0deg,transparent 0 159px,rgba(192,132,252,.20) 159px 160px),
+ repeating-linear-gradient(90deg,transparent 0 159px,rgba(56,189,248,.16) 159px 160px),
+ radial-gradient(circle at 50% 45%,transparent 40%,rgba(5,2,12,.55))}
+#bmRoute{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.bm-marker{position:absolute;z-index:3;transform:translate(-50%,-50%);border:0;background:transparent;color:#fff;display:grid;justify-items:center;gap:3px;padding:0;cursor:pointer}
+.bm-marker .pin{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;border:3px solid #7c3aed;background:radial-gradient(circle at 50% 30%,#4c1d95,#170b31);box-shadow:0 8px 22px rgba(0,0,0,.65)}
+.bm-marker small{font-size:12px;font-weight:900;text-shadow:0 2px 8px #000;background:rgba(7,3,15,.78);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.bm-marker.done .pin{border-color:#4ade80;filter:grayscale(.45) brightness(.8)}
+.bm-marker.current .pin{border-color:#fbbf24;box-shadow:0 0 28px rgba(251,191,36,.95);animation:wheelPulse 1.4s ease-in-out infinite}
+.bm-marker.locked{opacity:.45}
+.bm-marker.boss .pin{border-color:#ef4444}
+.bm-marker.zone .pin{border-radius:16px;transform:rotate(45deg)}
+.bm-marker.zone .pin span{transform:rotate(-45deg)}
+.bm-marker.player .pin{width:58px;height:58px;border-radius:18px;border-color:#38bdf8;background:rgba(7,3,15,.92);box-shadow:0 0 22px rgba(56,189,248,.9)}
+.bm-marker.player.vilao .pin{border-color:#ef4444;box-shadow:0 0 22px rgba(239,68,68,.95)}
+.bm-marker.radar .pin{border-color:#ef4444;background:rgba(69,10,10,.94);animation:radarPulse 1.1s ease-in-out infinite}
+#bmMe{position:absolute;z-index:6;transform:translate(-50%,-88%);display:grid;justify-items:center;gap:2px;pointer-events:none}
+#bmMe img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #fbbf24;box-shadow:0 0 24px rgba(251,191,36,.9),0 10px 24px rgba(0,0,0,.6)}
+#bmMe small{font-size:11px;font-weight:900;background:rgba(7,3,15,.88);border:1px solid #fbbf24;border-radius:99px;padding:2px 9px;white-space:nowrap}
+#bmMe.walking img{animation:walkBob .42s ease-in-out infinite alternate}
+@keyframes walkBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
+#bmTop{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;gap:8px;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(5,2,12,.92),transparent);pointer-events:none}
+#bmTop>*{pointer-events:auto}
+#bmMissionChip{flex:1;min-width:0;background:rgba(23,11,49,.92);border:1px solid #7c3aed;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;line-height:1.35}
+#bmMissionChip b{color:#fbbf24}
+.bm-btn{flex:none;border:1px solid #7c3aed;background:rgba(7,3,15,.92);color:#fff;border-radius:14px;padding:11px 13px;font-weight:900;font-size:14px}
+#bmBottom{position:absolute;left:0;right:0;bottom:0;z-index:8;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(5,2,12,.96) 55%,transparent)}
+#bmWalk{display:none;background:rgba(23,11,49,.96);border:1px solid #fbbf24;border-radius:16px;padding:11px 13px;margin-bottom:9px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#bmWalk.on{display:block}
+#bmWalk .row{display:flex;align-items:center;gap:10px}
+#bmWalkTxt{flex:1;font-size:13px;font-weight:800;line-height:1.4}
+#bmWalkBar{height:9px;border-radius:99px;background:#2a1656;overflow:hidden;margin-top:8px}
+#bmWalkBar i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fde68a);transition:width .2s linear}
+#bmTools{display:flex;gap:8px;justify-content:flex-end}
+.side-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side-opt{border:2px solid var(--line);background:#170b31;border-radius:18px;padding:16px 8px;color:var(--text);font-weight:900;font-size:16px;line-height:1.35}
+.side-opt .ic{font-size:38px;display:block;margin-bottom:5px}
+.side-opt small{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:4px}
+.side-opt.on-heroi{border-color:#38bdf8;box-shadow:0 0 24px rgba(56,189,248,.55)}
+.side-opt.on-vilao{border-color:#ef4444;box-shadow:0 0 24px rgba(239,68,68,.55)}
 .zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .zone{text-align:left;border:1px solid rgba(139,92,246,.5);background:linear-gradient(180deg,#2a1656,#170b31);color:var(--text);border-radius:16px;padding:13px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .zone b{display:block;font-size:14.5px}.zone span{display:block;color:var(--muted);font-size:12px;margin:3px 0 7px;font-weight:600}
@@ -511,11 +564,11 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   </header>
 
   <section class="page on" id="page-mapa">
-    <div class="mapwrap">
+    <div class="mapwrap" id="smallMap" onclick="openBigMap()">
       <img src="assets/map-city.jpg" alt="Mapa da cidade">
       <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div><div class="small" style="opacity:.85;font-weight:700">Capítulo avança no botão da campanha 👇</div></div>
-      <div id="markers"></div><div id="onlinePlayers"></div>
-      <div class="player-dot" style="left:12%;bottom:24%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
+      <button class="map-expand-btn" onclick="event.stopPropagation();openBigMap()">⛶ Expandir mapa</button><div id="markers"></div><div id="radarDots"></div><div id="onlinePlayers"></div>
+      <div class="player-dot" id="myMapDot" style="left:12%;top:76%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
       <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
       <div class="compass">N</div>
     </div>
@@ -784,6 +837,33 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   <button data-page="conta"><span class="ic">👤</span>Conta</button>
 </nav>
 
+
+<div id="bigMap">
+  <div id="bmViewport">
+    <div id="bmWorld">
+      <div id="bmBg"></div>
+      <svg id="bmRoute" viewBox="0 0 1000 1000" preserveAspectRatio="none"><line id="bmRouteLine" x1="0" y1="0" x2="0" y2="0" stroke="#fbbf24" stroke-width="5" stroke-dasharray="16 12" stroke-linecap="round" style="display:none"/></svg>
+      <div id="bmLayer"></div>
+      <div id="bmMe"><img id="bmMeImg" src="assets/hero-kairo.jpg" alt=""><small>🚶 Você</small></div>
+    </div>
+    <div id="bmTop">
+      <div id="bmMissionChip">🗺️ <b>Mapa expandido</b> — arraste pra explorar, toque numa missão, vilão ou herói pra andar até lá.</div>
+      <button class="bm-btn" onclick="closeBigMap()">✕ Fechar</button>
+    </div>
+    <div id="bmBottom">
+      <div id="bmWalk">
+        <div class="row"><div id="bmWalkTxt">🚶 Andando...</div>
+        <button class="smallbtn" onclick="cancelWalk()">✋ Parar</button></div>
+        <div id="bmWalkBar"><i></i></div>
+      </div>
+      <div id="bmTools">
+        <button class="bm-btn" onclick="bmZoomBy(-.18)">🔍−</button>
+        <button class="bm-btn" onclick="bmZoomBy(.18)">🔍+</button>
+        <button class="bm-btn" id="bmFollowBtn" onclick="bmToggleFollow()">🎯 Seguir você</button>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 
 <div id="battle">
@@ -1798,7 +1878,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,photo:null,side:"heroi",coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,photo:null,side:null,sideLocked:false,mapPos:{x:120,y:760},mapTutorialSeen:false,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1814,7 +1894,11 @@ function ensureCards(st){
  if(!st.missionDone||typeof st.missionDone!=="object"||Array.isArray(st.missionDone))st.missionDone={};
  for(let ch=1;ch<=12;ch++){const v=Math.round(Number(st.missionDone[ch])||0);
   st.missionDone[ch]=Math.max(0,Math.min(missionTotal(ch),v))}
- if(st.side!=="vilao")st.side="heroi";
+ if(st.side==="heroi"||st.side==="vilao")st.sideLocked=true; /* quem já tinha lado mantém como definitivo */
+ else{st.side=null;st.sideLocked=false}
+ if(!st.mapPos||typeof st.mapPos!=="object")st.mapPos={x:120,y:760};
+ st.mapPos={x:Math.max(20,Math.min(980,Number(st.mapPos.x)||120)),
+  y:Math.max(20,Math.min(980,Number(st.mapPos.y)||760))};
  if(!(typeof st.photo==="string"&&st.photo.startsWith("data:image/")&&st.photo.length<900000))st.photo=null;
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
@@ -1972,7 +2056,7 @@ function renderMissionMap(){
  for(let i=start;i<end;i++){
   const m=missionInfo(ch,i);
   const state=i<done?"done":(ch===curCh&&i===done?"current":"locked");
-  nodes+=`<button class="mnode ${state} ${m.boss?"boss":""}" title="${esc(m.name)} · ${MISSION_TYPES[m.type].name} · Nv. ${m.level}" onclick="startMission(${ch},${i})">
+  nodes+=`<button class="mnode ${state} ${m.boss?"boss":""}" title="${esc(m.name)} · ${MISSION_TYPES[m.type].name} · Nv. ${m.level}" onclick="walkToMission(${ch},${i})">
    <span class="dot">${state==="done"?"✓":m.icon}</span><small>${fmt(i+1)}</small></button>`}
  $("#mmapCount").textContent="Cap. "+ch+": "+fmt(done)+"/"+fmt(total)+" missões";
  box.innerHTML=`<div class="mmap-chips">${chips}</div>
@@ -2002,12 +2086,14 @@ function renderMap(){
  const cp=$("#campaignProg");if(cp)cp.innerHTML=next?("Você está no <b>Cap. "+next.n+" de 12</b> — "+next.name+", missão <b>"+fmt(curDone+1)+" de "+fmt(missionTotal(next.n))+"</b> (dobra a cada capítulo!). Zonas e chefões da Arena dão recompensa, mas <b>capítulo só avança fechando as missões da campanha</b>."):"👑 Campanha completa! 12/12 capítulos vencidos.";
  renderMissionMap();
  $("#markers").innerHTML=ZONES.map(z=>{const done=S.zonesDone.includes(z.id);
-  return `<button class="marker ${done?"done":""}" style="left:${z.x}%;top:${z.y}%" onclick="startZone('${z.id}')">
+  return `<button class="marker ${done?"done":""}" style="left:${z.x}%;top:${z.y}%" onclick="event.stopPropagation();walkToZone('${z.id}')">
    <div class="dia" style="background:linear-gradient(145deg,${z.color},#170b31)"><span>${done?"✓":z.icon}</span></div>
    <div class="lbl">${z.name}</div></button>`}).join("");
  $("#zones").innerHTML=ZONES.map(z=>`<button class="zone" onclick="startZone('${z.id}')">
    <b>${z.icon} ${z.name}</b><span>${z.desc} · Nv. ${z.level}${S.zonesDone.includes(z.id)?" · ✓ feita":""}</span>
    <span class="rew">🪙 ${z.coins} · +${z.xp} XP</span></button>`).join("");
+ const md=$("#myMapDot");if(md){const mp=myMapPos();md.style.left=(mp.x/10)+"%";md.style.top=(mp.y/10)+"%";md.style.bottom="auto"}
+ renderRadarDots();
  renderDaily();renderEvent();renderDailyWheelBanner()}
 const DAILY=[
  {id:"b3",icon:"⚔️",name:"Guerreiro do dia",desc:"Lute 3 batalhas",goal:3,key:"battles",reward:120},
@@ -3073,7 +3159,9 @@ function normalizeOpponent(r){if(!r||typeof r!=="object")return null;
   tier:clampInt(r.tier,0,5),stars:clampInt(r.stars,1,5),
   stats:{for:clampInt(stats.for,1,200),agi:clampInt(stats.agi,1,200),res:clampInt(stats.res,1,200),int:clampInt(stats.int,1,200)},
   wins:clampInt(r.wins,0,1000000),pvp_wins:clampInt(r.pvp_wins,0,1000000),points:clampInt(r.points,0,1000000),
-  side:r.side==="vilao"?"vilao":"heroi"}}
+  side:r.side==="vilao"?"vilao":"heroi",
+  mapPos:(r.map_pos&&isFinite(r.map_pos.x)&&isFinite(r.map_pos.y))?
+   {x:Math.max(20,Math.min(980,Number(r.map_pos.x))),y:Math.max(20,Math.min(980,Number(r.map_pos.y)))}:null}}
 async function loadPvpOpponents(manual){
  if(MP.loading)return;MP.loading=true;renderMultiplayer();
  try{
@@ -3125,27 +3213,23 @@ function startPvpBattle(i){const o=MP.opponents&&MP.opponents[i];if(!o)return;
    nessa ordem de turnos, cartas sincronizadas ficam pra próxima. */
 const DUO_TURN_ORDER=["heroi1","heroi2","viloes"];
 function sideLabel(side){return side==="vilao"?"😈 Vilão":"🦸 Herói"}
-function setSide(side){
- S.side=side==="vilao"?"vilao":"heroi";save();renderAll();
- trackOnlinePresence();publishBattleProfile(false);
- toast(S.side==="vilao"?"😈 Agora você é VILÃO no mapa — heróis vão te desafiar!":"🦸 Agora você é HERÓI no mapa — convide outros heróis pra dupla!")}
+function setSide(side){ /* lado é definitivo: escolhido só na criação do personagem */
+ toast("🔒 Seu lado é definitivo ("+sideLabel(S.side)+") — foi escolhido na criação do personagem e não dá pra trocar")}
 function renderSideCard(){
  const box=$("#sideCard");if(!box||!S.player)return;
  const vil=S.side==="vilao";
  box.innerHTML=`<h3 style="margin:0 0 6px">📱 Jogadores online no mapa</h3>
   <p class="small muted" style="margin:0 0 12px;line-height:1.55">Você aparece no mapa pros outros jogadores. <b style="color:#fca5a5">Vilão (vermelho)</b> pode ser desafiado; <b style="color:#7dd3fc">herói (azul)</b> pode ser convidado pra missão em dupla contra vilões. Turnos da dupla: <b>Herói 1 → Herói 2 → Vilões</b>, cartas dos dois lados.</p>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-   <button class="btn ${vil?"ghost":""}" onclick="setSide('heroi')">🦸 Sou HERÓI</button>
-   <button class="btn ${vil?"":"ghost"}" onclick="setSide('vilao')">😈 Sou VILÃO</button>
-  </div>
-  <p class="small" style="margin:10px 0 0;font-weight:900">Seu lado atual: <span class="side-badge ${S.side}">${sideLabel(S.side)}</span>
-  <span class="muted" id="onlineCount"></span></p>`}
+  <p class="small" style="margin:0;font-weight:900">Seu lado: <span class="side-badge ${S.side}">${sideLabel(S.side)}</span>
+  <span class="muted">🔒 definitivo — escolhido na criação do personagem, não dá pra trocar.</span>
+  <span class="muted" id="onlineCount"></span></p>
+  <button class="btn" style="width:100%;padding:12px;margin-top:12px" onclick="openBigMap()">⛶ Abrir mapa expandido e andar pela cidade</button>`}
 const ONLINE_PRES={ws:null,joined:false,players:{},ref:0,heartbeat:null};
 function onlineTopic(){return "realtime:mutantis-online"}
 function onlineMeta(){const p=myBattleProfilePayload();
  return {client_id:MP.clientId,name:p.display_name,hero_name:p.hero_name,hero_index:p.hero_index,
   element:p.element,level:p.level,tier:p.tier,stars:p.stars,side:p.side,
-  stats:{for:p.stat_for,agi:p.stat_agi,res:p.stat_res,int:p.stat_int},
+  stats:{for:p.stat_for,agi:p.stat_agi,res:p.stat_res,int:p.stat_int},map_pos:myMapPos(),
   wins:p.wins,pvp_wins:p.pvp_wins,points:p.points,online_at:Date.now()}}
 function trackOnlinePresence(){
  if(ONLINE_PRES.ws&&ONLINE_PRES.ws.readyState===1&&ONLINE_PRES.joined)
@@ -3195,12 +3279,11 @@ function renderOnlinePlayers(){
  box.innerHTML=list.map((o,i)=>{const pos=playerMapPos(o);
   return `<button class="online-dot-player ${o.side}" style="left:${pos.x}%;top:${pos.y}%"
    title="${esc(o.display_name)} · ${sideLabel(o.side)}${o.simulated?" · SIMULADO":""} — ${o.side==="vilao"?"clique pra desafiar":"clique pra convidar pra dupla"}"
-   onclick="clickMapPlayer(${i})"><span class="ph">📱</span><small>${o.side==="vilao"?"😈":"🦸"} ${esc(o.display_name)}</small></button>`}).join("");
+   onclick="event.stopPropagation();clickMapPlayer(${i})"><span class="ph">📱</span><small>${o.side==="vilao"?"😈":"🦸"} ${esc(o.display_name)}</small></button>`}).join("");
  MP.mapPlayers=list}
 function clickMapPlayer(i){
  const o=MP.mapPlayers&&MP.mapPlayers[i];if(!o)return;
- if(o.side==="vilao"){startBattle({pvp:o});return}
- inviteDuo(o)}
+ walkToPlayer(o)}
 function clickOnlinePlayer(i){
  const o=MP.opponents&&MP.opponents[i];if(!o)return;
  if(o.side==="vilao"){startPvpBattle(i);return}
@@ -3486,6 +3569,259 @@ function importCoop(){try{const raw=$("#coopIn").value.trim().replace(/^MUTANTIS
   const data=JSON.parse(decodeURIComponent(escape(atob(raw))));
   S.coop=data;save();renderAll();toast("👥 "+data.name+" entrou na sua equipe!");beep(880,.16,"triangle",.06)}
  catch(e){toast("⚠️ Código inválido")}}
+
+/* ================= MAPA EXPANDIDO + ANDADA + RADAR =================
+   Mundo 1000x1000 (10x o mapa pequeno). Velocidade 23 un/s:
+   perto (~360 un) ~15s, outro lado da cidade até 60s.
+   Vilão do radar se move; quem persegue recalcula a rota a cada
+   tick — se ele andar, você segue atrás; se parar, você alcança. */
+const WORLD_SIZE=1000,WALK_SPEED=23;
+function clampWorld(v){return Math.max(20,Math.min(980,Number(v)||0))}
+function myMapPos(){if(!S.mapPos)S.mapPos={x:120,y:760};
+ return {x:clampWorld(S.mapPos.x),y:clampWorld(S.mapPos.y)}}
+function distBetween(a,b){return Math.hypot(b.x-a.x,b.y-a.y)}
+function walkSeconds(dist){return Math.max(2,Math.min(60,dist/WALK_SPEED))}
+function stepToward(pos,target,dt,speed){
+ const d=distBetween(pos,target),step=(speed||WALK_SPEED)*dt;
+ if(d<=step||d<0.001)return {x:target.x,y:target.y,arrived:true,dist:0};
+ const k=step/d;
+ return {x:pos.x+(target.x-pos.x)*k,y:pos.y+(target.y-pos.y)*k,
+  arrived:false,dist:d-step}}
+function zoneMapPos(z){return {x:z.x*10,y:z.y*10}}
+function missionMapPos(ch,i){
+ const k=((i%100)+100)%100,row=Math.floor(k/10),col=row%2?9-(k%10):k%10;
+ return {x:70+col*96+((ch*37)%40),y:80+row*92+((ch*53)%36)}}
+function playerWorldPos(o){
+ if(o&&o.mapPos)return {x:clampWorld(o.mapPos.x),y:clampWorld(o.mapPos.y)};
+ const p=playerMapPos(o);return {x:p.x*10,y:p.y*10}}
+/* ---- radar: polícia x vilão ---- */
+let RADAR=[],radarSeq=0;
+function nearestZoneName(pos){let best=ZONES[0],bd=1e9;
+ ZONES.forEach(z=>{const d=distBetween(pos,zoneMapPos(z));if(d<bd){bd=d;best=z}});
+ return best.name}
+function spawnRadarEvent(){
+ const z=ZONES[Math.floor(Math.random()*ZONES.length)];
+ const zp=zoneMapPos(z);
+ const x=clampWorld(zp.x+(Math.random()*260-130)),y=clampWorld(zp.y+(Math.random()*260-130));
+ const villain=Math.floor(Math.random()*VILLAINS.length);
+ const lvl=S&&S.player?S.player.level:1;
+ return {id:"radar-"+(++radarSeq),villain:villain,x:x,y:y,tx:x,ty:y,
+  area:nearestZoneName({x:x,y:y}),expiresAt:Date.now()+4*60*1000,
+  nextMove:Date.now()+6000+Math.random()*8000,
+  bonusCoins:180+lvl*35,bonusEssence:12}}
+function ensureRadarEvents(){
+ const now=Date.now();
+ RADAR=RADAR.filter(e=>e.expiresAt>now);
+ while(RADAR.length<3)RADAR.push(spawnRadarEvent());
+ return RADAR}
+function renderRadarDots(){
+ const box=$("#radarDots");if(!box||!S.player)return;
+ box.innerHTML=ensureRadarEvents().map(e=>
+  `<button class="radar-dot" style="left:${e.x/10}%;top:${e.y/10}%"
+   title="🚨 Polícia x ${esc(VILLAINS[e.villain].name)} — ${esc(e.area)}"
+   onclick="event.stopPropagation();walkToRadar('${e.id}')">
+   <span class="ph">🚨</span><small>🚔 x 😈 ${esc(e.area)}</small></button>`).join("")}
+/* ---- mapa expandido ---- */
+const BM={open:false,zoom:.62,tx:0,ty:0,follow:true,drag:null,timer:null,lastTick:0};
+let WALK=null;
+function bmApplyTransform(){
+ const w=$("#bmWorld");if(!w)return;
+ w.style.transform="translate("+BM.tx+"px,"+BM.ty+"px) scale("+BM.zoom+")"}
+function bmCenterOn(pos){
+ const vp=$("#bmViewport");if(!vp)return;
+ BM.tx=vp.clientWidth/2-pos.x*1.6*BM.zoom;
+ BM.ty=vp.clientHeight/2-pos.y*1.6*BM.zoom;
+ bmApplyTransform()}
+function bmZoomBy(d){
+ const vp=$("#bmViewport");if(!vp)return;
+ const cx=vp.clientWidth/2,cy=vp.clientHeight/2;
+ const wx=(cx-BM.tx)/BM.zoom,wy=(cy-BM.ty)/BM.zoom;
+ BM.zoom=Math.max(.34,Math.min(1.7,BM.zoom+d));
+ BM.tx=cx-wx*BM.zoom;BM.ty=cy-wy*BM.zoom;bmApplyTransform();sfx("click")}
+function bmToggleFollow(){BM.follow=!BM.follow;
+ $("#bmFollowBtn").textContent=BM.follow?"🎯 Seguindo você":"🎯 Seguir você";
+ if(BM.follow)bmCenterOn(myMapPos());sfx("click")}
+function openBigMap(){
+ if(!S.player){showCreate();return}
+ ensureRadarEvents();
+ const bg=$("#bmBg");
+ const src=(typeof ASSETS!=="undefined"&&ASSETS[ASSETS["assets/map-city.jpg"]])||ASSETS["assets/map-city.jpg"];
+ bg.style.backgroundImage="url('"+src+"')";
+ $("#bmMeImg").src=myPhoto();
+ $("#bigMap").classList.add("on");BM.open=true;BM.follow=true;
+ $("#bmFollowBtn").textContent="🎯 Seguindo você";
+ const next=CHAPTERS[S.chapters];
+ $("#bmMissionChip").innerHTML=next?
+  "🎯 <b>Cap. "+next.n+" · missão "+fmt(missionDoneCount(S,next.n)+1)+"/"+fmt(missionTotal(next.n))+"</b> — "+esc(next.name)+
+  "<br>Toque numa missão, 🚨 vilão ou 📱 jogador pra andar até lá.":
+  "👑 <b>Campanha completa!</b> Cace vilões no radar 🚨 e jogadores no mapa 📱.";
+ renderBigMapMarkers();bmCenterOn(myMapPos());updateWalkUI();
+ BM.lastTick=Date.now();
+ clearInterval(BM.timer);BM.timer=setInterval(bmTick,100);
+ sfx("click")}
+function closeBigMap(){
+ BM.open=false;clearInterval(BM.timer);BM.timer=null;
+ $("#bigMap").classList.remove("on");renderMap();renderOnlinePlayers()}
+function renderBigMapMarkers(){
+ const layer=$("#bmLayer");if(!layer)return;
+ const curCh=Math.min(12,S.chapters+1),done=missionDoneCount(S,curCh),total=missionTotal(curCh);
+ const start=Math.max(0,Math.min(Math.max(0,total-48),done-12)),end=Math.min(total,start+48);
+ let html="";
+ for(let i=start;i<end;i++){
+  const m=missionInfo(curCh,i),pos=missionMapPos(curCh,i);
+  const state=i<done?"done":(i===done?"current":"locked");
+  html+=`<button class="bm-marker ${state} ${m.boss?"boss":""}" style="left:${pos.x/10}%;top:${pos.y/10}%"
+   title="${esc(m.name)} · Nv. ${m.level}" onclick="walkToMission(${curCh},${i})">
+   <span class="pin">${state==="done"?"✓":m.icon}</span><small>${fmt(i+1)}</small></button>`}
+ html+=ZONES.map(z=>{const pos=zoneMapPos(z),doneZ=S.zonesDone.includes(z.id);
+  return `<button class="bm-marker zone ${doneZ?"done":""}" style="left:${pos.x/10}%;top:${pos.y/10}%"
+   onclick="walkToZone('${z.id}')"><span class="pin" style="border-color:${z.color}"><span>${doneZ?"✓":z.icon}</span></span>
+   <small>${esc(z.name)}</small></button>`}).join("");
+ const players=onlinePlayersList().slice(0,10);MP.mapPlayers=players;
+ html+=players.map((o,i)=>{const pos=playerWorldPos(o);
+  return `<button class="bm-marker player ${o.side}" data-player="${i}" style="left:${pos.x/10}%;top:${pos.y/10}%"
+   title="${esc(o.display_name)} · ${sideLabel(o.side)}${o.simulated?" · SIMULADO":""}"
+   onclick="clickMapPlayer(${i})"><span class="pin">📱</span>
+   <small>${o.side==="vilao"?"😈":"🦸"} ${esc(o.display_name)}</small></button>`}).join("");
+ html+=ensureRadarEvents().map(e=>
+  `<button class="bm-marker radar" data-radar="${e.id}" style="left:${e.x/10}%;top:${e.y/10}%"
+   onclick="walkToRadar('${e.id}')"><span class="pin">🚨</span>
+   <small>🚔 x 😈 ${esc(VILLAINS[e.villain].name)} · ${esc(e.area)}</small></button>`).join("");
+ layer.innerHTML=html;updateBmMe()}
+function updateBmMe(){
+ const me=$("#bmMe");if(!me)return;const pos=myMapPos();
+ me.style.left=(pos.x/10)+"%";me.style.top=(pos.y/10)+"%";
+ me.classList.toggle("walking",!!WALK);
+ const line=$("#bmRouteLine");
+ if(line){if(WALK){const t=walkTargetPos();
+   line.setAttribute("x1",pos.x);line.setAttribute("y1",pos.y);
+   line.setAttribute("x2",t.x);line.setAttribute("y2",t.y);line.style.display=""}
+  else line.style.display="none"}}
+/* ---- andada ---- */
+function walkTargetPos(){
+ if(!WALK)return myMapPos();
+ if(WALK.kind==="radar"){const e=RADAR.find(r=>r.id===WALK.id);
+  if(e)return {x:e.x,y:e.y}}
+ if(WALK.kind==="player"&&WALK.player)return playerWorldPos(WALK.player);
+ return {x:WALK.x,y:WALK.y}}
+function startWalk(target){
+ if(!S.player){showCreate();return}
+ if(!BM.open)openBigMap();
+ const pos=myMapPos();
+ let tp;
+ if(target.kind==="radar"){const e=RADAR.find(r=>r.id===target.id);
+  tp=e?{x:e.x,y:e.y}:{x:target.x,y:target.y}}
+ else if(target.kind==="player")tp=playerWorldPos(target.player);
+ else tp={x:target.x,y:target.y};
+ const dist=distBetween(pos,tp);
+ WALK=Object.assign({},target,{startDist:Math.max(dist,1),startedAt:Date.now()});
+ BM.follow=true;const fb=$("#bmFollowBtn");if(fb)fb.textContent="🎯 Seguindo você";
+ toast("🚶 Andando até "+target.label+" — ~"+Math.round(walkSeconds(dist))+"s ("+
+  (dist>=100?(dist/100).toFixed(1).replace(".",",")+" km":Math.round(dist*10)+" m")+")");
+ sfx("click");updateWalkUI();updateBmMe()}
+function walkToZone(id){const z=ZONES.find(x=>x.id===id);if(!z)return;
+ const pos=zoneMapPos(z);
+ startWalk({kind:"zone",id:id,x:pos.x,y:pos.y,label:z.name})}
+function walkToMission(ch,i){
+ const curCh=Math.min(12,S.chapters+1);
+ if(ch>curCh){toast("🔒 Feche o Cap. "+curCh+" pra liberar o Cap. "+ch);return}
+ const done=missionDoneCount(S,ch);
+ if(ch===curCh&&i>done){toast("🔒 Vença a missão "+fmt(done+1)+" primeiro");return}
+ const m=missionInfo(ch,i),pos=missionMapPos(ch,i);
+ startWalk({kind:"mission",chapter:ch,index:i,x:pos.x,y:pos.y,
+  label:"missão "+fmt(i+1)+" do Cap. "+ch+" ("+m.name+")"})}
+function walkToPlayer(o){if(!o)return;
+ startWalk({kind:"player",player:o,label:o.display_name+
+  (o.side==="vilao"?" 😈 (desafiar)":" 🦸 (convidar pra dupla)")})}
+function walkToRadar(id){
+ const e=ensureRadarEvents().find(r=>r.id===id);if(!e)return;
+ startWalk({kind:"radar",id:id,x:e.x,y:e.y,
+  label:"🚨 "+VILLAINS[e.villain].name+" brigando com a polícia em "+e.area})}
+function cancelWalk(){if(!WALK)return;WALK=null;save();
+ toast("✋ Você parou aqui.");updateWalkUI();updateBmMe();renderMap()}
+function arriveWalk(){
+ const w=WALK;WALK=null;save();trackOnlinePresence();
+ updateWalkUI();updateBmMe();sfx("coin");
+ if(w.kind==="zone"){toast("📍 Chegou em "+w.label+"!");closeBigMap();startZone(w.id)}
+ else if(w.kind==="mission"){toast("🎯 Chegou na missão!");closeBigMap();startMission(w.chapter,w.index)}
+ else if(w.kind==="player"){closeBigMap();
+  if(w.player.side==="vilao")startBattle({pvp:w.player});else inviteDuo(w.player)}
+ else if(w.kind==="radar"){
+  const e=RADAR.find(r=>r.id===w.id);
+  if(!e){toast("🚨 O vilão fugiu antes de você chegar...");renderBigMapMarkers();return}
+  RADAR=RADAR.filter(r=>r.id!==e.id);
+  toast("🚔 Você pegou "+VILLAINS[e.villain].name+"! Ajudando a polícia...");
+  closeBigMap();
+  startBattle({radar:{villain:e.villain,area:e.area,
+   bonusCoins:e.bonusCoins,bonusEssence:e.bonusEssence}})}}
+function updateWalkUI(){
+ const box=$("#bmWalk");if(!box)return;
+ if(!WALK){box.classList.remove("on");return}
+ box.classList.add("on");
+ const pos=myMapPos(),tp=walkTargetPos(),dist=distBetween(pos,tp);
+ const eta=Math.max(1,Math.round(walkSeconds(dist)));
+ $("#bmWalkTxt").innerHTML="🚶 Andando até <b>"+esc(WALK.label)+"</b><br>"+
+  "Faltam <b class=\"gold\">~"+eta+"s</b> · "+
+  (dist>=100?(dist/100).toFixed(1).replace(".",",")+" km":Math.round(dist*10)+" m")+
+  (WALK.kind==="radar"?" · <b style=\"color:#fca5a5\">ele pode fugir — segue atrás!</b>":"");
+ const bar=box.querySelector("#bmWalkBar i");
+ if(bar)bar.style.width=Math.max(0,Math.min(100,(1-dist/WALK.startDist)*100))+"%"}
+function bmTick(){
+ const now=Date.now(),dt=Math.min(.5,(now-BM.lastTick)/1000);BM.lastTick=now;
+ /* vilões do radar se movem de tempos em tempos */
+ let radarMoved=false;
+ ensureRadarEvents().forEach(e=>{
+  if(now>e.nextMove){e.tx=clampWorld(e.x+(Math.random()*320-160));
+   e.ty=clampWorld(e.y+(Math.random()*320-160));
+   e.nextMove=now+9000+Math.random()*9000;
+   if(WALK&&WALK.kind==="radar"&&WALK.id===e.id)
+    toast("🏃 "+VILLAINS[e.villain].name+" tá fugindo! Segue atrás dele!")}
+  const before={x:e.x,y:e.y};
+  const step=stepToward(e,{x:e.tx,y:e.ty},dt,11);
+  e.x=step.x;e.y=step.y;
+  if(Math.abs(e.x-before.x)>.01||Math.abs(e.y-before.y)>.01)radarMoved=true;
+  e.area=nearestZoneName(e)});
+ if(radarMoved&&BM.open){
+  $$("#bmLayer [data-radar]").forEach(el=>{
+   const e=RADAR.find(r=>r.id===el.dataset.radar);
+   if(e){el.style.left=(e.x/10)+"%";el.style.top=(e.y/10)+"%"}})}
+ if(WALK){
+  const pos=myMapPos(),tp=walkTargetPos();
+  const step=stepToward(pos,tp,dt,WALK_SPEED);
+  S.mapPos={x:step.x,y:step.y};
+  if(step.arrived||step.dist<16){S.mapPos={x:tp.x,y:tp.y};arriveWalk();return}
+  updateWalkUI()}
+ updateBmMe();
+ if(BM.follow&&WALK)bmCenterOn(myMapPos())}
+/* arrastar pra explorar + pinça pra zoom */
+(function initBigMapPan(){
+ const vp=document.getElementById("bmViewport");if(!vp)return;
+ const pointers=new Map();let pinchDist=0;
+ vp.addEventListener("pointerdown",e=>{
+  if(e.target.closest("button"))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  BM.drag={x:e.clientX,y:e.clientY,tx:BM.tx,ty:BM.ty};
+  vp.setPointerCapture(e.pointerId)});
+ vp.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){
+   const pts=[...pointers.values()];
+   const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   if(pinchDist)bmZoomBy((d-pinchDist)/220);
+   pinchDist=d;BM.follow=false;return}
+  if(!BM.drag)return;
+  BM.tx=BM.drag.tx+(e.clientX-BM.drag.x);
+  BM.ty=BM.drag.ty+(e.clientY-BM.drag.y);
+  if(Math.abs(e.clientX-BM.drag.x)+Math.abs(e.clientY-BM.drag.y)>24)BM.follow=false;
+  bmApplyTransform()});
+ const end=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;
+  if(!pointers.size)BM.drag=null};
+ vp.addEventListener("pointerup",end);
+ vp.addEventListener("pointercancel",end);
+ vp.addEventListener("wheel",e=>{e.preventDefault();bmZoomBy(e.deltaY<0?.12:-.12)},{passive:false});
+})();
+
 /* ================= BATALHA ================= */
 let B=null;
 function startZone(id){const z=ZONES.find(x=>x.id===id);if(z)startBattle({zone:z})}
@@ -3500,6 +3836,8 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  else if(opts.zone){const z=opts.zone;foe=z.boss?VILLAINS[0]:VILLAINS[1+Math.floor(Math.random()*15)];level=z.level;coins=z.coins;xp=z.xp;label=z.name;bg=z.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
  else if(opts.boss!==undefined){foe=VILLAINS[opts.boss];level=4+opts.boss*2;coins=380+opts.boss*160;xp=200+opts.boss*70;label="Chefão";bg="assets/battle-arena.jpg"}
  else if(opts.event){foe=VILLAINS[Math.floor(Math.random()*VILLAINS.length)];level=S.player.level+2;const e=todayEvent();coins=Math.round(260*e[2]);xp=180;label="Evento: "+e[0];bg="assets/battle-arena.jpg"}
+ else if(opts.radar){foe=VILLAINS[opts.radar.villain];level=Math.max(2,S.player.level+2);
+  coins=320+level*45;xp=170+level*25;label="🚨 Polícia x "+foe.name+" — "+opts.radar.area;bg="assets/battle-city.jpg"}
  else if(opts.pvp){const o=opts.pvp;foe={name:o.display_name,img:heroImgByIndex(o.hero_index),element:o.element};
   level=o.level;coins=o.simulated?130:210;xp=o.simulated?90:150;
   label=(o.simulated?"PvP simulado":"PvP real")+" vs "+o.display_name;bg="assets/battle-arena.jpg"}
@@ -3778,13 +4116,15 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
   coins+=20}
  if(B.opts.chapter){S.chapters=Math.max(S.chapters,B.opts.chapter.n);coins+=40}
  if(B.opts.zone&&!S.zonesDone.includes(B.opts.zone.id))S.zonesDone.push(B.opts.zone.id);
+ if(B.opts.radar){coins+=B.opts.radar.bonusCoins||0}
  const essEl=B.enemy.el;let essAmt=essenceDropFor({boss:B.enemy.boss,level:B.level,
   event:!!B.opts.event||!!(B.opts.mission&&B.opts.mission.type==="evento"),pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
  if(B.opts.mission&&B.opts.mission.type==="coleta")essAmt+=15;
+ if(B.opts.radar)essAmt+=B.opts.radar.bonusEssence||0;
  grantEssence(S,essEl.id,essAmt);
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
  coinRain();sfx("win");setTimeout(()=>sfx("evolve"),450);
- const foe=B.enemy.name;const wasPvp=B.mode==="pvp";
+ const foe=B.enemy.name;const wasPvp=B.mode==="pvp";const radarWin=B.opts.radar||null;
  const chapWin=chapterClosed?CHAPTERS[chapterClosed-1]:(B.opts.chapter?B.opts.chapter:null);const bossWin=!wasPvp&&!!B.enemy.boss;
  const wheelChance=bossWin?bossWheelChance(B.level):0;
  const wheelWon=bossWin&&Math.random()<wheelChance;
@@ -3792,6 +4132,7 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
+  ${radarWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">🚔 Você ajudou a polícia e pegou o vilão! Recompensa extra incluída: +${fmt(radarWin.bonusCoins)} moedas e +${radarWin.bonusEssence} essências.</p>`:""}
   ${missionWin&&!chapterClosed?`<p class="gold" style="font-weight:900;margin:0 0 10px">🗺️ Missão ${fmt(missionWin.index+1)}/${fmt(missionTotal(missionWin.chapter))} do Cap. ${missionWin.chapter} completa!</p>`:""}
   ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name+" ("+fmt(missionTotal(CHAPTERS[S.chapters].n))+" missões)":" · campanha zerada 👑"}</p>`:""}
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
@@ -3828,29 +4169,63 @@ function goPage(p){$$(".page").forEach(x=>x.classList.toggle("on",x.id==="page-"
  window.scrollTo({top:0,behavior:"smooth"})}
 $$("#mainNav button").forEach(b=>b.addEventListener("click",()=>{goPage(b.dataset.page);beep(660,.05,"sine",.025)}));
 $("#shopSearch").addEventListener("input",renderShop);
-let chosenElement="raio";
-function showCreate(){openModal(`<h2 style="margin:4px 0 4px">🧬 Crie seu mutante</h2>
+let chosenElement="raio",chosenSide=null;
+function pickSide(side){chosenSide=side==="vilao"?"vilao":"heroi";
+ const a=$("#sideOptHeroi"),b=$("#sideOptVilao");
+ if(a)a.className="side-opt"+(chosenSide==="heroi"?" on-heroi":"");
+ if(b)b.className="side-opt"+(chosenSide==="vilao"?" on-vilao":"");
+ beep(chosenSide==="vilao"?330:880,.12,"triangle",.05)}
+function showSideChoice(){ /* personagem antigo sem lado: escolhe uma vez, definitivo */
+ chosenSide=null;
+ openModal(`<h2 style="margin:4px 0 4px">🦸😈 Você vai ser HERÓI ou VILÃO?</h2>
+ <p class="small muted" style="line-height:1.55">Seu lado aparece no mapa pros outros jogadores: <b style="color:#7dd3fc">herói azul</b> convida pra dupla, <b style="color:#fca5a5">vilão vermelho</b> é desafiado.</p>
+ <div class="side-pick">
+  <button class="side-opt" id="sideOptHeroi" onclick="pickSide('heroi')"><span class="ic">🦸</span>HERÓI<small>defende a cidade, joga em dupla</small></button>
+  <button class="side-opt" id="sideOptVilao" onclick="pickSide('vilao')"><span class="ic">😈</span>VILÃO<small>toca o terror, heróis te caçam</small></button>
+ </div>
+ <p class="small" style="font-weight:900;color:#fca5a5;margin:12px 0">⚠️ Escolha definitiva: depois de confirmar NÃO dá pra trocar de lado.</p>
+ <button class="btn" style="width:100%" onclick="confirmSideChoice()">🔒 Confirmar meu lado pra sempre</button>`);
+ const x=document.querySelector("#sheet .close-x");if(x)x.style.display="none"}
+function confirmSideChoice(){
+ if(!chosenSide){toast("🦸😈 Escolha HERÓI ou VILÃO pra continuar");sfx("error");return}
+ S.side=chosenSide;S.sideLocked=true;save();closeModal();renderAll();
+ trackOnlinePresence();publishBattleProfile(false);
+ toast("🔒 Lado definitivo: "+sideLabel(S.side)+"!")}
+function showCreate(){chosenSide=null;openModal(`<h2 style="margin:4px 0 4px">🧬 Crie seu mutante</h2>
  <p class="small muted">Você começa com <b class="gold">300 moedas</b> e sorteia <b class="gold">4 cartas iniciais</b> de um bolo de 100 comuns — ninguém começa igual.</p>
  <input type="text" id="newName" placeholder="Nome do seu mutante" value="Kairo">
+ <div style="height:14px"></div>
+ <b>🦸😈 Você vai ser HERÓI ou VILÃO?</b>
+ <div style="height:8px"></div>
+ <div class="side-pick">
+  <button class="side-opt" id="sideOptHeroi" onclick="pickSide('heroi')"><span class="ic">🦸</span>HERÓI<small>defende a cidade, joga em dupla</small></button>
+  <button class="side-opt" id="sideOptVilao" onclick="pickSide('vilao')"><span class="ic">😈</span>VILÃO<small>toca o terror, heróis te caçam</small></button>
+ </div>
+ <p class="small" style="font-weight:900;color:#fca5a5;margin:10px 0 0">⚠️ Escolha definitiva: NÃO dá pra trocar de lado depois.</p>
  <div style="height:12px"></div>
+ <b>Elemento da mutação</b>
+ <div style="height:8px"></div>
  <div class="elem-grid">${["raio","fogo","gelo","agua","terra","mente"].map(id=>{const e=elById(id);
   return `<button class="elem ${id===chosenElement?"on":""}" data-el="${id}" onclick="pickElement('${id}')"><span class="ic">${e.icon}</span>${e.name.split(" ")[0]}</button>`}).join("")}</div>
  <div style="height:16px"></div>
  <button class="btn" style="width:100%" onclick="createPlayer()">⚡ Despertar mutação</button>`)}
 function pickElement(id){chosenElement=id;$$(".elem").forEach(b=>b.classList.toggle("on",b.dataset.el===id));beep(760,.07,"sine",.04)}
 function createPlayer(){const name=($("#newName").value||"Kairo").trim()||"Kairo";
+ if(!chosenSide){toast("🦸😈 Escolha HERÓI ou VILÃO — é definitivo, não dá pra trocar depois");sfx("error");return}
+ S.side=chosenSide;S.sideLocked=true;
  S.player={name,element:chosenElement,level:1,xp:0};
  const drawn=grantStarterPack(S,Math.random,{replaceDeck:true});
  save();closeModal();enterGame();
  if(drawn)showStarterPack(drawn,false);
  else{toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}}
-function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
- if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen||!S.elementTutorialSeen))setTimeout(maybeTutorial,700);
+function enterGame(){if(S.player&&!S.side){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();showSideChoice();return}
+ $("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
+ if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen||!S.elementTutorialSeen||!S.mapTutorialSeen))setTimeout(maybeTutorial,700);
  if(S.player&&(!S.starterCards||S.starterCards.length<4)&&!S.veteranPackOffered){
   S.veteranPackOffered=true;save();
   setTimeout(()=>toast("🎁 Novidade: sorteie suas 4 cartas iniciais na Coleção!"),1600)}}
 function maybeTutorial(){
- if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen&&S.wheelTutorialSeen&&S.elementTutorialSeen))return;
+ if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen&&S.wheelTutorialSeen&&S.elementTutorialSeen&&S.mapTutorialSeen))return;
  if($("#battle").classList.contains("on")||$("#modal").classList.contains("on")){
   setTimeout(maybeTutorial,1500);return}
  startTutorial(false)}
@@ -3876,13 +4251,15 @@ function showElementChart(){
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
+ <p>⛶ <b>Mapa expandido e andada:</b> toque no mapa pra abrir a cidade gigante (arrastar e zoom). Toque numa missão, zona, vilão ou herói e seu mutante <b>anda até lá</b> — perto leva uns 15s, o outro lado da cidade até 1min. Dá pra parar ou trocar de destino no caminho.</p>
+ <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
  <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
  <button class="btn purple" style="width:100%;padding:11px" onclick="showElementChart()">🌈 Ver tabela de vantagens</button>
  <p>🎴 <b>286 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
  <p>🎡 <b>Roleta diária:</b> todo dia um giro grátis na roda dourada do mapa — moedas, essência, desconto de 10% a 30%, carta bônus ou personagem. Sem prêmio vazio.</p>
  <p>🌌 <b>Portal do Chefão:</b> vencer chefão tem chance de abrir o portal de energia (super chefão Nv. 20+ é giro garantido) com prêmios melhores: desconto de até 50%, essência em dobro, carta rara bônus. O cupom vale na próxima conquista rara+ e desconta moedas e essências.</p>
- <p>📱 <b>Herói x Vilão:</b> escolha seu lado no Mapa — você aparece pros outros jogadores como celularzinho (vilão vermelho, herói azul). Clicar num vilão desafia pra batalha; clicar num herói convida pra missão em dupla contra vilões, com turnos Herói 1 → Herói 2 → Vilões.</p>
+ <p>📱 <b>Herói x Vilão:</b> o lado é escolhido <b>só na criação do personagem e é definitivo</b> — não dá pra trocar depois. Você aparece pros outros jogadores como celularzinho (vilão vermelho, herói azul). Andar até um vilão desafia pra batalha; andar até um herói convida pra missão em dupla contra vilões, com turnos Herói 1 → Herói 2 → Vilões.</p>
  <p>👑 <b>Super Raras:</b> só 50 cartas no topo do jogo, acima das lendárias — poder absurdo e conquista duríssima (200 essências do elemento + missão pesada). O desconto da roleta ajuda!</p>
  <p>🪙 <b>Moedas:</b> vença batalhas, complete missões diárias e eventos. Você começa com 300.</p>
  <p>🔮 <b>Essências por elemento:</b> vencer inimigo de fogo rende essência de fogo 🔥, de raio rende essência de raio ⚡, e assim por diante (12 elementos). Chefão rende bem mais. Carta rara pede 10, épica 35 e lendária 100 essências do elemento dela; herói épico pede 25, S pede 55, SS 100 e SSS 160. O saldo fica na barra colorida no topo — pra farmar um elemento, vença o chefão dele na Arena.</p>
@@ -3906,7 +4283,7 @@ $("#btnHow").addEventListener("click",showHow);
 /* ================= TUTORIAL GUIADO ================= */
 const TUT_STEPS=[
  {page:"mapa",sel:"#page-mapa .mapwrap",icon:"🗺️",title:"Bem-vindo a MUTANTIS!",
-  text:"Este é o <b>mundo aberto</b>. Toque nos marcadores do mapa pra lutar nas zonas da cidade e limpar o Setor Central."},
+  text:"Este é o <b>mundo aberto</b>. Toque no mapa pra <b>expandir 10x</b>: arraste, dê zoom e toque numa missão, vilão ou herói pra <b>andar até lá</b> (perto ~15s, longe até 1min). 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega!"},
  {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
@@ -3945,7 +4322,7 @@ function tutStep(dir){tutIdx+=dir;sfx("click");
  if(tutIdx<0)tutIdx=0;showTutStep()}
 function endTutorial(){tutActive=false;$("#tutorial").classList.remove("on");
  $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
- if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;S.wheelTutorialSeen=true;S.elementTutorialSeen=true;save()}goPage("mapa")}
+ if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;S.wheelTutorialSeen=true;S.elementTutorialSeen=true;S.mapTutorialSeen=true;save()}goPage("mapa")}
 /* ================= PWA: instalar + service worker ================= */
 let deferredInstall=null;
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
