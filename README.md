@@ -9,3 +9,4 @@ Abra o `index.html` no celular ou publique no GitHub Pages (Settings → Pages �
 - `index.html` — jogo completo (CSS/JS inline; conta local com PIN, perfis separados e código de salvamento pra restaurar em outro celular — sem servidor, o código é o backup)
 - `assets/` — artes geradas: capa, mapa, fundos de batalha, loja, campanha, Kairo, Dreadtal, 112 retratos de heróis e 16 vilões
 - `build_dist.py` — reconstrói `../mutantis-github-dist/` (artes em base64 em `assets-js/part*.js`) pro GitHub Pages
+- `supabase_setup.sql` + `CONTA_ONLINE.md` — conta online (e-mail/senha) e ranking global via Supabase; sem configurar, o jogo roda 100% local

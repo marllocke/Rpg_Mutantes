@@ -78,7 +78,7 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .hero-banner h3{margin:0 0 6px;font-size:21px;text-transform:uppercase}
 .hero-banner p{margin:0 0 12px;color:#e9d5ff;font-size:13px;font-weight:600;max-width:290px}
 .hero-banner .btn{align-self:flex-start;padding:11px 18px;font-size:14px}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:50;display:grid;grid-template-columns:repeat(6,1fr);background:rgba(10,4,24,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(139,92,246,.5);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);z-index:50;display:grid;grid-template-columns:repeat(7,1fr);background:rgba(10,4,24,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(139,92,246,.5);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
 nav button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:10.5px;padding:8px 2px;border-radius:14px;display:grid;gap:3px;justify-items:center}
 nav button .ic{font-size:21px;line-height:1}
 nav button.on{background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;box-shadow:0 8px 22px rgba(124,58,237,.5)}
@@ -201,6 +201,11 @@ input[type=password]{width:100%;border:1px solid var(--line);background:#120826;
 .acc-row .login-line input{padding:11px 13px;font-size:15px}
 .btn.danger{background:linear-gradient(180deg,#f87171,#dc2626);color:#fff;box-shadow:0 10px 28px rgba(220,38,38,.35)}
 textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
+.online-status{display:flex;gap:10px;align-items:flex-start}
+.online-dot{width:12px;height:12px;border-radius:50%;background:#f59e0b;box-shadow:0 0 14px #f59e0b;flex:none;margin-top:4px}
+.online-dot.on{background:#4ade80;box-shadow:0 0 14px #4ade80}
+.rank-me{border-color:var(--gold)!important;background:linear-gradient(180deg,rgba(120,72,10,.55),rgba(34,16,74,.94))!important}
+.season-pill{display:inline-block;border:1px solid rgba(251,191,36,.65);color:#fde68a;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:900}
 @media(min-width:700px){#app{max-width:640px}nav{width:640px}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -339,6 +344,23 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
     </div>
   </section>
 
+  <section class="page" id="page-ranking">
+    <div class="section-title"><h2>🏆 Ranking Global</h2><span id="rankSeason">temporada</span></div>
+    <div class="card" style="margin-bottom:12px">
+      <div class="online-status"><span class="online-dot" id="rankDot"></span><div style="flex:1">
+        <b id="rankTitle">Ranking aguardando ativação</b>
+        <p class="small muted" id="rankStatus" style="margin:4px 0 0;line-height:1.55">Quando o servidor estiver conectado, os melhores mutantes do mundo aparecem aqui. Por enquanto, vale o ranking da cidade na Arena.</p>
+      </div></div>
+      <div id="myRankBox" style="margin-top:12px"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <button class="btn purple" onclick="loadRankingGlobal(true)">🔄 Atualizar ranking</button>
+        <button class="btn" onclick="publishRanking(true)">🏆 Publicar minha pontuação</button>
+      </div>
+    </div>
+    <div id="globalRanking"></div>
+    <p class="small muted" style="line-height:1.55">Temporada mensal: todo mês o ranking recomeça e sua pontuação da temporada é publicada a partir do seu progresso (vitórias, capítulos, coleção, tier e nível).</p>
+  </section>
+
   <section class="page" id="page-conta">
     <div class="acc-hero">
       <img src="assets/cover.jpg" alt="">
@@ -347,7 +369,36 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
         <p>Perfil salvo neste aparelho, com PIN e código de salvamento pra levar seu progresso pra outro celular.</p>
       </div>
     </div>
-    <div class="section-title"><h2>🔐 Conta atual</h2><span id="accBadge"></span></div>
+    <div class="section-title"><h2>🌐 Conta online</h2><span id="onlineBadge">aguardando ativação</span></div>
+    <div class="card acc-form" id="onlineCard">
+      <div class="online-status"><span class="online-dot" id="onlineDot"></span><div>
+        <b id="onlineTitle">Online aguardando ativação</b>
+        <p class="small muted" id="onlineStatus" style="margin:4px 0 0;line-height:1.55">A conta online e o ranking global já estão prontos no jogo. Falta só conectar o servidor (Supabase) — enquanto isso, sua conta local e o código de salvamento funcionam normalmente.</p>
+      </div></div>
+      <div id="onlineAuthForm" style="display:grid;gap:10px">
+        <input type="text" id="onlineName" placeholder="Nome de jogador (ranking)" maxlength="24" autocomplete="nickname">
+        <input type="email" id="onlineEmail" placeholder="E-mail" autocomplete="email" inputmode="email">
+        <input type="password" id="onlinePassword" placeholder="Senha (6+ caracteres)" autocomplete="current-password" style="letter-spacing:normal">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn" onclick="onlineSignUp()">✨ Criar conta online</button>
+          <button class="btn purple" onclick="onlineSignIn()">Entrar</button>
+        </div>
+        <button class="btn ghost" onclick="onlineRecover()">📧 Esqueci minha senha</button>
+      </div>
+      <div id="onlineLogged" style="display:none;gap:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn" onclick="syncCloudNow(true)">☁️ Sincronizar agora</button>
+          <button class="btn purple" onclick="publishRanking(true)">🏆 Publicar no ranking</button>
+        </div>
+        <input type="password" id="onlineNewPassword" placeholder="Nova senha (se veio do e-mail de recuperação)" autocomplete="new-password" style="letter-spacing:normal">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <button class="btn ghost" onclick="onlineUpdatePassword()">🔑 Trocar senha</button>
+          <button class="btn ghost" onclick="onlineSignOut()">🚪 Sair da conta online</button>
+        </div>
+      </div>
+      <p class="small muted" style="margin:0;line-height:1.55">Com a conta online, seu save sincroniza na nuvem automaticamente e sua pontuação entra no <b>Ranking Global</b>. A conta local (PIN) e o código de salvamento continuam valendo como backup.</p>
+    </div>
+    <div class="section-title"><h2>🔐 Conta atual (neste aparelho)</h2><span id="accBadge"></span></div>
     <div class="card" id="accStatus"></div>
     <div id="accCreateWrap">
       <div class="section-title"><h2>✨ Criar conta</h2><span>grátis, neste aparelho</span></div>
@@ -388,6 +439,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   <button data-page="loja"><span class="ic">🃏</span>Loja</button>
   <button data-page="colecao"><span class="ic">🎒</span>Coleção</button>
   <button data-page="equipe"><span class="ic">👥</span>Equipe</button>
+  <button data-page="ranking"><span class="ic">🏆</span>Ranking</button>
   <button data-page="conta"><span class="ic">👤</span>Conta</button>
 </nav>
 
@@ -526,9 +578,11 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,achClaimed:[]}}
-function save(){const acc=currentAccount();
- if(acc){acc.state=clone(S);acc.lastPlayed=Date.now();saveAccounts();return}
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){toast("⚠️ Memória cheia: imagem do herói muito grande")}}
+function save(){if(S)S._updatedAt=Date.now();
+ const acc=currentAccount();
+ if(acc){acc.state=clone(S);acc.lastPlayed=Date.now();saveAccounts()}
+ else{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){toast("⚠️ Memória cheia: imagem do herói muito grande")}}
+ scheduleCloudSync()}
 function load(){loadAccounts();const acc=currentAccount();
  if(acc&&acc.state)S=clone(acc.state);
  else{try{S=JSON.parse(localStorage.getItem(SAVE_KEY))||defaultState()}catch(e){S=defaultState()}}
@@ -659,7 +713,7 @@ function renderTeam(){if(!S.player){$("#teamList").innerHTML='<div class="card">
   <div class="grow"><b>${a.name} ${ok?"✅":""}</b><span class="small muted">${a.desc} · ${fmt(cur)}/${fmt(a.goal)}</span>
   <div class="progress"><i style="width:${cur/a.goal*100}%"></i></div></div></div>`}).join("");
  $("#achCount").textContent=done+"/"+ACHIEVEMENTS.length}
-function renderAll(){renderHUD();renderMap();renderArena();renderShop();renderCollection();renderTeam();renderAccount()}
+function renderAll(){renderHUD();renderMap();renderArena();renderShop();renderCollection();renderTeam();renderAccount();renderOnline();renderRankingGlobal()}
 /* ================= AÇÕES ================= */
 function openModal(html){$("#sheet").innerHTML='<button class="close-x" onclick="closeModal()">✕</button>'+html;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
@@ -876,6 +930,426 @@ document.addEventListener("change",e=>{
  reader.onload=()=>importSaveFromText(String(reader.result||""));
  reader.readAsText(e.target.files[0]);e.target.value=""});
 
+/* ================= CONTA ONLINE + RANKING GLOBAL (Supabase) =================
+   ATIVAÇÃO: preencha SUPABASE_URL e SUPABASE_ANON_KEY abaixo com os dados
+   do projeto Supabase (Settings > API). A anon key é PÚBLICA e pode ficar
+   no cliente — a segurança vem das policies RLS (supabase_setup.sql).
+   NUNCA coloque a service_role key aqui: ela ignora o RLS.
+   Sem preencher, o jogo roda 100% local (conta PIN + código de salvamento). */
+const SUPABASE_URL = "";       // ex.: "https://abcdefgh.supabase.co"
+const SUPABASE_ANON_KEY = "";  // ex.: "eyJhbGciOi..." (anon public)
+const ONLINE_SESSION_KEY = "mutantis_supabase_session_v1";
+const ONLINE = { session:null, profile:null, ranking:null, myRank:null,
+                 syncTimer:null, syncing:false, applyingCloud:false,
+                 lastSyncAt:null, status:"", rankLoadedAt:0 };
+function onlineConfigured(){
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(SUPABASE_URL||"") &&
+         typeof SUPABASE_ANON_KEY==="string" && SUPABASE_ANON_KEY.length>20 &&
+         !/service_role/i.test(SUPABASE_ANON_KEY);
+}
+function currentSeason(d){ d=d||new Date();
+  return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0"); }
+function seasonLabel(s){ const m=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+  const p=String(s||currentSeason()).split("-"); return "Temporada de "+(m[+p[1]-1]||p[1])+" de "+p[0]; }
+function clampInt(v,min,max){ v=Math.round(Number(v)||0); return Math.max(min,Math.min(max,v)); }
+function sanitizeDisplayName(n){ return String(n||"").replace(/[<>"'`\\]/g,"").trim().slice(0,24); }
+function validElement(id){ return ELEMENTS.some(e=>e.id===id)?id:"raio"; }
+function rankingPayload(){
+  const eq=equippedHero();
+  return { season:currentSeason(),
+    display_name:sanitizeDisplayName((ONLINE.profile&&ONLINE.profile.display_name)||(S.player&&S.player.name)||"Mutante")||"Mutante",
+    level:clampInt(S.player?S.player.level:1,1,999),
+    wins:clampInt(S.wins,0,1000000),
+    points:clampInt(score(),0,1000000),
+    avatar_element:validElement(eq?eq.element:(S.player?S.player.element:"raio")) };
+}
+function stateFingerprint(st){ const c=clone(st||{}); delete c._updatedAt; return fnv(JSON.stringify(c)); }
+function validateCloudState(st){
+  if(!st||typeof st!=="object"||Array.isArray(st))return null;
+  const json=JSON.stringify(st);
+  if(json.length>2097152)return null;
+  const out=Object.assign(defaultState(),clone(st));
+  out.coins=clampInt(out.coins,0,100000000); out.crystals=clampInt(out.crystals,0,100000000);
+  out.wins=clampInt(out.wins,0,1000000); out.losses=clampInt(out.losses,0,1000000);
+  out.chapters=clampInt(out.chapters,0,12); out.cardTier=clampInt(out.cardTier,0,5);
+  if(!Array.isArray(out.owned))out.owned=[]; if(!Array.isArray(out.custom))out.custom=[];
+  out.owned=out.owned.filter(id=>typeof id==="string").slice(0,500);
+  out.custom=out.custom.filter(h=>h&&typeof h==="object"&&typeof h.name==="string").slice(0,100);
+  if(out.player&&(typeof out.player.name!=="string"))out.player=null;
+  if(out.player){ out.player.name=sanitizeDisplayName(out.player.name)||"Kairo";
+    out.player.level=clampInt(out.player.level,1,999); out.player.xp=clampInt(out.player.xp,0,100000000);
+    out.player.element=validElement(out.player.element); }
+  return out;
+}
+function onlineHeaders(auth){
+  const h={"apikey":SUPABASE_ANON_KEY,"Content-Type":"application/json"};
+  h["Authorization"]="Bearer "+(auth&&ONLINE.session?ONLINE.session.access_token:SUPABASE_ANON_KEY);
+  return h;
+}
+async function sbFetch(path,opts){
+  opts=opts||{};
+  const res=await fetch(SUPABASE_URL.replace(/\/$/,"")+path,opts);
+  const txt=await res.text(); let data=null;
+  try{ data=txt?JSON.parse(txt):null }catch(e){ data=txt }
+  if(!res.ok){
+    const msg=(data&&(data.msg||data.message||data.error_description||data.error))||("HTTP "+res.status);
+    const err=new Error(msg); err.status=res.status; err.data=data; throw err;
+  }
+  return {data:data,headers:res.headers,status:res.status};
+}
+function storeSession(sess){
+  ONLINE.session=sess||null;
+  try{ if(sess)localStorage.setItem(ONLINE_SESSION_KEY,JSON.stringify(sess));
+       else localStorage.removeItem(ONLINE_SESSION_KEY); }catch(e){}
+}
+function loadStoredSession(){
+  try{ const s=JSON.parse(localStorage.getItem(ONLINE_SESSION_KEY)||"null");
+    if(s&&s.access_token&&s.user&&s.user.id)ONLINE.session=s; }catch(e){}
+}
+async function ensureFreshSession(){
+  if(!ONLINE.session)return false;
+  const exp=ONLINE.session.expires_at?ONLINE.session.expires_at*1000:0;
+  if(exp>Date.now()+60000)return true;
+  if(!ONLINE.session.refresh_token){ storeSession(null); return false; }
+  try{
+    const r=await sbFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",
+      headers:onlineHeaders(false),body:JSON.stringify({refresh_token:ONLINE.session.refresh_token})});
+    storeSession(r.data); return true;
+  }catch(e){ storeSession(null); return false; }
+}
+function setOnlineStatus(msg){ ONLINE.status=msg||""; renderOnline(); }
+function onlineErrorText(e){
+  const m=String(e&&e.message||e||"erro desconhecido");
+  if(/invalid login credentials/i.test(m))return "E-mail ou senha incorretos.";
+  if(/email not confirmed/i.test(m))return "Confirme seu e-mail pelo link que enviamos e depois entre.";
+  if(/user already registered/i.test(m))return "Esse e-mail já tem conta. Toque em Entrar.";
+  if(/password/i.test(m)&&/6|short|weak/i.test(m))return "Senha muito curta: use 6+ caracteres.";
+  if(/failed to fetch|network/i.test(m))return "Sem conexão com o servidor. Seu progresso local está salvo.";
+  return m;
+}
+function readOnlineForm(){
+  return { name:sanitizeDisplayName(($("#onlineName")||{}).value),
+           email:String(($("#onlineEmail")||{}).value||"").trim().toLowerCase(),
+           password:String(($("#onlinePassword")||{}).value||"") };
+}
+function validEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+async function onlineSignUp(){
+  if(!onlineConfigured()){ toast("🌐 Online aguardando ativação do servidor"); return; }
+  const f=readOnlineForm();
+  if(f.name.length<2){ toast("✏️ Escolha um nome de jogador (2+ letras)"); return; }
+  if(!validEmail(f.email)){ toast("📧 Digite um e-mail válido"); return; }
+  if(f.password.length<6){ toast("🔑 Senha precisa de 6+ caracteres"); return; }
+  setOnlineStatus("Criando sua conta online...");
+  try{
+    const r=await sbFetch("/auth/v1/signup",{method:"POST",headers:onlineHeaders(false),
+      body:JSON.stringify({email:f.email,password:f.password,data:{display_name:f.name}})});
+    if(r.data&&r.data.access_token){
+      storeSession(r.data);
+      await afterOnlineLogin(f.name);
+      toast("🌐 Conta online criada! Save sincronizando ☁️");
+    }else{
+      setOnlineStatus("Conta criada! Confirme pelo link no seu e-mail e depois toque em Entrar.");
+      toast("📧 Confirme seu e-mail pra ativar a conta");
+    }
+  }catch(e){ setOnlineStatus(onlineErrorText(e)); toast("⚠️ "+onlineErrorText(e)); }
+  renderOnline();
+}
+async function onlineSignIn(){
+  if(!onlineConfigured()){ toast("🌐 Online aguardando ativação do servidor"); return; }
+  const f=readOnlineForm();
+  if(!validEmail(f.email)){ toast("📧 Digite um e-mail válido"); return; }
+  if(!f.password){ toast("🔑 Digite sua senha"); return; }
+  setOnlineStatus("Entrando...");
+  try{
+    const r=await sbFetch("/auth/v1/token?grant_type=password",{method:"POST",headers:onlineHeaders(false),
+      body:JSON.stringify({email:f.email,password:f.password})});
+    storeSession(r.data);
+    await afterOnlineLogin(f.name);
+    toast("👋 Bem-vindo ao MUTANTIS online!");
+  }catch(e){ setOnlineStatus(onlineErrorText(e)); toast("⚠️ "+onlineErrorText(e)); }
+  renderOnline();
+}
+async function onlineRecover(){
+  if(!onlineConfigured()){ toast("🌐 Online aguardando ativação do servidor"); return; }
+  const f=readOnlineForm();
+  if(!validEmail(f.email)){ toast("📧 Digite seu e-mail pra recuperar a senha"); return; }
+  try{
+    await sbFetch("/auth/v1/recover",{method:"POST",headers:onlineHeaders(false),
+      body:JSON.stringify({email:f.email})});
+    setOnlineStatus("Enviamos um link de recuperação para "+f.email+". Abra o link, volte ao jogo e defina a nova senha.");
+    toast("📧 Link de recuperação enviado");
+  }catch(e){ setOnlineStatus(onlineErrorText(e)); toast("⚠️ "+onlineErrorText(e)); }
+}
+async function onlineUpdatePassword(){
+  if(!ONLINE.session){ toast("Entre na conta online primeiro"); return; }
+  const pw=String(($("#onlineNewPassword")||{}).value||"");
+  if(pw.length<6){ toast("🔑 Nova senha precisa de 6+ caracteres"); return; }
+  if(!await ensureFreshSession()){ toast("Sessão expirada — entre de novo"); renderOnline(); return; }
+  try{
+    await sbFetch("/auth/v1/user",{method:"PUT",headers:onlineHeaders(true),
+      body:JSON.stringify({password:pw})});
+    $("#onlineNewPassword").value="";
+    setOnlineStatus("Senha trocada com sucesso ✅");
+    toast("🔑 Senha atualizada");
+  }catch(e){ toast("⚠️ "+onlineErrorText(e)); }
+}
+async function onlineSignOut(){
+  try{ if(ONLINE.session&&onlineConfigured())
+    await sbFetch("/auth/v1/logout",{method:"POST",headers:onlineHeaders(true)}); }catch(e){}
+  storeSession(null); ONLINE.profile=null; ONLINE.myRank=null;
+  setOnlineStatus("Você saiu da conta online. O progresso local continua neste aparelho.");
+  renderOnline(); renderRankingGlobal();
+}
+async function fetchOnlineProfile(){
+  if(!ONLINE.session)return null;
+  const uid=ONLINE.session.user.id;
+  const r=await sbFetch("/rest/v1/profiles?id=eq."+encodeURIComponent(uid)+"&select=id,display_name,avatar_element",
+    {headers:onlineHeaders(true)});
+  ONLINE.profile=(r.data&&r.data[0])||null;
+  return ONLINE.profile;
+}
+async function upsertProfile(displayName){
+  const uid=ONLINE.session.user.id;
+  const eq=equippedHero();
+  const name=sanitizeDisplayName(displayName||(ONLINE.profile&&ONLINE.profile.display_name)||
+    (ONLINE.session.user.user_metadata&&ONLINE.session.user.user_metadata.display_name)||
+    (S.player&&S.player.name)||"Mutante")||"Mutante";
+  const body={id:uid,display_name:name,
+    avatar_element:validElement(eq?eq.element:(S.player?S.player.element:"raio"))};
+  const r=await sbFetch("/rest/v1/profiles?on_conflict=id",{method:"POST",
+    headers:Object.assign(onlineHeaders(true),{"Prefer":"resolution=merge-duplicates,return=representation"}),
+    body:JSON.stringify(body)});
+  ONLINE.profile=(r.data&&r.data[0])||body;
+  return ONLINE.profile;
+}
+async function fetchCloudSave(){
+  const uid=ONLINE.session.user.id;
+  const r=await sbFetch("/rest/v1/saves?user_id=eq."+encodeURIComponent(uid)+
+    "&select=state,score,level,wins,updated_at",{headers:onlineHeaders(true)});
+  return (r.data&&r.data[0])||null;
+}
+async function pushCloudSave(){
+  const uid=ONLINE.session.user.id;
+  const state=validateCloudState(S);
+  if(!state)throw new Error("Save grande demais pra sincronizar (imagem personalizada). Use o código de salvamento.");
+  const body={user_id:uid,state:state,score:clampInt(score(),0,1000000),
+    level:clampInt(S.player?S.player.level:1,1,999),wins:clampInt(S.wins,0,1000000)};
+  await sbFetch("/rest/v1/saves?on_conflict=user_id",{method:"POST",
+    headers:Object.assign(onlineHeaders(true),{"Prefer":"resolution=merge-duplicates,return=minimal"}),
+    body:JSON.stringify(body)});
+  ONLINE.lastSyncAt=Date.now();
+}
+async function publishRanking(manual){
+  if(!onlineConfigured()){ if(manual)toast("🌐 Ranking aguardando ativação do servidor"); renderRankingGlobal(); return false; }
+  if(!ONLINE.session){ if(manual){ toast("👤 Entre na conta online pra entrar no ranking"); goPage("conta"); } return false; }
+  if(!S.player){ if(manual)toast("🧬 Crie seu mutante primeiro"); return false; }
+  if(!await ensureFreshSession()){ if(manual)toast("Sessão expirada — entre de novo"); renderOnline(); return false; }
+  try{
+    if(!ONLINE.profile)await upsertProfile();
+    const body=Object.assign({user_id:ONLINE.session.user.id},rankingPayload());
+    await sbFetch("/rest/v1/ranking_entries?on_conflict=user_id,season",{method:"POST",
+      headers:Object.assign(onlineHeaders(true),{"Prefer":"resolution=merge-duplicates,return=minimal"}),
+      body:JSON.stringify(body)});
+    if(manual)toast("🏆 Pontuação publicada: "+fmt(body.points)+" pontos");
+    await loadRankingGlobal(true);
+    return true;
+  }catch(e){ if(manual)toast("⚠️ "+onlineErrorText(e)); return false; }
+}
+async function syncCloudNow(manual){
+  if(!onlineConfigured()||!ONLINE.session||ONLINE.applyingCloud)return false;
+  if(ONLINE.syncing)return false;
+  if(!await ensureFreshSession()){ renderOnline(); return false; }
+  ONLINE.syncing=true;
+  try{
+    await upsertProfile();
+    await pushCloudSave();
+    await publishRanking(false);
+    setOnlineStatus("Sincronizado ☁️ "+new Date().toLocaleTimeString("pt-BR"));
+    if(manual)toast("☁️ Save sincronizado na nuvem");
+    return true;
+  }catch(e){
+    setOnlineStatus("Falha ao sincronizar: "+onlineErrorText(e)+" (progresso local salvo)");
+    if(manual)toast("⚠️ "+onlineErrorText(e));
+    return false;
+  }finally{ ONLINE.syncing=false; renderOnline(); }
+}
+function scheduleCloudSync(){
+  if(!onlineConfigured()||!ONLINE.session||ONLINE.applyingCloud||!S||!S.player)return;
+  clearTimeout(ONLINE.syncTimer);
+  ONLINE.syncTimer=setTimeout(()=>{ syncCloudNow(false); },2500);
+}
+let pendingCloudSave=null;
+async function afterOnlineLogin(displayName){
+  if(!await ensureFreshSession()){ renderOnline(); return; }
+  try{ await fetchOnlineProfile(); }catch(e){}
+  if(!ONLINE.profile){ try{ await upsertProfile(displayName); }catch(e){} }
+  else if(displayName&&displayName.length>=2&&displayName!==ONLINE.profile.display_name){
+    try{ await upsertProfile(displayName); }catch(e){} }
+  let cloud=null;
+  try{ cloud=await fetchCloudSave(); }catch(e){ setOnlineStatus(onlineErrorText(e)); }
+  if(!cloud){ await syncCloudNow(false); renderOnline(); return; }
+  const cloudState=validateCloudState(cloud.state);
+  if(!cloudState){ setOnlineStatus("Save da nuvem inválido — mantive seu progresso local."); await syncCloudNow(false); return; }
+  if(stateFingerprint(cloudState)===stateFingerprint(S)){
+    ONLINE.lastSyncAt=Date.now();
+    setOnlineStatus("Save da nuvem igual ao deste aparelho ✅");
+    await publishRanking(false); renderOnline(); return;
+  }
+  pendingCloudSave={state:cloudState,updated_at:cloud.updated_at};
+  const heroes=(cloudState.owned||[]).length+(cloudState.custom||[]).length;
+  openModal(`<h2 style="margin:4px 0">☁️ Save encontrado na nuvem</h2>
+   <div class="kv">
+    <div class="box"><b class="gold">☁️ Na nuvem</b>${cloudState.player?esc(cloudState.player.name)+" · Nv. "+cloudState.player.level:"—"}<br>🪙 ${fmt(cloudState.coins||0)} · ${heroes} heróis · 🏆 ${cloudState.wins||0} vitórias<br><span class="small muted">${cloud.updated_at?new Date(cloud.updated_at).toLocaleString("pt-BR"):""}</span></div>
+    <div class="box"><b style="color:#7dd3fc">📱 Neste aparelho</b>${S.player?esc(S.player.name)+" · Nv. "+S.player.level:"—"}<br>🪙 ${fmt(S.coins||0)} · ${myHeroes().length} heróis · 🏆 ${S.wins||0} vitórias</div>
+   </div>
+   <p class="small muted">Os dois saves estão diferentes. Qual você quer manter? O outro será substituído.</p>
+   <button class="btn" style="width:100%" onclick="applyCloudSave()">☁️ Usar o save da nuvem</button>
+   <div style="height:10px"></div>
+   <button class="btn purple" style="width:100%" onclick="keepLocalSave()">📱 Manter o deste aparelho e enviar pra nuvem</button>`);
+  renderOnline();
+}
+function applyCloudSave(){
+  if(!pendingCloudSave)return;
+  ONLINE.applyingCloud=true;
+  S=Object.assign(defaultState(),clone(pendingCloudSave.state));
+  loadDailyFix(); pendingCloudSave=null;
+  const acc=currentAccount();
+  if(acc){ acc.state=clone(S); acc.lastPlayed=Date.now(); saveAccounts(); }
+  else{ try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){} }
+  ONLINE.applyingCloud=false; ONLINE.lastSyncAt=Date.now();
+  closeModal(); enterGame(); goPage("conta");
+  setOnlineStatus("Save da nuvem aplicado neste aparelho ☁️");
+  toast("☁️ Progresso da nuvem carregado!");
+  publishRanking(false);
+}
+async function keepLocalSave(){
+  pendingCloudSave=null; closeModal();
+  await syncCloudNow(true); goPage("conta");
+}
+async function loadRankingGlobal(force){
+  renderRankingGlobal();
+  if(!onlineConfigured())return;
+  if(!force&&Date.now()-ONLINE.rankLoadedAt<30000&&ONLINE.ranking)return;
+  try{
+    const season=currentSeason();
+    const r=await sbFetch("/rest/v1/ranking_public?season=eq."+season+
+      "&select=display_name,level,wins,points,avatar_element&order=points.desc,wins.desc,level.desc&limit=100",
+      {headers:onlineHeaders(!!ONLINE.session)});
+    ONLINE.ranking=Array.isArray(r.data)?r.data:[];
+    ONLINE.rankLoadedAt=Date.now();
+    ONLINE.myRank=null;
+    if(ONLINE.session){
+      try{
+        const mine=await sbFetch("/rest/v1/rpc/my_rank",{method:"POST",headers:onlineHeaders(true),
+          body:JSON.stringify({p_season:season})});
+        if(mine.data&&mine.data[0])ONLINE.myRank=mine.data[0];
+        else if(mine.data&&typeof mine.data==="object"&&mine.data.position)ONLINE.myRank=mine.data;
+      }catch(e){ /* ranking público continua valendo sem posição própria */ }
+    }
+  }catch(e){
+    ONLINE.ranking=null;
+    const el=$("#rankStatus");
+    if(el)el.textContent="Não consegui carregar o ranking agora: "+onlineErrorText(e);
+  }
+  renderRankingGlobal();
+}
+function renderRankingGlobal(){
+  const list=$("#globalRanking"); if(!list)return;
+  const season=currentSeason();
+  const seasonEl=$("#rankSeason"); if(seasonEl)seasonEl.textContent=seasonLabel(season);
+  const dot=$("#rankDot"), title=$("#rankTitle"), status=$("#rankStatus"), mine=$("#myRankBox");
+  if(!onlineConfigured()){
+    if(dot)dot.classList.remove("on");
+    if(title)title.textContent="Ranking aguardando ativação";
+    if(status)status.textContent="Quando o servidor estiver conectado, os melhores mutantes do mundo aparecem aqui. Por enquanto, vale o ranking da cidade na Arena.";
+    if(mine)mine.innerHTML=S&&S.player?`<div class="rowitem rank-me"><div style="font-size:28px">🧬</div><div class="grow"><b>${esc(S.player.name)} (você)</b><span class="small muted">Nv. ${S.player.level} · ${S.wins} vitórias · ${fmt(score())} pontos — pronto pra publicar quando ativar</span></div></div>`:"";
+    list.innerHTML="";
+    return;
+  }
+  if(dot)dot.classList.add("on");
+  if(title)title.textContent=seasonLabel(season);
+  if(status)status.textContent=ONLINE.session?"Sua pontuação é publicada automaticamente ao sincronizar.":
+    "Entre na conta online (aba Conta) pra publicar sua pontuação e aparecer aqui.";
+  if(mine){
+    if(ONLINE.myRank&&ONLINE.myRank.position){
+      mine.innerHTML=`<div class="rowitem rank-me"><div style="font-family:'Archivo Black';font-size:20px;width:52px;text-align:center">${ONLINE.myRank.position}º</div>
+       <div class="grow"><b>Sua posição</b><span class="small muted">${fmt(ONLINE.myRank.points||score())} pontos · ${ONLINE.myRank.wins||S.wins} vitórias · Nv. ${ONLINE.myRank.level||(S.player?S.player.level:1)}</span></div>
+       <span class="season-pill">${season}</span></div>`;
+    }else if(ONLINE.session&&S&&S.player){
+      mine.innerHTML=`<div class="rowitem rank-me"><div style="font-size:28px">🧬</div><div class="grow"><b>${esc(S.player.name)} (você)</b><span class="small muted">${fmt(score())} pontos — toque em publicar pra entrar no ranking</span></div></div>`;
+    }else mine.innerHTML="";
+  }
+  if(!ONLINE.ranking){ list.innerHTML='<div class="card"><p class="muted small" style="margin:0">Toque em “Atualizar ranking” pra carregar os melhores da temporada.</p></div>'; return; }
+  if(!ONLINE.ranking.length){ list.innerHTML='<div class="card"><p class="muted small" style="margin:0">Ninguém pontuou nesta temporada ainda. Seja o primeiro! 🏆</p></div>'; return; }
+  const myName=sanitizeDisplayName((ONLINE.profile&&ONLINE.profile.display_name)||(S.player&&S.player.name)||"");
+  list.innerHTML=ONLINE.ranking.map((r,i)=>{
+    const el=elById(validElement(r.avatar_element));
+    const me=myName&&sanitizeDisplayName(r.display_name)===myName&&clampInt(r.points,0,1000000)===clampInt(score(),0,1000000);
+    return `<div class="rowitem ${me?"rank-me":""}">
+     <div style="font-family:'Archivo Black';font-size:20px;width:44px;text-align:center">${["🥇","🥈","🥉"][i]||(i+1)+"º"}</div>
+     <div style="font-size:30px" title="${esc(el.name)}">${el.icon}</div>
+     <div class="grow"><b>${esc(r.display_name)}${me?" (você)":""}</b>
+     <span class="small muted">Nv. ${clampInt(r.level,1,999)} · ${clampInt(r.wins,0,1000000)} vitórias · ${esc(el.name)}</span></div>
+     <b class="gold">${fmt(clampInt(r.points,0,1000000))} pts</b></div>`;
+  }).join("");
+}
+function renderOnline(){
+  const badge=$("#onlineBadge"); if(!badge)return;
+  const dot=$("#onlineDot"), title=$("#onlineTitle"), status=$("#onlineStatus");
+  const form=$("#onlineAuthForm"), logged=$("#onlineLogged");
+  if(!onlineConfigured()){
+    badge.textContent="aguardando ativação";
+    if(dot)dot.classList.remove("on");
+    if(title)title.textContent="Online aguardando ativação";
+    if(status)status.textContent="A conta online e o ranking global já estão prontos no jogo. Falta só conectar o servidor (Supabase) — enquanto isso, sua conta local e o código de salvamento funcionam normalmente.";
+    if(form)form.style.display="grid"; if(logged)logged.style.display="none";
+    return;
+  }
+  if(dot)dot.classList.add("on");
+  if(ONLINE.session){
+    const email=(ONLINE.session.user&&ONLINE.session.user.email)||"";
+    const name=(ONLINE.profile&&ONLINE.profile.display_name)||(S.player&&S.player.name)||"Mutante";
+    badge.textContent="online ✅";
+    if(title)title.textContent="🌐 "+name+" — conta online ativa";
+    if(status)status.textContent=(email?email+" · ":"")+(ONLINE.status||
+      (ONLINE.lastSyncAt?"Sincronizado ☁️ "+new Date(ONLINE.lastSyncAt).toLocaleTimeString("pt-BR"):
+       "Save sincroniza automaticamente ao jogar. Ranking: "+seasonLabel(currentSeason())+"."));
+    if(form)form.style.display="none"; if(logged)logged.style.display="grid";
+  }else{
+    badge.textContent="servidor conectado";
+    if(title)title.textContent="Crie sua conta online grátis";
+    if(status)status.textContent=ONLINE.status||"E-mail + senha: save na nuvem em qualquer celular e vaga no Ranking Global da temporada.";
+    if(form)form.style.display="grid"; if(logged)logged.style.display="none";
+  }
+}
+async function initOnline(){
+  renderOnline(); renderRankingGlobal();
+  if(!onlineConfigured())return;
+  /* retorno do link de recuperação/confirmação: tokens vêm no hash */
+  try{
+    if(location.hash&&location.hash.indexOf("access_token=")>=0){
+      const q=new URLSearchParams(location.hash.slice(1));
+      const sess={access_token:q.get("access_token"),refresh_token:q.get("refresh_token"),
+        expires_at:Math.floor(Date.now()/1000)+clampInt(q.get("expires_in")||3600,60,86400),user:null};
+      const r=await sbFetch("/auth/v1/user",{headers:{"apikey":SUPABASE_ANON_KEY,
+        "Authorization":"Bearer "+sess.access_token,"Content-Type":"application/json"}});
+      sess.user=r.data; storeSession(sess);
+      history.replaceState(null,"",location.pathname+location.search);
+      setOnlineStatus("Link confirmado ✅ Defina sua nova senha abaixo, se quiser trocar.");
+      openAccountFromSplash();
+    }
+  }catch(e){ /* hash inválido: segue fluxo normal */ }
+  loadStoredSession();
+  if(ONLINE.session){
+    if(await ensureFreshSession()){
+      try{ await fetchOnlineProfile(); }catch(e){}
+      renderOnline();
+      scheduleCloudSync();
+    }else renderOnline();
+  }
+  loadRankingGlobal();
+}
+
 /* ================= COOP ================= */
 function genCoop(){const eq=equippedHero();
  const data={name:S.player.name,level:S.player.level,wins:S.wins,tier:S.cardTier,
@@ -1014,6 +1488,7 @@ function loseBattle(){if(!B)return;endBattleCommon();S.losses++;save();
 function flee(){if(!B)return;B=null;$("#battle").classList.remove("on");toast("🏃 Você fugiu da batalha")}
 /* ================= NAV / CRIAÇÃO ================= */
 function goPage(p){$$(".page").forEach(x=>x.classList.toggle("on",x.id==="page-"+p));
+ if(p==="ranking")loadRankingGlobal();
  $$("#mainNav button").forEach(b=>b.classList.toggle("on",b.dataset.page===p));
  window.scrollTo({top:0,behavior:"smooth"})}
 $$("#mainNav button").forEach(b=>b.addEventListener("click",()=>{goPage(b.dataset.page);beep(660,.05,"sine",.025)}));
@@ -1042,7 +1517,8 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>✨ <b>Seu herói:</b> envie uma imagem, o poder é sorteado e vira carta.</p>
  <p>👥 <b>Coop:</b> gere seu código e jogue com seu irmão, cada um no seu celular.</p>
  <p>👤 <b>Conta:</b> crie sua conta com PIN na aba Conta — cada perfil tem progresso separado neste aparelho.</p>
- <p>💾 <b>Código de salvamento:</b> gere e guarde seu código; com ele você restaura tudo em outro celular. Sem servidor, ele é seu único backup!</p></div>
+ <p>💾 <b>Código de salvamento:</b> gere e guarde seu código; com ele você restaura tudo em outro celular.</p>
+ <p>🌐 <b>Conta online + Ranking Global:</b> crie sua conta com e-mail e senha na aba Conta pra sincronizar o save na nuvem e disputar o ranking da temporada com jogadores do mundo todo.</p></div>
  <button class="btn" style="width:100%" onclick="closeModal()">Entendi, bora jogar!</button>`)}
 function toggleSound(){S.sound=!S.sound;save();$("#soundBtn").textContent=S.sound?"🔊 Som: ligado":"🔇 Som: desligado";toast(S.sound?"🔊 Som ligado":"🔇 Som desligado")}
 function resetGame(){const acc=currentAccount();
@@ -1052,6 +1528,7 @@ $("#btnPlay").addEventListener("click",()=>{beep(784,.14,"triangle",.06);
  if(S.player)enterGame();else{$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();showCreate()}});
 $("#btnHow").addEventListener("click",showHow);
 load();
+initOnline();
 if(S.player){/* splash mostra continuar */}
 </script>
 </body>
