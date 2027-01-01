@@ -152,7 +152,7 @@ grant select on public.ranking_public to anon, authenticated;
 
 -- ---------- Minha posição (sem expor user_id de ninguém) ----------
 create or replace function public.my_rank(p_season text)
-returns table (position bigint, points integer, wins integer, level integer)
+returns table ("position" bigint, points integer, wins integer, level integer)
 language sql
 stable
 security definer
@@ -164,7 +164,7 @@ as $$
       where r2.season = r.season
         and (r2.points > r.points
              or (r2.points = r.points and r2.wins > r.wins)
-             or (r2.points = r.points and r2.wins = r.wins and r2.level > r.level))) as position,
+             or (r2.points = r.points and r2.wins = r.wins and r2.level > r.level))) as "position",
     r.points, r.wins, r.level
   from public.ranking_entries r
   where r.user_id = auth.uid()

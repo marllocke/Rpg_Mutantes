@@ -2,7 +2,10 @@
 
 O jogo já está pronto: aba **Conta → Conta online** (criar conta, entrar,
 recuperar senha, sincronizar save na nuvem) e aba **Ranking** (ranking
-global da temporada mensal). Falta só criar o servidor grátis e ligar.
+global da temporada mensal). **Status: ATIVADO** — projeto Supabase criado,
+SQL rodado, Site URL configurada e config preenchida no jogo
+(https://marllocke.github.io/Rpg_Mutantes/). O passo a passo abaixo fica
+como registro de como foi ligado.
 
 ## Passo a passo (10 min, no computador)
 
@@ -20,7 +23,7 @@ global da temporada mensal). Falta só criar o servidor grátis e ligar.
      pelo link antes de entrar (os dois jeitos funcionam).
 4. Vá em **Authentication → URL Configuration** e coloque em
    **Site URL** o endereço do jogo:
-   `https://marllocke.github.io/marllocke-xaubot/`
+   `https://marllocke.github.io/Rpg_Mutantes/`
    (é pra lá que o link de recuperação de senha volta.)
 5. Vá em **Settings → API** e copie dois dados:
    - **Project URL** (algo como `https://abcdefgh.supabase.co`)

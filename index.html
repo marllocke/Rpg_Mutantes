@@ -990,8 +990,8 @@ document.addEventListener("change",e=>{
    no cliente — a segurança vem das policies RLS (supabase_setup.sql).
    NUNCA coloque a service_role key aqui: ela ignora o RLS.
    Sem preencher, o jogo roda 100% local (conta PIN + código de salvamento). */
-const SUPABASE_URL = "";       // ex.: "https://abcdefgh.supabase.co"
-const SUPABASE_ANON_KEY = "";  // ex.: "eyJhbGciOi..." (anon public)
+const SUPABASE_URL = "https://mgsqfwfdvlesgwboqarj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_MdAfJm9kMujxTPmY1k5T0Q_ddH681EI";  // publishable (pública)
 const ONLINE_SESSION_KEY = "mutantis_supabase_session_v1";
 const ONLINE = { session:null, profile:null, ranking:null, myRank:null,
                  syncTimer:null, syncing:false, applyingCloud:false,
