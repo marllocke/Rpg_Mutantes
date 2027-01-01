@@ -141,6 +141,10 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .kingdom .kpat{position:absolute;inset:0;opacity:.35}
 .kingdom .kname{position:absolute;left:0;right:0;top:44px;text-align:center;font-family:"Archivo Black",sans-serif;
  font-size:64px;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 34px #000;pointer-events:none;padding:0 30px}
+.kingdom .klock{position:absolute;inset:0;background:rgba(3,0,10,.62);backdrop-filter:grayscale(.7);z-index:2}
+.kingdom .klockbtn{position:absolute;left:50%;top:560px;transform:translateX(-50%);z-index:3;border:4px solid #fbbf24;background:rgba(7,3,15,.95);color:#fff;border-radius:36px;padding:26px 44px;font-size:44px;font-weight:900;cursor:pointer;box-shadow:0 0 60px rgba(251,191,36,.55);text-align:center;line-height:1.25}
+.kingdom .klockbtn small{display:block;font-size:30px;color:#fde68a}
+.kingdom .kmult{position:absolute;left:0;right:0;top:178px;text-align:center;font-size:28px;font-weight:900;color:#fde68a;text-shadow:0 3px 12px #000;pointer-events:none;z-index:3}
 .kingdom .ksub{position:absolute;left:0;right:0;top:128px;text-align:center;font-size:30px;font-weight:900;
  color:#fff;text-shadow:0 3px 12px #000;pointer-events:none}
 .bairro-lbl{position:absolute;transform:translate(-50%,-50%);font-size:27px;font-weight:900;color:rgba(255,255,255,.92);
@@ -1895,7 +1899,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,photo:null,side:null,sideLocked:false,mapPos:{x:1500,y:1650},worldV2:true,visitedKingdoms:["capital"],mapTutorialSeen:false,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,photo:null,side:null,sideLocked:false,mapPos:{x:1500,y:1650},worldV2:true,visitedKingdoms:["capital"],unlockedKingdoms:["capital"],mapTutorialSeen:false,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1921,6 +1925,9 @@ function ensureCards(st){
  if(!Array.isArray(st.visitedKingdoms))st.visitedKingdoms=[];
  st.visitedKingdoms=[...new Set(st.visitedKingdoms.filter(id=>typeof id==="string"))].slice(0,20);
  if(!st.visitedKingdoms.length)st.visitedKingdoms=["capital"];
+ if(!Array.isArray(st.unlockedKingdoms))st.unlockedKingdoms=[];
+ st.unlockedKingdoms=[...new Set(st.unlockedKingdoms.concat(st.visitedKingdoms).filter(id=>typeof id==="string"))].slice(0,20);
+ if(!st.unlockedKingdoms.includes("capital"))st.unlockedKingdoms.push("capital");
  if(!(typeof st.photo==="string"&&st.photo.startsWith("data:image/")&&st.photo.length<900000))st.photo=null;
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
@@ -2039,7 +2046,11 @@ function playerStats(){const eq=equippedHero();const t=S.cardTier;const bonus=eq
  return{for:52+t*7+bonus,agi:50+t*6+bonus,res:48+t*7+bonus,int:50+t*6+bonus}}
 function score(){return S.wins*120+S.chapters*300+myHeroes().length*90+S.cardTier*500+(S.player?S.player.level*200:0)+(S.pvpPoints||0)+((S.cardsOwned||[]).length*20)}
 function gainXP(xp){if(!S.player)return;S.player.xp+=xp;let need=S.player.level*300;
- while(S.player.xp>=need){S.player.xp-=need;S.player.level++;S.crystals+=5;need=S.player.level*300;toast("🎉 Nível "+S.player.level+"! +5 🔮");sfx("levelup")}}
+ while(S.player.xp>=need){S.player.xp-=need;S.player.level++;S.crystals+=5;need=S.player.level*300;toast("🎉 Nível "+S.player.level+"! +5 🔮");sfx("levelup");
+  if(typeof KINGDOMS!=="undefined")KINGDOMS.filter(k=>k.req===S.player.level&&!kingdomUnlocked(k)).forEach(k=>
+   setTimeout(()=>toast("🗺️🔓 "+k.name+" pode ser liberado! Nível atingido — falta pagar 🪙 "+fmt(k.cost)+" (recompensas x"+multTxt(k.mult)+")"),900));
+  if(typeof renderKingdoms==="function"&&BM.open)renderKingdoms();
+  if(typeof renderMiniKingdoms==="function")renderMiniKingdoms()}}
 function coinRain(){const r=$("#coinRain");r.innerHTML="";r.classList.add("on");
  for(let i=0;i<42;i++){const s=document.createElement("span");s.textContent=["🪙","⭐","🔮"][i%3];s.style.left=Math.random()*100+"vw";s.style.animationDelay=(Math.random()*.7)+"s";r.appendChild(s)}
  setTimeout(()=>r.classList.remove("on"),2900)}
@@ -2082,7 +2093,7 @@ function renderMissionMap(){
    <span class="dot">${state==="done"?"✓":m.icon}</span><small>${fmt(i+1)}</small></button>`}
  $("#mmapCount").textContent="Cap. "+ch+": "+fmt(done)+"/"+fmt(total)+" missões";
  box.innerHTML=`<div class="mmap-chips">${chips}</div>
-  <p class="small muted" style="margin:0 0 10px;line-height:1.55">Capítulo 1 tem <b class="gold">12 missões</b> e <b>dobra a cada capítulo</b> — o Cap. 12 tem <b class="gold">24.576</b>! Total da campanha: <b class="gold">49.140 missões</b>. Feche um capítulo pra liberar o próximo. Mostrando missões ${fmt(start+1)}–${fmt(end)} de ${fmt(total)}.</p>
+  <p class="small muted" style="margin:0 0 10px;line-height:1.55">Capítulo 1 tem <b class="gold">12 missões</b> e <b>dobra a cada capítulo</b> — o Cap. 12 tem <b class="gold">24.576</b>! Total da campanha: <b class="gold">49.140 missões</b>. Feche um capítulo pra liberar o próximo. Mostrando missões ${fmt(start+1)}–${fmt(end)} de ${fmt(total)}.<br>${(()=>{const ck=kingdomById(KINGDOM_ORDER[(ch-1)%KINGDOM_ORDER.length]);return kingdomUnlocked(ck)?"🗺️ Missões do Cap. "+ch+" ficam no <b>"+ck.icon+" "+esc(ck.name)+"</b> — recompensas <b class=\"gold\">x"+multTxt(ck.mult)+"</b> 🪙🔮":"🔒 Missões do Cap. "+ch+" ficam no <b>"+ck.icon+" "+esc(ck.name)+"</b>, ainda trancado: precisa <b>Nv. "+ck.req+" + 🪙 "+fmt(ck.cost)+"</b> (recompensas x"+multTxt(ck.mult)+" lá dentro). Toque numa missão pra liberar."})()}</p>
   <div class="progress" style="margin-bottom:10px"><i style="width:${total?done/total*100:0}%"></i></div>
   <div class="mmap-scroll"><div class="mmap-grid" style="--mz:${mmapZoom}">${nodes}</div></div>
   <div class="mmap-nav">
@@ -2099,6 +2110,7 @@ function startMission(ch,i){
  if(ch>curCh){toast("🔒 Feche o Cap. "+curCh+" pra liberar o Cap. "+ch);return}
  const done=missionDoneCount(S,ch);
  if(ch===curCh&&i>done){toast("🔒 Vença a missão "+fmt(done+1)+" primeiro");return}
+ if(!guardKingdom(kingdomAt(missionMapPos(ch,i))))return;
  startBattle({mission:missionInfo(ch,i)})}
 function renderMap(){
  const next=CHAPTERS[S.chapters];
@@ -2111,9 +2123,10 @@ function renderMap(){
   return `<button class="marker ${done?"done":""}" style="left:${z.x}%;top:${z.y}%" onclick="event.stopPropagation();walkToZone('${z.id}')">
    <div class="dia" style="background:linear-gradient(145deg,${z.color},#170b31)"><span>${done?"✓":z.icon}</span></div>
    <div class="lbl">${z.name}</div></button>`}).join("");
- $("#zones").innerHTML=ZONES.map(z=>`<button class="zone" onclick="startZone('${z.id}')">
-   <b>${z.icon} ${z.name}</b><span>${z.desc} · Nv. ${z.level}${S.zonesDone.includes(z.id)?" · ✓ feita":""}</span>
-   <span class="rew">🪙 ${z.coins} · +${z.xp} XP</span></button>`).join("");
+ $("#zones").innerHTML=ZONES.map(z=>{const zk=kingdomAt(zoneMapPos(z)),zl=!kingdomUnlocked(zk);
+   return `<button class="zone" onclick="startZone('${z.id}')">
+   <b>${zl?"🔒 ":z.icon+" "}${z.name}</b><span>${z.desc} · Nv. ${z.level}${S.zonesDone.includes(z.id)?" · ✓ feita":""}${zl?" · 🔒 reino Nv. "+zk.req+" + 🪙 "+fmt(zk.cost):""}</span>
+   <span class="rew">🪙 ${fmt(Math.round(z.coins*zk.mult))} (x${multTxt(zk.mult)}) · +${z.xp} XP</span></button>`}).join("");
  const md=$("#myMapDot");if(md){const mp=myMapPos();md.style.left=(mp.x/30)+"%";md.style.top=(mp.y/30)+"%";md.style.bottom="auto"}
  renderMiniKingdoms();renderRadarDots();
  renderDaily();renderEvent();renderDailyWheelBanner()}
@@ -3480,7 +3493,8 @@ function setupLiveBattle(state){if(!state||!Array.isArray(state.fighters)||state
  B={opts:{live:true},live:true,liveMode:state.mode,mode:state.mode==="coop"?"liveCoop":"livePvp",
   fighters:fighters,boss:boss,meId:meF.id,allyId:otherF.id,turnId:state.turnId,seq:0,lastSeq:0,rewarded:false,
   foe:{name:enemyF.name,img:state.mode==="coop"?ASSETS["assets/villain-dreadtal.jpg"]:heroImgByIndex(enemyF.hero_index),element:enemyF.element},
-  level:enemyF.level,coins:state.mode==="coop"?320:220,xp:state.mode==="coop"?220:160,round:1,busy:true,defending:false,transformed:false,
+  level:enemyF.level,kingdom:kingdomAt(myMapPos()),kMult:kingdomRewardMult(kingdomAt(myMapPos())),
+  coins:Math.round((state.mode==="coop"?320:220)*kingdomRewardMult(kingdomAt(myMapPos()))),xp:state.mode==="coop"?220:160,round:1,busy:true,defending:false,transformed:false,
   me:{name:meF.name,img:myPhoto(),el:myEl,hp:meF.hp,maxHp:meF.maxHp,pe:100,stats:meF.stats,atk:myEl.atk,special:myEl.special},
   enemy:{name:enemyF.name,img:state.mode==="coop"?ASSETS["assets/villain-dreadtal.jpg"]:heroImgByIndex(enemyF.hero_index),el:foeEl,
    hp:enemyF.hp,maxHp:enemyF.maxHp,pe:100,stats:enemyF.stats,def:11+Math.floor(enemyF.stats.agi/18)+enemyF.tier}};
@@ -3589,7 +3603,7 @@ function finishLiveBattle(won){if(!B||!B.live||B.rewarded)return;B.rewarded=true
  if(won){S.wins++;S.dailyStats.wins++;coins=B.coins;xp=B.xp;pts=B.liveMode==="coop"?25:45;
   S.pvpWins=(S.pvpWins||0)+1;S.pvpPoints=(S.pvpPoints||0)+pts;S.coins+=coins;gainXP(xp);coinRain();
   essEl=elById(B.liveMode==="coop"?"sombra":(liveFighter(B.allyId)||{}).element);
-  essAmt=essenceDropFor({boss:B.liveMode==="coop",level:B.level,pvp:B.liveMode!=="coop"});
+  essAmt=Math.round(essenceDropFor({boss:B.liveMode==="coop",level:B.level,pvp:B.liveMode!=="coop"})*(B.kMult||1));
   grantEssence(S,essEl.id,essAmt);setTimeout(()=>sfx("evolve"),450)}
  else{S.losses++;S.pvpLosses=(S.pvpLosses||0)+1;pts=8;S.pvpPoints=(S.pvpPoints||0)+pts}
  save();publishRanking(false);
@@ -3684,32 +3698,32 @@ function renderRadarDots(){
    cor/arte própria e pontos fixos (arena, loja, portal, quartel).
    Portal = viagem rápida entre reinos já visitados (30 moedas). */
 const KINGDOMS=[
- {id:"vento",col:0,row:0,name:"Reino do Vento",icon:"🌪️",els:["vento"],c1:"#042f2e",c2:"#0f766e",ang:35,art:ASSETS["assets/battle-city.jpg"],hue:40,
+ {id:"vento",col:0,row:0,name:"Reino do Vento",icon:"🌪️",els:["vento"],req:4,cost:700,mult:2,c1:"#042f2e",c2:"#0f766e",ang:35,art:ASSETS["assets/battle-city.jpg"],hue:40,
   bairros:[["Mirante das Correntes",300,330],["Porto Flutuante",700,560],["Vila Sopro Alto",380,800]],
   pois:[["portal","Portal do Vento",500,500],["quartel","Quartel das Patrulhas Aéreas",760,300]]},
- {id:"gelo",col:1,row:0,name:"Reino do Gelo",icon:"❄️",els:["gelo"],c1:"#082f49",c2:"#0284c7",ang:120,art:ASSETS["assets/map-city.jpg"],hue:15,
+ {id:"gelo",col:1,row:0,name:"Reino do Gelo",icon:"❄️",els:["gelo"],req:8,cost:2400,mult:3,c1:"#082f49",c2:"#0284c7",ang:120,art:ASSETS["assets/map-city.jpg"],hue:15,
   bairros:[["Lago Congelado",320,600],["Vila Aurora Fria",680,340],["Pico do Silêncio",560,820]],
   pois:[["portal","Portal do Gelo",500,500],["loja","Mercado do Gelo",740,700]]},
- {id:"raio",col:2,row:0,name:"Reino do Raio",icon:"⚡",els:["raio"],c1:"#422006",c2:"#b45309",ang:65,art:ASSETS["assets/battle-city.jpg"],hue:-25,
+ {id:"raio",col:2,row:0,name:"Reino do Raio",icon:"⚡",els:["raio"],req:14,cost:6500,mult:5,c1:"#422006",c2:"#b45309",ang:65,art:ASSETS["assets/battle-city.jpg"],hue:-25,
   bairros:[["Porto Neon",490,420],["Distrito Volt",260,760],["Torres Tesla",760,720]],
   pois:[["portal","Portal do Raio",500,640],["arena","Arena Volt",740,300]]},
- {id:"terra",col:0,row:1,name:"Reino da Terra",icon:"🪨",els:["terra"],c1:"#451a03",c2:"#92400e",ang:150,art:ASSETS["assets/campaign-bg.jpg"],hue:10,
+ {id:"terra",col:0,row:1,name:"Reino da Terra",icon:"🪨",els:["terra"],req:2,cost:250,mult:1.5,c1:"#451a03",c2:"#92400e",ang:150,art:ASSETS["assets/campaign-bg.jpg"],hue:10,
   bairros:[["Morro do Sol",450,500],["Pedreira Viva",740,300],["Vale das Raízes",330,820]],
   pois:[["portal","Portal da Terra",620,620],["quartel","Quartel da Pedra",260,260]]},
- {id:"capital",col:1,row:1,name:"Capital Mutantis",icon:"👑",els:[],c1:"#2e1065",c2:"#7c3aed",ang:45,art:ASSETS["assets/map-city.jpg"],hue:0,
+ {id:"capital",col:1,row:1,name:"Capital Mutantis",icon:"👑",els:[],req:1,cost:0,mult:1,c1:"#2e1065",c2:"#7c3aed",ang:45,art:ASSETS["assets/map-city.jpg"],hue:0,
   bairros:[["Setor Central",500,380],["Praça dos Heróis",280,720],["Distrito Ônix",740,740]],
   pois:[["portal","Portal Central",500,560],["arena","Arena Central",760,300],
         ["loja","Loja Central",250,300],["quartel","Quartel-General",500,830]]},
- {id:"fogo",col:2,row:1,name:"Reino do Fogo",icon:"🔥",els:["fogo"],c1:"#450a0a",c2:"#c2410c",ang:100,art:ASSETS["assets/battle-arena.jpg"],hue:-10,
+ {id:"fogo",col:2,row:1,name:"Reino do Fogo",icon:"🔥",els:["fogo"],req:6,cost:1400,mult:2.5,c1:"#450a0a",c2:"#c2410c",ang:100,art:ASSETS["assets/battle-arena.jpg"],hue:-10,
   bairros:[["Forja Vulcânica",340,340],["Bairro Brasa",700,600],["Cinzas Altas",400,830]],
   pois:[["portal","Portal do Fogo",520,500],["loja","Mercado da Brasa",760,320]]},
- {id:"mare",col:0,row:2,name:"Reino da Maré Viva",icon:"🌊",els:["agua","planta","luz"],c1:"#082f49",c2:"#15803d",ang:20,art:ASSETS["assets/campaign-bg.jpg"],hue:55,
+ {id:"mare",col:0,row:2,name:"Reino da Maré Viva",icon:"🌊",els:["agua","planta","luz"],req:11,cost:4000,mult:4,c1:"#082f49",c2:"#15803d",ang:20,art:ASSETS["assets/campaign-bg.jpg"],hue:55,
   bairros:[["Parque Aurora",450,490],["Mangue Luminoso",740,300],["Praia Prisma",360,820]],
   pois:[["portal","Portal da Maré",620,640],["loja","Mercado Prisma",260,260]]},
- {id:"mente",col:1,row:2,name:"Reino da Telecinese",icon:"🧠",els:["mente"],c1:"#500724",c2:"#be185d",ang:80,art:ASSETS["assets/shop-bg.jpg"],hue:20,
+ {id:"mente",col:1,row:2,name:"Reino da Telecinese",icon:"🧠",els:["mente"],req:17,cost:10000,mult:6.5,c1:"#500724",c2:"#be185d",ang:80,art:ASSETS["assets/shop-bg.jpg"],hue:20,
   bairros:[["Metrô Abandonado",500,520],["Distrito Sonho",270,280],["Torres Mentais",740,780]],
   pois:[["portal","Portal Mental",500,300],["quartel","Quartel Psíquico",760,420]]},
- {id:"onix",col:2,row:2,name:"Reino Ônix Cósmico",icon:"🌌",els:["metal","sombra","cosmico"],c1:"#111827",c2:"#4338ca",ang:135,art:ASSETS["assets/cover.jpg"],hue:-15,
+ {id:"onix",col:2,row:2,name:"Reino Ônix Cósmico",icon:"🌌",els:["metal","sombra","cosmico"],req:20,cost:16000,mult:8,c1:"#111827",c2:"#4338ca",ang:135,art:ASSETS["assets/cover.jpg"],hue:-15,
   bairros:[["Torre Ônix",490,490],["Ferro Negro",260,780],["Vazio Estelar",760,280]],
   pois:[["portal","Portal Ônix",640,700],["arena","Arena do Eclipse",300,300]]}];
 const POI_ICON={portal:"🌀",arena:"🏟️",loja:"🛒",quartel:"🚔"};
@@ -3722,28 +3736,80 @@ function kingdomAt(pos){
 function kingdomElsTxt(k){return k.els.length?
  k.els.map(id=>elById(id).icon+" "+elById(id).name).join(" · "):"✨ Todos os elementos"}
 function poiWorldPos(k,poi){return {x:k.col*1000+poi[2],y:k.row*1000+poi[3]}}
+/* ---- trava de reino: nivel minimo + custo em moedas ----
+   Capital livre; vizinhos nivel baixo; distantes nivel alto.
+   Quem ja visitou mantem acesso (visited entra no unlocked).
+   Recompensas (moedas+essencia) escalam com o multiplicador. */
+function multTxt(m){return String(m).replace(".",",")}
+function kingdomUnlocked(k,st){st=st||S;if(!k)return true;
+ if(k.id==="capital"||!k.req||k.req<=1&&!k.cost)return true;
+ return !!st&&(((st.unlockedKingdoms||[]).includes(k.id))||((st.visitedKingdoms||[]).includes(k.id)))}
+function kingdomLevelOk(k){return !k.req||((S&&S.player?S.player.level:1)>=k.req)}
+function kingdomRewardMult(k){return k&&k.mult?k.mult:1}
+function battleKingdom(opts){
+ if(opts&&opts.mission)return kingdomAt(missionMapPos(opts.mission.chapter,opts.mission.index));
+ if(opts&&opts.zone)return kingdomAt(zoneMapPos(opts.zone));
+ if(opts&&opts.radar&&opts.radar.kingdom)return kingdomById(opts.radar.kingdom);
+ if(opts&&opts.chapter)return kingdomById(KINGDOM_ORDER[(opts.chapter.n-1)%KINGDOM_ORDER.length]);
+ return kingdomAt(myMapPos())}
+function guardKingdom(k){
+ if(!k||kingdomUnlocked(k))return true;
+ openKingdomLock(k.id);return false}
+function openKingdomLock(id){
+ const k=kingdomById(id);if(kingdomUnlocked(k)){toast(k.icon+" "+k.name+" já está liberado!");return}
+ const lvl=S&&S.player?S.player.level:1,coins=S?S.coins:0;
+ const lvlOk=kingdomLevelOk(k),coinOk=coins>=k.cost,can=lvlOk&&coinOk;
+ openModal(`<div style="text-align:center;padding:6px 0">
+  <div style="font-size:64px">🔒</div>
+  <h2 style="margin:6px 0">${k.icon} ${esc(k.name)}</h2>
+  <p class="muted" style="margin:0 0 12px">${kingdomElsTxt(k)}<br>Reino distante trancado: precisa de <b>nível</b> e <b>moedas</b> pra liberar — e lá as batalhas pagam <b class="gold">x${multTxt(k.mult)} moedas e essência</b>!</p>
+  <div class="kv">
+   <div class="box"><b>${lvlOk?"✅":"⭐"} Nível exigido</b>${k.req} <span class="small muted">(você: ${lvl})</span></div>
+   <div class="box"><b>${coinOk?"✅":"🪙"} Custo pra liberar</b>${fmt(k.cost)} moedas <span class="small muted">(você: ${fmt(coins)})</span></div>
+   <div class="box" style="grid-column:1/-1"><b class="gold">💰 Recompensas do reino</b>x${multTxt(k.mult)} moedas e essência em missões e batalhas daqui</div>
+  </div>
+  <div style="height:14px"></div>
+  <button class="btn" style="width:100%" ${can?"":"disabled"} onclick="unlockKingdom('${k.id}')">🔓 Liberar ${esc(k.name)} por 🪙 ${fmt(k.cost)}</button>
+  ${can?"":`<p class="small" style="color:#fca5a5;font-weight:900;margin:10px 0 0">${!lvlOk?"⭐ Falta nível: chegue ao Nv. "+k.req+" (você está no "+lvl+").":""}${!lvlOk&&!coinOk?"<br>":""}${!coinOk?"🪙 Faltam "+fmt(k.cost-coins)+" moedas.":""}</p>`}
+  <div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="closeModal()">Voltar</button></div>`);
+ sfx("click")}
+function unlockKingdom(id){
+ const k=kingdomById(id);if(kingdomUnlocked(k))return;
+ if(!kingdomLevelOk(k)){toast("⭐ Precisa do Nv. "+k.req+" pra liberar "+k.name);openKingdomLock(id);return}
+ if(S.coins<k.cost){toast("🪙 Faltam "+fmt(k.cost-S.coins)+" moedas pra liberar "+k.name);openKingdomLock(id);return}
+ S.coins-=k.cost;
+ if(!Array.isArray(S.unlockedKingdoms))S.unlockedKingdoms=["capital"];
+ S.unlockedKingdoms.push(k.id);save();closeModal();
+ renderKingdoms();renderMiniKingdoms();renderBigMapMarkers();renderAll();
+ toast("🔓🎉 "+k.name+" LIBERADO! Recompensas x"+multTxt(k.mult)+" — anda ou usa o portal pra entrar!");
+ sfx("levelup");coinRain()}
 function markKingdomVisited(){
  if(!S||!S.player)return;
  if(!Array.isArray(S.visitedKingdoms))S.visitedKingdoms=[];
  const k=kingdomAt(myMapPos());
+ if(!kingdomUnlocked(k))return;
  if(!S.visitedKingdoms.includes(k.id)){S.visitedKingdoms.push(k.id);save();
   toast(k.icon+" Você entrou no "+k.name+"! Portal dele liberado pra viagem rápida 🌀")}}
 function renderKingdoms(){
- const bg=$("#bmBg");if(!bg||bg.dataset.done)return;bg.dataset.done="1";
+ const bg=$("#bmBg");if(!bg)return;
  bg.innerHTML=KINGDOMS.map(k=>{
   const art=(typeof ASSETS!=="undefined"&&ASSETS[k.art])||k.art;
+  const locked=!kingdomUnlocked(k);
   return `<div class="kingdom" style="left:${k.col*1200}px;top:${k.row*1200}px">
    <div class="kart" style="background-image:url('${art}');filter:hue-rotate(${k.hue}deg) saturate(1.25) brightness(.85)"></div>
    <div class="ktint" style="background:linear-gradient(${k.ang}deg,${k.c1}dd,${k.c2}88 55%,${k.c1}cc)"></div>
    <div class="kpat" style="background:repeating-linear-gradient(${k.ang}deg,transparent 0 90px,rgba(255,255,255,.13) 90px 93px),radial-gradient(circle at 30% 70%,rgba(255,255,255,.20),transparent 45%)"></div>
    <div class="kname">${k.icon} ${esc(k.name)}</div>
    <div class="ksub">${kingdomElsTxt(k)}</div>
+   <div class="kmult">💰 Recompensas x${multTxt(k.mult)}${locked?" · 🔒 Nv. "+k.req+" + 🪙 "+fmt(k.cost):""}</div>
    ${k.bairros.map(b=>`<div class="bairro-lbl" style="left:${b[1]*1.2}px;top:${b[2]*1.2}px">🏘️ ${esc(b[0])}</div>`).join("")}
+   ${locked?`<div class="klock"></div><button class="klockbtn" onclick="openKingdomLock('${k.id}')">🔒 ${esc(k.name)}<small>Precisa Nv. ${k.req} + 🪙 ${fmt(k.cost)} · recompensas x${multTxt(k.mult)}<br>Toque pra liberar</small></button>`:""}
   </div>`}).join("")}
 function renderMiniKingdoms(){
- const box=$("#miniKingdoms");if(!box||box.dataset.done)return;box.dataset.done="1";
- box.innerHTML=KINGDOMS.map(k=>
-  `<div style="background:linear-gradient(${k.ang}deg,${k.c1}b8,${k.c2}80)">${k.icon} ${esc(k.name.replace("Reino ","").replace("Capital ",""))}</div>`).join("")}
+ const box=$("#miniKingdoms");if(!box)return;
+ box.innerHTML=KINGDOMS.map(k=>{const locked=!kingdomUnlocked(k);
+  return `<div style="background:linear-gradient(${k.ang}deg,${k.c1}b8,${k.c2}80)${locked?";filter:grayscale(.8) brightness(.65)":""}">${locked?"🔒 ":""}${k.icon} ${esc(k.name.replace("Reino ","").replace("Capital ",""))}${locked?"<br>Nv. "+k.req+" · 🪙 "+fmt(k.cost):"<br>x"+multTxt(k.mult)}</div>`}).join("")}
 function nearestAreaName(pos){
  let best=null,bd=1e18;
  KINGDOMS.forEach(k=>k.bairros.forEach(b=>{
@@ -3760,14 +3826,14 @@ function openFastTravel(fromKingdom){
  const list=KINGDOMS.filter(k=>S.visitedKingdoms.includes(k.id));
  openModal(`<h2 style="margin:4px 0 6px">🌀 Viagem rápida por portal</h2>
   <p class="small muted" style="margin:0 0 12px;line-height:1.55">Você está no <b>${esc(kingdomById(fromKingdom).name)}</b>.
-  Portais de reinos que você já visitou estão liberados. Cada viagem custa <b class="gold">30 moedas</b> (saldo: ${fmt(S.coins)}).
-  Reino novo? Anda até lá uma vez pra liberar o portal dele.</p>
-  ${KINGDOMS.map(k=>{const ok=list.includes(k);
-   return `<button class="btn ${ok?"purple":"ghost"}" style="width:100%;padding:13px;margin-bottom:8px;text-align:left" ${ok?"":"disabled"}
-    onclick="fastTravelTo('${k.id}')">${k.icon} ${esc(k.name)} <span class="small" style="opacity:.85">— ${kingdomElsTxt(k)}${ok?"":" · 🔒 não visitado"}</span></button>`}).join("")}`)}
+  Portais de reinos liberados estão abertos. Cada viagem custa <b class="gold">30 moedas</b> (saldo: ${fmt(S.coins)}).
+  Reino distante trancado pede <b>nível + moedas</b> — toque nele pra liberar. Lá dentro as recompensas são multiplicadas!</p>
+  ${KINGDOMS.map(k=>{const ok=kingdomUnlocked(k);
+   return `<button class="btn ${ok?"purple":"ghost"}" style="width:100%;padding:13px;margin-bottom:8px;text-align:left"
+    onclick="${ok?"fastTravelTo":"openKingdomLock"}('${k.id}')">${ok?k.icon:"🔒"} ${esc(k.name)} <span class="small" style="opacity:.85">— ${kingdomElsTxt(k)} · 💰 x${multTxt(k.mult)}${ok?"":" · Nv. "+k.req+" + 🪙 "+fmt(k.cost)}</span></button>`}).join("")}`)}
 function fastTravelTo(kingdomId){
  const k=kingdomById(kingdomId);
- if(!S.visitedKingdoms.includes(kingdomId)){toast("🔒 Visite o reino andando primeiro");return}
+ if(!kingdomUnlocked(k)){openKingdomLock(kingdomId);return}
  if(S.coins<30){toast("🪙 Faltam moedas: viagem rápida custa 30");return}
  S.coins-=30;
  const portal=k.pois.find(p=>p[0]==="portal"),pos=poiWorldPos(k,portal);
@@ -3869,6 +3935,7 @@ function startWalk(target){
   tp=e?{x:e.x,y:e.y}:{x:target.x,y:target.y}}
  else if(target.kind==="player")tp=playerWorldPos(target.player);
  else tp={x:target.x,y:target.y};
+ if(!guardKingdom(kingdomAt(tp)))return;
  const dist=distBetween(pos,tp);
  WALK=Object.assign({},target,{startDist:Math.max(dist,1),startedAt:Date.now()});
  BM.follow=true;const fb=$("#bmFollowBtn");if(fb)fb.textContent="🎯 Seguindo você";
@@ -3915,7 +3982,7 @@ function arriveWalk(){
   RADAR=RADAR.filter(r=>r.id!==e.id);
   toast("🚔 Você pegou "+VILLAINS[e.villain].name+"! Ajudando a polícia...");
   closeBigMap();
-  startBattle({radar:{villain:e.villain,area:e.area,
+  startBattle({radar:{villain:e.villain,area:e.area,kingdom:kingdomAt(e).id,
    bonusCoins:e.bonusCoins,bonusEssence:e.bonusEssence}})}}
 function updateWalkUI(){
  const box=$("#bmWalk");if(!box)return;
@@ -3951,6 +4018,11 @@ function bmTick(){
  if(WALK){
   const pos=myMapPos(),tp=walkTargetPos();
   const step=stepToward(pos,tp,dt,WALK_SPEED);
+  const stepK=kingdomAt(step);
+  if(!kingdomUnlocked(stepK)&&kingdomAt(pos).id!==stepK.id){
+   WALK=null;save();updateWalkUI();updateBmMe();
+   toast("🔒 Fronteira do "+stepK.name+": precisa Nv. "+stepK.req+" + 🪙 "+fmt(stepK.cost));
+   openKingdomLock(stepK.id);return}
   S.mapPos={x:step.x,y:step.y};
   if(step.arrived||step.dist<30){S.mapPos={x:tp.x,y:tp.y};arriveWalk();return}
   updateWalkUI()}
@@ -3988,7 +4060,8 @@ function bmTick(){
 
 /* ================= BATALHA ================= */
 let B=null;
-function startZone(id){const z=ZONES.find(x=>x.id===id);if(z)startBattle({zone:z})}
+function startZone(id){const z=ZONES.find(x=>x.id===id);if(!z)return;
+ if(!guardKingdom(kingdomAt(zoneMapPos(z))))return;startBattle({zone:z})}
 function startCampaign(){const ch=CHAPTERS[S.chapters];
  if(!ch){toast("👑 Campanha completa! Jogue a Arena e o Evento");return}
  startMission(ch.n,missionDoneCount(S,ch.n))}
@@ -4006,9 +4079,11 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
   level=o.level;coins=o.simulated?130:210;xp=o.simulated?90:150;
   label=(o.simulated?"PvP simulado":"PvP real")+" vs "+o.display_name;bg="assets/battle-arena.jpg"}
  else{foe=VILLAINS[1+Math.floor(Math.random()*15)];level=Math.max(1,S.player.level+Math.floor(Math.random()*3)-1);coins=110+level*35;xp=60+level*22;label="Arena Mutante";bg="assets/battle-arena.jpg"}
+ const bk=battleKingdom(opts),kMult=kingdomRewardMult(bk);
+ coins=Math.round(coins*kMult);
  const st=playerStats();
  const isBoss=opts.boss!==undefined||!!(opts.chapter&&opts.chapter.boss)||!!(opts.zone&&opts.zone.boss)||!!(opts.mission&&opts.mission.boss);
- B={opts,foe,level,coins,xp,round:1,busy:false,defending:false,transformed:false,mode:opts.pvp?"pvp":"pve",pvp:opts.pvp||null,
+ B={opts,foe,level,coins,xp,kingdom:bk,kMult:kMult,round:1,busy:false,defending:false,transformed:false,mode:opts.pvp?"pvp":"pve",pvp:opts.pvp||null,
   me:{name:S.player.name,img:myPhoto(),el,tier:S.cardTier,
    hp:600+S.player.level*55+S.cardTier*130,pe:100,stats:st,atk:el.atk,special:el.special},
   enemy:opts.pvp?{name:foe.name,img:foe.img,el:elById(foe.element),stats:opts.pvp.stats,level:level,boss:false,
@@ -4033,6 +4108,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  $("#plateFoeSub").textContent=opts.pvp?((opts.pvp.simulated?"SIMULADO · ":"Jogador real · ")+opts.pvp.hero_name+" · Nv. "+level):"Vilão Mutante · Nv. "+level;
  $("#battle").classList.add("on");
  blog("🃏 "+label+" — "+foe.name+" apareceu com "+B.ehand.length+" cartas na mão (versos no topo). Seu turno: jogue suas cartas!"+
+  (kMult>1?" 💰 "+bk.icon+" "+bk.name+": recompensas x"+multTxt(kMult)+" (🪙 "+fmt(coins)+" ao vencer + essência multiplicada)!":"")+
   (B.field?" 🌍 Campo de "+elById(B.field).icon+" "+elById(B.field).name+": cartas desse elemento +15% de dano, as fracas contra ele -10%.":""));
  renderBattle();beep(523,.12,"triangle",.05);
  if(B.field)setTimeout(()=>banner("🌍 CAMPO: "+elById(B.field).icon+" "+elById(B.field).name.toUpperCase()),350)}
@@ -4284,11 +4360,13 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  const essEl=B.enemy.el;let essAmt=essenceDropFor({boss:B.enemy.boss,level:B.level,
   event:!!B.opts.event||!!(B.opts.mission&&B.opts.mission.type==="evento"),pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
  if(B.opts.mission&&B.opts.mission.type==="coleta")essAmt+=15;
+ essAmt=Math.round(essAmt*(B.kMult||1));
  if(B.opts.radar)essAmt+=B.opts.radar.bonusEssence||0;
  grantEssence(S,essEl.id,essAmt);
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
  coinRain();sfx("win");setTimeout(()=>sfx("evolve"),450);
  const foe=B.enemy.name;const wasPvp=B.mode==="pvp";const radarWin=B.opts.radar||null;
+ const kWin=B.kingdom&&B.kMult>1?B.kingdom:null,kWinMult=B.kMult||1;
  const chapWin=chapterClosed?CHAPTERS[chapterClosed-1]:(B.opts.chapter?B.opts.chapter:null);const bossWin=!wasPvp&&!!B.enemy.boss;
  const wheelChance=bossWin?bossWheelChance(B.level):0;
  const wheelWon=bossWin&&Math.random()<wheelChance;
@@ -4297,6 +4375,7 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
   ${radarWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">🚔 Você ajudou a polícia e pegou o vilão! Recompensa extra incluída: +${fmt(radarWin.bonusCoins)} moedas e +${radarWin.bonusEssence} essências.</p>`:""}
+  ${kWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">💰 ${kWin.icon} ${esc(kWin.name)}: recompensas x${multTxt(kWinMult)} aplicadas!</p>`:""}
   ${missionWin&&!chapterClosed?`<p class="gold" style="font-weight:900;margin:0 0 10px">🗺️ Missão ${fmt(missionWin.index+1)}/${fmt(missionTotal(missionWin.chapter))} do Cap. ${missionWin.chapter} completa!</p>`:""}
   ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name+" ("+fmt(missionTotal(CHAPTERS[S.chapters].n))+" missões)":" · campanha zerada 👑"}</p>`:""}
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
@@ -4415,7 +4494,7 @@ function showElementChart(){
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
- <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir o mundo gigante (arrastar e zoom): Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos já visitados.</p>
+ <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir o mundo gigante (arrastar e zoom): Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
  <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
  <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
@@ -4447,7 +4526,7 @@ $("#btnHow").addEventListener("click",showHow);
 /* ================= TUTORIAL GUIADO ================= */
 const TUT_STEPS=[
  {page:"mapa",sel:"#page-mapa .mapwrap",icon:"🗺️",title:"Bem-vindo a MUTANTIS!",
-  text:"Este é o <b>mundo aberto</b>: <b>9 reinos por elemento</b> (Terra, Vento, Telecinese, Fogo, Gelo, Raio, Maré Viva, Ônix Cósmico e a Capital), cada um com bairros, arena, loja, portal e quartel. Toque no mapa pra expandir: arraste, dê zoom e toque numa missão, ponto fixo, vilão ou herói pra <b>andar até lá</b>. 🌀 Portal = viagem rápida entre reinos visitados. 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega!"},
+  text:"Este é o <b>mundo aberto</b>: <b>9 reinos por elemento</b> (Terra, Vento, Telecinese, Fogo, Gelo, Raio, Maré Viva, Ônix Cósmico e a Capital), cada um com bairros, arena, loja, portal e quartel. Toque no mapa pra expandir: arraste, dê zoom e toque numa missão, ponto fixo, vilão ou herói pra <b>andar até lá</b>. 🌀 Portal = viagem rápida entre reinos liberados. 🔒 Reino distante pede <b>nível + moedas</b> pra liberar, mas paga recompensas multiplicadas (até x8 no Ônix Cósmico). 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega!"},
  {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
