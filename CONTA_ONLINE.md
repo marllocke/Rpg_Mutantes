@@ -53,3 +53,29 @@ tetos e validações que barram abuso grosseiro, mas um jogador técnico
 ainda consegue inflar a própria pontuação. Pra ranking 100% confiável,
 o próximo passo é validar batalhas numa Edge Function do Supabase —
 isso fica pra quando o jogo tiver bastante gente jogando.
+
+## Multiplayer (PvP + sala ao vivo)
+
+Com o mesmo projeto Supabase ligado, a aba **Multiplayer** acende:
+
+- **PvP assíncrono:** ao sincronizar/publicar, o jogo publica seu
+  `battle_profile` (nome, carta, elemento, nível, tier e atributos —
+  sem e-mail e sem save). Outros jogadores veem seu perfil na lista de
+  oponentes e lutam contra sua carta/stats; vitória PvP rende pontos
+  extras no ranking da temporada. Só você escreve seu perfil (RLS);
+  a leitura pública é pela view `battle_profiles_public`.
+- **Sala ao vivo (PvP ou coop):** crie a sala, mande o código de
+  6 caracteres pro seu irmão/amigo e ele entra pelo celular dele.
+  Presença, turnos da batalha (d20/dano) e chat rápido sincronizam via
+  **Supabase Realtime Broadcast + Presence** — não precisa criar tabela
+  nem ativar nada extra no painel (Realtime já vem ligado no projeto).
+  O canal é público pra quem tem o código: trate o código como convite.
+- **Sem servidor/logado:** o PvP cai para perfis **simulados**,
+  rotulados como SIMULADO na tela, e o coop por código da aba Equipe
+  continua funcionando offline.
+
+> Limite beta do multiplayer: d20, dano e pontos são calculados no
+> aparelho e validados por faixa/sequência ao receber. Um jogador
+> técnico ainda pode trapacear; o passo sério é validar ações numa
+> Edge Function e ativar Realtime Authorization — fica pra quando o
+> jogo tiver bastante gente.
