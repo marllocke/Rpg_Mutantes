@@ -1,16 +1,10 @@
 # MUTANTIS — RPG de Super-Heróis Mutantes
 
-Jogo de navegador mobile-first, em um único `index.html` (CSS/JS inline, sem dependências além de fontes opcionais do Google).
+Jogo mobile de mundo aberto: crie seu mutante, explore a cidade, batalhe com d20 estilo RPG de mesa, ganhe moedas, compre heróis do Top 100, crie seu próprio herói com imagem e poder sorteado, evolua sua carta até SSS e jogue coop por código com seu irmão.
 
 ## Como jogar
-Abra o `index.html` no celular ou publique via GitHub Pages (Settings → Pages → branch `main`, pasta raiz).
+Abra o `index.html` no celular ou publique no GitHub Pages (Settings → Pages → branch main).
 
-- Crie seu mutante com poder básico (fogo, gelo ou raio) e comece com **300 moedas**.
-- **Mapa**: mundo aberto com zonas/missões e arena de batalhas por moedas e XP.
-- **Batalha**: turnos estilo RPG de mesa, com d20, Garra Psiônica (12 PE), Explosão (24 PE), Defesa Mutante (10 PE) e Fugir.
-- **Loja Top 100** (aba Mais): 10 heróis principais + 100 heróis modificados originais inspirados nos universos Marvel, DC, Brasil e Invencível — cada um com arte procedural própria, estrelas, rank, tipo de poder, regra, ponto forte/fraco e atributos.
-- **Mochila**: equipe transformações Classe A e crie seu herói próprio enviando uma imagem (400 moedas, poder sorteado).
-- **Evoluir**: funda a identidade de um herói comprado na sua carta e suba de rank: Comum → Raro → Épico → S (roxo) → SS (dourado) → SSS.
-- **Equipe**: coop com seu irmão **por código** — gere seu código, mande pra ele importar no celular dele e vice-versa (site estático, sem servidor).
-
-Progresso salvo no aparelho via `localStorage`.
+## Conteúdo
+- `index.html` — jogo completo (CSS/JS inline, progresso salvo no aparelho)
+- `assets/` — artes geradas: capa, mapa, fundos de batalha, loja, campanha, Kairo, Dreadtal, 112 retratos de heróis e 16 vilões
