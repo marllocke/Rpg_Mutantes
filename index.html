@@ -129,26 +129,31 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .radar-dot .ph{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:rgba(69,10,10,.92);border:3px solid #ef4444;animation:radarPulse 1.7s ease-in-out infinite}
 .radar-dot small{position:relative;z-index:1;font-size:9.5px;font-weight:900;color:#fff;background:rgba(127,29,29,.92);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:2px 7px;white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
 @keyframes radarPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 10px rgba(239,68,68,0)}}
-#bigMap{position:fixed;inset:0;z-index:74;background:#05020c;display:none;flex-direction:column}
+#bigMap{position:fixed;inset:0;z-index:74;background:radial-gradient(900px 700px at 50% 30%,#3b1470 0%,#170b31 55%,#07030f 100%);display:none;flex-direction:column}
 #bigMap.on{display:flex}
-#bmViewport{position:relative;flex:1;overflow:hidden;touch-action:none;cursor:grab;background:#0b0618}
+#bmViewport{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;
+ background:radial-gradient(700px 520px at 20% 12%,rgba(124,58,237,.55),transparent 60%),radial-gradient(700px 520px at 85% 88%,rgba(56,189,248,.35),transparent 60%),linear-gradient(180deg,#24104d,#0b0618 70%)}
 #bmViewport:active{cursor:grabbing}
-#bmWorld{position:absolute;left:0;top:0;width:3600px;height:3600px;transform-origin:0 0;will-change:transform}
+#bmWorld{position:absolute;left:0;top:0;width:3600px;height:3600px;transform-origin:0 0;will-change:transform;--bmK:1;box-shadow:0 0 90px rgba(124,58,237,.65)}
 #bmBg{position:absolute;inset:0;background:#0b0618}
 .kingdom{position:absolute;width:1200px;height:1200px;overflow:hidden;border:3px solid rgba(255,255,255,.28);box-sizing:border-box}
 .kingdom .kart{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
 .kingdom .ktint{position:absolute;inset:0}
 .kingdom .kpat{position:absolute;inset:0;opacity:.35}
-.kingdom .kname{position:absolute;left:0;right:0;top:44px;text-align:center;font-family:"Archivo Black",sans-serif;
- font-size:64px;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 34px #000;pointer-events:none;padding:0 30px}
+.kingdom .kname{position:absolute;left:0;right:0;top:calc(36px*var(--bmK,1));text-align:center;font-family:"Archivo Black",sans-serif;
+ font-size:calc(64px*var(--bmK,1));line-height:1.08;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 34px #000;pointer-events:none;padding:0 30px;z-index:3}
 .kingdom .klock{position:absolute;inset:0;background:rgba(3,0,10,.62);backdrop-filter:grayscale(.7);z-index:2}
-.kingdom .klockbtn{position:absolute;left:50%;top:560px;transform:translateX(-50%);z-index:3;border:4px solid #fbbf24;background:rgba(7,3,15,.95);color:#fff;border-radius:36px;padding:26px 44px;font-size:44px;font-weight:900;cursor:pointer;box-shadow:0 0 60px rgba(251,191,36,.55);text-align:center;line-height:1.25}
-.kingdom .klockbtn small{display:block;font-size:30px;color:#fde68a}
-.kingdom .kmult{position:absolute;left:0;right:0;top:178px;text-align:center;font-size:28px;font-weight:900;color:#fde68a;text-shadow:0 3px 12px #000;pointer-events:none;z-index:3}
-.kingdom .ksub{position:absolute;left:0;right:0;top:128px;text-align:center;font-size:30px;font-weight:900;
- color:#fff;text-shadow:0 3px 12px #000;pointer-events:none}
-.bairro-lbl{position:absolute;transform:translate(-50%,-50%);font-size:27px;font-weight:900;color:rgba(255,255,255,.92);
+.kingdom .klockbtn{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);z-index:3;border:4px solid #fbbf24;background:rgba(7,3,15,.95);color:#fff;border-radius:36px;padding:calc(22px*var(--bmK,1)) calc(38px*var(--bmK,1));font-size:calc(42px*var(--bmK,1));font-weight:900;cursor:pointer;box-shadow:0 0 60px rgba(251,191,36,.55);text-align:center;line-height:1.25;max-width:1080px}
+.kingdom .klockbtn small{display:block;font-size:calc(29px*var(--bmK,1));color:#fde68a}
+.kingdom .kmult{position:absolute;left:0;right:0;top:calc(196px*var(--bmK,1));text-align:center;font-size:calc(28px*var(--bmK,1));font-weight:900;color:#fde68a;text-shadow:0 3px 12px #000;pointer-events:none;z-index:3}
+.kingdom .ksub{position:absolute;left:0;right:0;top:calc(140px*var(--bmK,1));text-align:center;font-size:calc(30px*var(--bmK,1));font-weight:900;
+ color:#fff;text-shadow:0 3px 12px #000;pointer-events:none;z-index:3}
+.bairro-lbl{position:absolute;transform:translate(-50%,-50%);font-size:calc(27px*var(--bmK,1));font-weight:900;color:rgba(255,255,255,.92);
  text-shadow:0 2px 10px #000,0 0 22px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none;letter-spacing:.02em}
+/* zoom longe: só nome do reino + cadeado + pinos (sem texto embolado) */
+#bmWorld.bm-far .bairro-lbl,#bmWorld.bm-far .ksub,#bmWorld.bm-far .kmult,
+#bmWorld.bm-far .bm-marker small,#bmWorld.bm-far .klockbtn small{display:none}
+#bmWorld.bm-mid .ksub,#bmWorld.bm-mid .kmult{display:none}
 .bm-marker.poi .pin{width:62px;height:62px;border-radius:20px;background:rgba(7,3,15,.94)}
 .bm-marker.poi.portal .pin{border-color:#c084fc;box-shadow:0 0 26px rgba(192,132,252,.85)}
 .bm-marker.poi.arena .pin{border-color:#f59e0b;box-shadow:0 0 22px rgba(245,158,11,.8)}
@@ -158,9 +163,9 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 #miniKingdoms div{border:1px solid rgba(255,255,255,.35);display:flex;align-items:flex-start;justify-content:center;
  padding-top:5px;font-size:8.5px;font-weight:900;color:#fff;text-shadow:0 1px 6px #000;text-transform:uppercase;letter-spacing:.04em;text-align:center}
 #bmRoute{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
-.bm-marker{position:absolute;z-index:3;transform:translate(-50%,-50%);border:0;background:transparent;color:#fff;display:grid;justify-items:center;gap:3px;padding:0;cursor:pointer}
+.bm-marker{position:absolute;z-index:3;transform:translate(-50%,-50%) scale(var(--bmK,1));border:0;background:transparent;color:#fff;display:grid;justify-items:center;gap:3px;padding:0;cursor:pointer}
 .bm-marker .pin{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;border:3px solid #7c3aed;background:radial-gradient(circle at 50% 30%,#4c1d95,#170b31);box-shadow:0 8px 22px rgba(0,0,0,.65)}
-.bm-marker small{position:relative;z-index:1;font-size:12px;font-weight:900;text-shadow:0 2px 8px #000;background:rgba(7,3,15,.9);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:2px 9px;white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.bm-marker small{position:relative;z-index:1;font-size:17px;font-weight:900;text-shadow:0 2px 8px #000;background:rgba(7,3,15,.9);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;white-space:nowrap;max-width:280px;overflow:hidden;text-overflow:ellipsis}
 .bm-marker.done .pin{border-color:#4ade80;filter:grayscale(.45) brightness(.8)}
 .bm-marker.current .pin{border-color:#fbbf24;box-shadow:0 0 28px rgba(251,191,36,.95);animation:wheelPulse 1.4s ease-in-out infinite}
 .bm-marker.locked{opacity:.45}
@@ -170,9 +175,9 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .bm-marker.player .pin{position:relative;width:58px;height:58px;border-radius:18px;color:#38bdf8;border-color:#38bdf8;background:rgba(7,3,15,.94);box-shadow:0 8px 20px rgba(0,0,0,.65)}
 .bm-marker.player.vilao .pin{color:#ef4444;border-color:#ef4444}
 .bm-marker.radar .pin{border-color:#ef4444;background:rgba(69,10,10,.94);animation:radarPulse 1.7s ease-in-out infinite}
-#bmMe{position:absolute;z-index:6;transform:translate(-50%,-88%);display:grid;justify-items:center;gap:2px;pointer-events:none}
+#bmMe{position:absolute;z-index:6;transform:translate(-50%,-88%) scale(var(--bmK,1));transform-origin:50% 88%;display:grid;justify-items:center;gap:2px;pointer-events:none}
 #bmMe img{width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid #fbbf24;box-shadow:0 0 24px rgba(251,191,36,.9),0 10px 24px rgba(0,0,0,.6)}
-#bmMe small{font-size:11px;font-weight:900;background:rgba(7,3,15,.88);border:1px solid #fbbf24;border-radius:99px;padding:2px 9px;white-space:nowrap}
+#bmMe small{font-size:15px;font-weight:900;background:rgba(7,3,15,.88);border:1px solid #fbbf24;border-radius:99px;padding:3px 11px;white-space:nowrap}
 #bmMe.walking img{animation:walkBob .42s ease-in-out infinite alternate}
 @keyframes walkBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
 #bmTop{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;gap:8px;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(5,2,12,.92),transparent);pointer-events:none}
@@ -878,8 +883,8 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
         <div id="bmWalkBar"><i></i></div>
       </div>
       <div id="bmTools">
-        <button class="bm-btn" onclick="bmZoomBy(-.12)">🔍−</button>
-        <button class="bm-btn" onclick="bmZoomBy(.12)">🔍+</button>
+        <button class="bm-btn" onclick="bmZoomBy(.72)" aria-label="Diminuir zoom">🔍−</button>
+        <button class="bm-btn" onclick="bmZoomBy(1.38)" aria-label="Aumentar zoom">🔍+</button>
         <button class="bm-btn" id="bmFollowBtn" onclick="bmToggleFollow()">🎯 Seguir você</button>
       </div>
     </div>
@@ -3841,39 +3846,84 @@ function fastTravelTo(kingdomId){
  renderBigMapMarkers();bmCenterOn(myMapPos());updateWalkUI();renderAll();
  toast("🌀 Você chegou no "+k.name+"!");sfx("coin")}
 
-/* ---- mapa expandido ---- */
-const BM={open:false,zoom:.5,tx:0,ty:0,follow:true,drag:null,timer:null,lastTick:0};
+/* ---- mapa expandido ----
+   Mundo desenhado em 3600x3600px (3000 un x 1.2). Enquadramento:
+   - abre centrado no jogador, reino atual grande e legível, mundo
+     cobrindo a tela inteira (sem preto em volta);
+   - zoom mínimo = mundo inteiro cabendo na tela, centralizado
+     (o resto da tela em retrato é fundo de arte, não preto);
+   - arrastar/zoom travados nas bordas: nunca sobra vazio. */
+const BM={open:false,zoom:.6,tx:0,ty:0,follow:true,drag:null,timer:null,lastTick:0};
 let WALK=null;
+const BM_WORLD_PX=3600,BM_MAX_ZOOM=1.6;
+function bmFitZoom(vw,vh){return Math.min(vw,vh)/BM_WORLD_PX}
+function bmCoverZoom(vw,vh){return Math.max(vw,vh)/BM_WORLD_PX}
+function bmInitialZoom(vw,vh){
+ return Math.max(bmCoverZoom(vw,vh),Math.min(.95,Math.max(vw,vh)/1250))}
+function bmClampPanValues(tx,ty,zoom,vw,vh){
+ const w=BM_WORLD_PX*zoom;
+ const cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,tx));
+ const cy=w<=vh?(vh-w)/2:Math.max(vh-w,Math.min(0,ty));
+ return [cx,cy]}
+function bmViewportSize(){
+ const vp=$("#bmViewport");
+ return {w:(vp&&vp.clientWidth)||window.innerWidth||360,
+         h:(vp&&vp.clientHeight)||window.innerHeight||640}}
+function bmClampPan(){
+ const s=bmViewportSize();
+ const c=bmClampPanValues(BM.tx,BM.ty,BM.zoom,s.w,s.h);
+ BM.tx=c[0];BM.ty=c[1]}
 function bmApplyTransform(){
  const w=$("#bmWorld");if(!w)return;
- w.style.transform="translate("+BM.tx+"px,"+BM.ty+"px) scale("+BM.zoom+")"}
+ bmClampPan();
+ w.style.transform="translate("+BM.tx+"px,"+BM.ty+"px) scale("+BM.zoom+")";
+ /* marcadores/textos contra-escalados: tamanho de tela estável */
+ const k=Math.min(2.2,Math.max(1,.55/BM.zoom));
+ w.style.setProperty("--bmK",k.toFixed(3));
+ w.classList.toggle("bm-far",BM.zoom<.24);
+ w.classList.toggle("bm-mid",BM.zoom>=.24&&BM.zoom<.42);
+ const line=$("#bmRouteLine");
+ if(line)line.setAttribute("stroke-width",String(Math.round(14*k)))}
 function bmCenterOn(pos){
- const vp=$("#bmViewport");if(!vp)return;
- BM.tx=vp.clientWidth/2-pos.x*1.2*BM.zoom;
- BM.ty=vp.clientHeight/2-pos.y*1.2*BM.zoom;
+ const s=bmViewportSize();
+ BM.tx=s.w/2-pos.x*1.2*BM.zoom;
+ BM.ty=s.h/2-pos.y*1.2*BM.zoom;
  bmApplyTransform()}
-function bmZoomBy(d){
- const vp=$("#bmViewport");if(!vp)return;
- const cx=vp.clientWidth/2,cy=vp.clientHeight/2;
+function bmZoomTo(newZoom,cx,cy){
+ const s=bmViewportSize();
+ if(cx===undefined){cx=s.w/2;cy=s.h/2}
  const wx=(cx-BM.tx)/BM.zoom,wy=(cy-BM.ty)/BM.zoom;
- BM.zoom=Math.max(.1,Math.min(1.4,BM.zoom+d));
- BM.tx=cx-wx*BM.zoom;BM.ty=cy-wy*BM.zoom;bmApplyTransform();sfx("click")}
-function bmToggleFollow(){BM.follow=!BM.follow;
- $("#bmFollowBtn").textContent=BM.follow?"🎯 Seguindo você":"🎯 Seguir você";
- if(BM.follow)bmCenterOn(myMapPos());sfx("click")}
+ BM.zoom=Math.max(bmFitZoom(s.w,s.h),Math.min(BM_MAX_ZOOM,newZoom));
+ BM.tx=cx-wx*BM.zoom;BM.ty=cy-wy*BM.zoom;bmApplyTransform()}
+function bmZoomBy(factor){bmZoomTo(BM.zoom*factor);sfx("click")}
+function bmSetFollow(on){
+ BM.follow=!!on;
+ const fb=$("#bmFollowBtn");
+ if(fb)fb.textContent=BM.follow?"🎯 Seguindo você":"🎯 Seguir você"}
+function bmToggleFollow(){
+ /* botão sempre recentraliza em você (arrastar é que solta) */
+ bmSetFollow(true);bmCenterOn(myMapPos());sfx("click")}
 function openBigMap(){
  if(!S.player){showCreate();return}
  ensureRadarEvents();renderKingdoms();markKingdomVisited();
- BM.zoom=.5;
  $("#bmMeImg").src=myPhoto();
- $("#bigMap").classList.add("on");BM.open=true;BM.follow=true;
- $("#bmFollowBtn").textContent="🎯 Seguindo você";
+ $("#bigMap").classList.add("on");BM.open=true;bmSetFollow(true);
+ /* fundo de arte atrás do mundo: no zoom mínimo (mundo inteiro)
+    o que sobra em retrato é cidade escurecida, nunca preto */
+ const vp=$("#bmViewport"),art=(typeof ASSETS!=="undefined"&&ASSETS[ASSETS["assets/map-city.jpg"]])||ASSETS["assets/map-city.jpg"];
+ if(vp){vp.style.backgroundImage="linear-gradient(rgba(23,11,49,.78),rgba(7,3,15,.9)),url('"+art+"')";
+  vp.style.backgroundSize="cover";vp.style.backgroundPosition="center"}
+ const s0=bmViewportSize();BM.zoom=bmInitialZoom(s0.w,s0.h);
  const next=CHAPTERS[S.chapters];
  $("#bmMissionChip").innerHTML=next?
   "🎯 <b>Cap. "+next.n+" · missão "+fmt(missionDoneCount(S,next.n)+1)+"/"+fmt(missionTotal(next.n))+"</b> — "+esc(next.name)+
   "<br>Você está no <b>"+kingdomAt(myMapPos()).name+"</b>. Toque numa missão, 🌀 portal, 🚨 vilão ou 📱 jogador pra andar até lá.":
   "👑 <b>Campanha completa!</b> Cace vilões no radar 🚨 e jogadores no mapa 📱.";
  renderBigMapMarkers();bmCenterOn(myMapPos());updateWalkUI();
+ /* celular: barra do navegador muda a altura ao abrir; recentraliza
+    depois do layout assentar, se ninguém arrastou nesse meio-tempo */
+ requestAnimationFrame(()=>{if(BM.open&&BM.follow)bmCenterOn(myMapPos())});
+ setTimeout(()=>{if(BM.open&&BM.follow)bmCenterOn(myMapPos())},350);
  BM.lastTick=Date.now();
  clearInterval(BM.timer);BM.timer=setInterval(bmTick,100);
  sfx("click")}
@@ -3938,7 +3988,7 @@ function startWalk(target){
  if(!guardKingdom(kingdomAt(tp)))return;
  const dist=distBetween(pos,tp);
  WALK=Object.assign({},target,{startDist:Math.max(dist,1),startedAt:Date.now()});
- BM.follow=true;const fb=$("#bmFollowBtn");if(fb)fb.textContent="🎯 Seguindo você";
+ bmSetFollow(true);
  toast("🚶 Andando até "+target.label+" — ~"+Math.round(walkSeconds(dist))+"s ("+
   distTxt(dist)+")");
  sfx("click");updateWalkUI();updateBmMe()}
@@ -4044,18 +4094,32 @@ function bmTick(){
   if(pointers.size===2){
    const pts=[...pointers.values()];
    const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-   if(pinchDist)bmZoomBy((d-pinchDist)/220);
-   pinchDist=d;BM.follow=false;return}
+   if(pinchDist&&d>0){
+    const r=vp.getBoundingClientRect();
+    bmZoomTo(BM.zoom*(d/pinchDist),
+     (pts[0].x+pts[1].x)/2-r.left,(pts[0].y+pts[1].y)/2-r.top)}
+   pinchDist=d;bmSetFollow(false);return}
   if(!BM.drag)return;
   BM.tx=BM.drag.tx+(e.clientX-BM.drag.x);
   BM.ty=BM.drag.ty+(e.clientY-BM.drag.y);
-  if(Math.abs(e.clientX-BM.drag.x)+Math.abs(e.clientY-BM.drag.y)>24)BM.follow=false;
-  bmApplyTransform()});
+  if(Math.abs(e.clientX-BM.drag.x)+Math.abs(e.clientY-BM.drag.y)>24)bmSetFollow(false);
+  bmApplyTransform()}); /* bmApplyTransform trava nas bordas */
  const end=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchDist=0;
-  if(!pointers.size)BM.drag=null};
+  if(!pointers.size)BM.drag=null;
+  else{const p=[...pointers.values()][0];
+   BM.drag={x:p.x,y:p.y,tx:BM.tx,ty:BM.ty}}};
  vp.addEventListener("pointerup",end);
  vp.addEventListener("pointercancel",end);
- vp.addEventListener("wheel",e=>{e.preventDefault();bmZoomBy(e.deltaY<0?.12:-.12)},{passive:false});
+ vp.addEventListener("wheel",e=>{e.preventDefault();
+  const r=vp.getBoundingClientRect();
+  bmZoomTo(BM.zoom*(e.deltaY<0?1.18:.85),e.clientX-r.left,e.clientY-r.top)},
+  {passive:false});
+ /* girou o celular / barra do navegador mexeu: reenquadra sem vazio */
+ window.addEventListener("resize",()=>{
+  if(!BM.open)return;
+  const s=bmViewportSize();
+  if(BM.zoom<bmFitZoom(s.w,s.h))BM.zoom=bmFitZoom(s.w,s.h);
+  if(BM.follow)bmCenterOn(myMapPos());else bmApplyTransform()});
 })();
 
 /* ================= BATALHA ================= */
