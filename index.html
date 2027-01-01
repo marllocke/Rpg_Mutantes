@@ -387,6 +387,20 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .ess-cost{font-weight:900}
 .ess-drop{animation:essPop .8s cubic-bezier(.2,1.6,.4,1)}
 @keyframes essPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+/* Pacote inicial sorteado: revelação das 4 cartas */
+.pack-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+.pack-slot{aspect-ratio:3/4.55;animation:packReveal .85s cubic-bezier(.2,1.4,.35,1) both}
+.pack-slot .ability-card{width:100%;height:100%}
+@keyframes packReveal{0%{transform:rotateY(90deg) scale(.55) translateY(26px);opacity:0}
+ 55%{transform:rotateY(-8deg) scale(1.07);opacity:1}
+ 100%{transform:rotateY(0) scale(1);opacity:1}}
+.starter-tag{margin-top:4px;font-size:9px;font-weight:900;letter-spacing:.06em;color:#2a1500;
+ background:linear-gradient(180deg,#fef08a,#f59e0b);border-radius:99px;padding:3px 7px;text-align:center;
+ box-shadow:0 4px 12px rgba(245,158,11,.5)}
+.pack-banner{border:1px solid var(--gold);border-radius:14px;padding:12px;margin-bottom:12px;
+ background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(124,58,237,.22));
+ box-shadow:0 0 22px rgba(251,191,36,.3)}
+@media(prefers-reduced-motion:reduce){.pack-slot{animation:none}}
 @media(max-width:380px){.hand-fan{min-height:162px}.hand-fan .ability-card .ceffect{display:none}
  .hand-fan .ability-card .cname{min-height:34px}.album-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -498,12 +512,13 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
     <div class="grid" id="colGrid"></div>
     <div class="section-title"><h2>🃏 Cartas de habilidade</h2><span id="cardCount"></span></div>
     <div class="card" style="margin-bottom:12px">
-      <p class="small muted" style="margin-top:0;line-height:1.55">Você começa com <b class="gold">4 cartas básicas</b> — sem comprar nada. As outras <b>216 cartas</b> se conquistam jogando: cada rara, épica e lendária tem seu esquema. Monte seu <b>baralho de 12</b> (até 3 cópias de cada) e lute com a mão em leque.</p>
+      <p class="small muted" id="starterInfo" style="margin-top:0;line-height:1.55">Cada mutante novo sorteia <b class="gold">4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — ninguém começa igual. As outras cartas se conquistam jogando, cada uma com seu esquema. Monte seu <b>baralho de 12</b> (até 3 cópias de cada) e lute com a mão em leque.</p>
+      <div id="veteranPack"></div>
       <b class="small">🎴 Seu baralho <span id="deckCount" class="gold"></span></b>
       <div class="deck-strip" id="deckStrip"></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
         <button class="btn purple" style="padding:12px" onclick="autoDeck()">✨ Montar melhor baralho</button>
-        <button class="btn ghost" style="padding:12px" onclick="basicDeck()">↩️ Baralho básico</button>
+        <button class="btn ghost" style="padding:12px" onclick="starterDeck()">↩️ Baralho inicial</button>
       </div>
     </div>
     <div class="essence-bar" id="essenceBarAlbum"></div>
@@ -839,9 +854,10 @@ const ACHIEVEMENTS=[
  {id:"chapter12",icon:"🌌",name:"Salvador da cidade",desc:"Complete a campanha",goal:12,key:"chapters"},
  {id:"evolveS",icon:"💜",name:"Rank S",desc:"Evolua sua carta até S",goal:3,key:"tier"}];
 
-/* ================= CARTAS DE HABILIDADE (220) =================
-   Começa com 4 básicas comuns, sem comprar. As outras 216 se
-   conquistam jogando — cada uma com esquema próprio (missão). */
+/* ================= CARTAS DE HABILIDADE (236) =================
+   Bolo inicial: 100 comuns distintas. Cada mutante novo sorteia 4
+   (1 ataque, 1 defesa, 2 tipos variados) — ninguém começa igual.
+   As outras se conquistam jogando, cada uma com esquema próprio. */
 const CARD_RARITIES=[
  {id:"comum",name:"Comum",stars:2},
  {id:"rara",name:"Rara",stars:3},
@@ -889,7 +905,7 @@ function cardUnlockFor(rarity,k){
  let kind,goal,cost=0;
  if(rarity==="comum"){
   kind=pick(["wins","arenaWins","zoneWins","cardsPlayed","crits","level","wins","arenaWins"]);
-  goal=kind==="cardsPlayed"?12+k*4:kind==="crits"?2+Math.floor(k/2):kind==="level"?2+Math.floor(k/6):1+Math.floor(k/3);
+  goal=kind==="cardsPlayed"?Math.min(140,12+k*4):kind==="crits"?Math.min(22,2+Math.floor(k/2)):kind==="level"?Math.min(10,2+Math.floor(k/6)):Math.min(14,1+Math.floor(k/3));
  }else if(rarity==="rara"){
   kind=pick(["bossWins","chapterWins","bestStreak","eventWins","heroes","pvpWins","wins","crits"]);
   goal=kind==="wins"?12+k:kind==="crits"?10+k:kind==="heroes"?3+Math.floor(k/4):1+Math.floor(k/5);
@@ -957,9 +973,60 @@ const CARD_CATALOG=[];
    element:el.id,cost:cost,power:power,icon:CARD_TYPES[type].icon,artIndex:(i*37+11)%112,
    unlock:cardUnlockFor(rarity,k),effect:cardEffectText(type,power)});
  }
+ /* +16 comuns novas (carta-217..232): bolo inicial fecha 100 comuns
+    sem mudar a identidade das 216 cartas já existentes nos saves. */
+ const extraTypes=["ataque","defesa","especial","cura","buff","debuff","combo","contra",
+  "ataque","defesa","especial","cura","buff","debuff","ataque","defesa"];
+ extraTypes.forEach((type,j)=>{
+  const i=216+j,k=80+j;
+  const el=ELEMENTS[(i*5+Math.floor(i/12))%ELEMENTS.length];
+  const r2=mulberry(5000+i*131);
+  let power=Math.round(powerBase.comum[0]+r2()*(powerBase.comum[1]-powerBase.comum[0]));
+  if(type==="combo")power=Math.round(power*0.62);
+  if(type==="defesa"||type==="cura")power=Math.round(power*1.35);
+  if(type==="buff"||type==="debuff")power=1;
+  let cost=power>72?2:1;
+  if(type==="buff"||type==="debuff")cost=0;
+  if(type==="contra")cost=Math.max(1,cost-1);
+  let name=CARD_NAME_A[type][(i+k)%CARD_NAME_A[type].length]+" "+CARD_NAME_B[el.id];
+  if(usedNames.has(name))name=name+" de "+CARD_NAME_C[(i*7)%CARD_NAME_C.length];
+  let suffix=2;const baseName=name;
+  while(usedNames.has(name)){name=baseName+" "+["II","III","IV","V"][suffix-2]||baseName+" "+suffix;suffix++}
+  usedNames.add(name);
+  CARD_CATALOG.push({id:"carta-"+String(i+1).padStart(3,"0"),name:name,type:type,rarity:"comum",
+   element:el.id,cost:cost,power:power,icon:CARD_TYPES[type].icon,artIndex:(i*37+11)%112,
+   unlock:cardUnlockFor("comum",k),effect:cardEffectText(type,power)});
+ });
 })();
 const cardById=id=>CARD_CATALOG.find(c=>c.id===id);
 const BASIC_CARD_IDS=BASIC_CARDS.map(c=>c.id);
+/* ---- Pacote inicial sorteado ----
+   Bolo = as 100 cartas comuns. Cada mutante novo sorteia 4 com
+   composição garantida: 1 ataque, 1 defesa e 2 de tipos variados
+   (todos os 4 tipos diferentes) — ninguém começa igual. */
+const STARTER_POOL=CARD_CATALOG.filter(c=>c.rarity==="comum");
+function drawStarterCards(rng){
+ rng=rng||Math.random;
+ const pick=pool=>pool[Math.floor(rng()*pool.length)];
+ const atk=pick(STARTER_POOL.filter(c=>c.type==="ataque"));
+ const def=pick(STARTER_POOL.filter(c=>c.type==="defesa"));
+ const otherTypes=Object.keys(CARD_TYPES).filter(t=>t!=="ataque"&&t!=="defesa");
+ for(let i=otherTypes.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));
+  const t=otherTypes[i];otherTypes[i]=otherTypes[j];otherTypes[j]=t}
+ const variadas=otherTypes.slice(0,2).map(t=>pick(STARTER_POOL.filter(c=>c.type===t)));
+ return [atk.id,def.id,variadas[0].id,variadas[1].id];
+}
+function grantStarterPack(st,rng,opts){
+ opts=opts||{};
+ if(!st||(Array.isArray(st.starterCards)&&st.starterCards.length===4))return null;
+ const ids=drawStarterCards(rng);
+ st.starterCards=ids.slice();
+ if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
+ ids.forEach(id=>{if(!st.cardsOwned.includes(id))st.cardsOwned.push(id)});
+ if(opts.replaceDeck||!Array.isArray(st.deck)||!st.deck.length)
+  st.deck=ids.concat(ids,ids);
+ return ids;
+}
 function cardProgressValue(kind,st){
  const stats=(st&&st.stats)||{};
  switch(kind){
@@ -1277,7 +1344,7 @@ function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
 function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,essences:{},installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
- cardsOwned:BASIC_CARD_IDS.slice(),deck:BASIC_CARD_IDS.concat(BASIC_CARD_IDS,BASIC_CARD_IDS),stats:defaultStats()}}
+ cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
  st.stats=Object.assign(defaultStats(),st.stats||{});
@@ -1285,14 +1352,22 @@ function ensureCards(st){
  ELEMENTS.forEach(e=>{const v=Math.round(Number(st.essences[e.id])||0);
   st.essences[e.id]=Math.max(0,Math.min(1000000,v))});
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
- BASIC_CARD_IDS.forEach(id=>{if(!st.cardsOwned.includes(id))st.cardsOwned.push(id)});
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
+ if(!Array.isArray(st.starterCards))st.starterCards=[];
+ st.starterCards=[...new Set(st.starterCards.filter(id=>{
+  const c=cardById(id);return c&&c.rarity==="comum"}))].slice(0,4);
+ if(st.starterCards.length<4)st.starterCards=[];
+ st.starterCards.forEach(id=>{if(!st.cardsOwned.includes(id))st.cardsOwned.push(id)});
+ /* Save com mutante mas sem carta nenhuma: sorteia o pacote inicial */
+ if(st.player&&!st.cardsOwned.length)grantStarterPack(st);
  if(!Array.isArray(st.deck))st.deck=[];
  const counts={};
  st.deck=st.deck.filter(id=>{if(!st.cardsOwned.includes(id))return false;
   counts[id]=(counts[id]||0)+1;return counts[id]<=3}).slice(0,12);
- let bi=0;
- while(st.deck.length<12){const id=BASIC_CARD_IDS[bi++%4];
+ const fillPool=st.starterCards.concat(st.cardsOwned.filter(id=>!st.starterCards.includes(id)));
+ let bi=0,guard=0;
+ while(st.deck.length<12&&fillPool.length&&guard++<200){
+  const id=fillPool[bi++%fillPool.length];
   if(st.deck.filter(x=>x===id).length<3)st.deck.push(id)}
  return st}
 function save(){if(S)S._updatedAt=Date.now();
@@ -1513,6 +1588,7 @@ function abilityCardHTML(card,opts){
     <div class="cname">${card.icon} ${esc(card.name)}</div>
     <div class="ctype">${rar.name} · ${CARD_TYPES[card.type].label} · ${elById(card.element).name}</div>
     <div class="ceffect">${esc(card.effect)}</div>
+    ${opts.album&&S.starterCards&&S.starterCards.includes(card.id)?'<div class="starter-tag">🎁 INICIAL SORTEADA</div>':""}
     ${opts.album?(owned?
       `<button class="deck-btn" ${S.deck.length>=12||inDeck>=3?"disabled":""} onclick="addToDeck('${card.id}')">${inDeck?"No baralho x"+inDeck+" · ":""}＋ Baralho</button>`:
       (()=>{const ec=ESSENCE_CARD_COST[card.rarity]||0,have=essenceOf(S,card.element),el=elById(card.element);
@@ -1527,21 +1603,32 @@ function renderCards(){
  const album=$("#cardAlbum");if(!album)return;
  ensureCards(S);
  const claimable=CARD_CATALOG.filter(c=>!S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&S.coins>=(cardUnlockProgress(c,S).cost||0)&&essenceOf(S,c.element)>=(ESSENCE_CARD_COST[c.rarity]||0)).length;
- $("#cardCount").textContent=S.cardsOwned.length+"/220 cartas"+(claimable?" · 🎁 "+claimable+" pra resgatar!":"");
+ $("#cardCount").textContent=S.cardsOwned.length+"/"+CARD_CATALOG.length+" cartas"+(claimable?" · 🎁 "+claimable+" pra resgatar!":"");
+ const vp=$("#veteranPack");
+ if(vp)vp.innerHTML=(S.player&&(!S.starterCards||S.starterCards.length<4))?
+  `<div class="pack-banner"><b class="gold">🎁 Pacote inicial de veterano</b>
+   <p class="small muted" style="margin:6px 0 10px">Agora cada mutante novo sorteia 4 cartas iniciais de um bolo de 100 comuns. Você já jogava antes — então o sorteio é seu também, uma vez, sem apagar nada do que você tem.</p>
+   <button class="btn" style="width:100%;padding:12px" onclick="claimVeteranPack()">🎴 Sortear minhas 4 iniciais</button></div>`:"";
+ const si=$("#starterInfo");
+ if(si&&S.starterCards&&S.starterCards.length===4)
+  si.innerHTML="Suas <b class=\"gold\">4 iniciais sorteadas</b>: "+S.starterCards.map(id=>esc(cardById(id).name)).join(" · ")+". As outras cartas se conquistam jogando, cada uma com seu esquema. Monte seu <b>baralho de 12</b> (até 3 cópias de cada) e lute com a mão em leque.";
  $("#deckCount").textContent="("+S.deck.length+"/12)";
  $("#deckStrip").innerHTML=S.deck.map((id,i)=>{const c=cardById(id);
   return `<button class="deck-chip rar-${c.rarity}" title="Remover" onclick="removeFromDeck(${i})">${c.icon} ${esc(c.name)} · ${c.cost}⚡ ✕</button>`}).join("");
- const filters=[["todas","Todas 220"],["minhas","Minhas"],["resgataveis","🎁 Resgatáveis"],
-  ["comum","Comuns"],["rara","Raras"],["epica","Épicas"],["lendaria","Lendárias"]];
+ const filters=[["todas","Todas "+CARD_CATALOG.length],["minhas","Minhas"],["iniciais","🎁 Iniciais"],
+  ["resgataveis","🎁 Resgatáveis"],
+  ["comum","Comuns "+STARTER_POOL.length],["rara","Raras"],["epica","Épicas"],["lendaria","Lendárias"]];
  $("#cardFilters").innerHTML=filters.map(([id,n])=>
   `<button class="chip ${cardFilter===id?"on":""}" onclick="setCardFilter('${id}')">${n}</button>`).join("");
  let list=CARD_CATALOG.filter(c=>{
   if(cardFilter==="minhas")return S.cardsOwned.includes(c.id);
+  if(cardFilter==="iniciais")return S.starterCards&&S.starterCards.includes(c.id);
   if(cardFilter==="resgataveis")return !S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&essenceOf(S,c.element)>=(ESSENCE_CARD_COST[c.rarity]||0);
   if(cardFilter!=="todas")return c.rarity===cardFilter;
   return true});
  const order={lendaria:0,epica:1,rara:2,comum:3};
  list=list.slice().sort((a,b)=>
+  (((S.starterCards||[]).includes(b.id))-((S.starterCards||[]).includes(a.id)))||
   (S.cardsOwned.includes(b.id)-S.cardsOwned.includes(a.id))||
   (order[a.rarity]-order[b.rarity])||(b.power-a.power));
  album.innerHTML=list.length?list.map(c=>abilityCardHTML(c,{album:true})).join(""):
@@ -1562,8 +1649,24 @@ function addToDeck(id){ensureCards(S);
  if(S.deck.filter(x=>x===id).length>=3){toast("🎴 Máximo de 3 cópias por carta");return}
  S.deck.push(id);save();renderCards();sfx("click")}
 function removeFromDeck(i){S.deck.splice(i,1);save();renderCards()}
-function basicDeck(){S.deck=BASIC_CARD_IDS.concat(BASIC_CARD_IDS,BASIC_CARD_IDS);
- save();renderCards();toast("↩️ Baralho básico montado: suas 4 cartas iniciais x3")}
+function starterDeck(){const base=(S.starterCards&&S.starterCards.length===4)?S.starterCards:S.cardsOwned.slice(0,4);
+ if(base.length<4){toast("🎴 Você ainda não tem 4 cartas — sorteie seu pacote inicial");return}
+ S.deck=base.concat(base,base);
+ save();renderCards();toast("↩️ Baralho inicial montado: suas 4 sorteadas x3")}
+function basicDeck(){starterDeck()}
+function claimVeteranPack(){const ids=grantStarterPack(S);
+ if(!ids){toast("🎁 Seu pacote inicial já foi sorteado");return}
+ save();renderAll();showStarterPack(ids,true)}
+function showStarterPack(ids,veteran){
+ S.starterPackSeen=true;save();coinRain();sfx("evolve");
+ openModal(`<div style="text-align:center;padding:4px 0">
+  <div style="font-size:52px">🎁</div>
+  <h2 style="margin:4px 0">${veteran?"Seu pacote de veterano!":"Suas 4 cartas iniciais!"}</h2>
+  <p class="small muted" style="margin:0;line-height:1.55">Sorteadas do bolo de <b class="gold">100 cartas comuns</b> — 1 ataque, 1 defesa e 2 variadas. Combinação só sua: ninguém começa igual a você.</p>
+  <div class="pack-grid">${ids.map((id,i)=>`<div class="pack-slot" style="animation-delay:${(i*0.22).toFixed(2)}s">${abilityCardHTML(cardById(id),{})}</div>`).join("")}</div>
+  <button class="btn" style="width:100%" onclick="closeModal();goPage('colecao')">🎴 Ver no álbum e montar baralho</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="closeModal();goPage('${veteran?"mapa":"loja"}')">${veteran?"▶️ Voltar pro mapa":"🃏 Comprar meu primeiro herói"}</button></div>`)}
 function autoDeck(){
  const owned=S.cardsOwned.map(cardById).filter(Boolean);
  const rv={comum:0,rara:1,epica:2,lendaria:3};
@@ -1575,8 +1678,9 @@ function autoDeck(){
    .forEach(c=>deck.push(c.id))});
  owned.slice().sort((a,b)=>scoreC(b)-scoreC(a)).forEach(c=>{
   if(deck.length<12&&!deck.includes(c.id))deck.push(c.id)});
- let bi=0;
- while(deck.length<12){const id=BASIC_CARD_IDS[bi++%4];
+ const fillPool=(S.starterCards||[]).concat(S.cardsOwned.filter(id=>!(S.starterCards||[]).includes(id)));
+ let bi=0,guard=0;
+ while(deck.length<12&&fillPool.length&&guard++<200){const id=fillPool[bi++%fillPool.length];
   if(deck.filter(x=>x===id).length<3)deck.push(id)}
  S.deck=deck.slice(0,12);save();renderCards();sfx("buy");
  toast("✨ Melhor baralho montado com suas cartas mais fortes!")}
@@ -2901,7 +3005,7 @@ $$("#mainNav button").forEach(b=>b.addEventListener("click",()=>{goPage(b.datase
 $("#shopSearch").addEventListener("input",renderShop);
 let chosenElement="raio";
 function showCreate(){openModal(`<h2 style="margin:4px 0 4px">🧬 Crie seu mutante</h2>
- <p class="small muted">Você começa com <b class="gold">300 moedas</b> — já dá pra comprar um dos 10 heróis principais na Loja.</p>
+ <p class="small muted">Você começa com <b class="gold">300 moedas</b> e sorteia <b class="gold">4 cartas iniciais</b> de um bolo de 100 comuns — ninguém começa igual.</p>
  <input type="text" id="newName" placeholder="Nome do seu mutante" value="Kairo">
  <div style="height:12px"></div>
  <div class="elem-grid">${["raio","fogo","gelo","agua","terra","mente"].map(id=>{const e=elById(id);
@@ -2910,15 +3014,26 @@ function showCreate(){openModal(`<h2 style="margin:4px 0 4px">🧬 Crie seu muta
  <button class="btn" style="width:100%" onclick="createPlayer()">⚡ Despertar mutação</button>`)}
 function pickElement(id){chosenElement=id;$$(".elem").forEach(b=>b.classList.toggle("on",b.dataset.el===id));beep(760,.07,"sine",.04)}
 function createPlayer(){const name=($("#newName").value||"Kairo").trim()||"Kairo";
- S.player={name,element:chosenElement,level:1,xp:0};save();closeModal();enterGame();
- toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}
+ S.player={name,element:chosenElement,level:1,xp:0};
+ const drawn=grantStarterPack(S,Math.random,{replaceDeck:true});
+ save();closeModal();enterGame();
+ if(drawn)showStarterPack(drawn,false);
+ else{toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}}
 function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
- if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen))setTimeout(()=>{if((!S.cardTutorialSeen||!S.essenceTutorialSeen)&&!$("#battle").classList.contains("on"))startTutorial(false)},700)}
+ if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen))setTimeout(maybeTutorial,700);
+ if(S.player&&(!S.starterCards||S.starterCards.length<4)&&!S.veteranPackOffered){
+  S.veteranPackOffered=true;save();
+  setTimeout(()=>toast("🎁 Novidade: sorteie suas 4 cartas iniciais na Coleção!"),1600)}}
+function maybeTutorial(){
+ if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen))return;
+ if($("#battle").classList.contains("on")||$("#modal").classList.contains("on")){
+  setTimeout(maybeTutorial,1500);return}
+ startTutorial(false)}
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 e fraqueza elemental +35%.</p>
- <p>🎴 <b>220 cartas:</b> você começa com 4 básicas comuns, sem comprar. As outras 216 (rara, épica, lendária) se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
+ <p>🎴 <b>236 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
  <p>🪙 <b>Moedas:</b> vença batalhas, complete missões diárias e eventos. Você começa com 300.</p>
  <p>🔮 <b>Essências por elemento:</b> vencer inimigo de fogo rende essência de fogo 🔥, de raio rende essência de raio ⚡, e assim por diante (12 elementos). Chefão rende bem mais. Carta rara pede 10, épica 35 e lendária 100 essências do elemento dela; herói épico pede 25, S pede 55, SS 100 e SSS 160. O saldo fica na barra colorida no topo — pra farmar um elemento, vença o chefão dele na Arena.</p>
  <p>🃏 <b>Loja Top 100:</b> compre heróis modificados, equipe como transformação classe A.</p>
@@ -2946,8 +3061,8 @@ const TUT_STEPS=[
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
   text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>: as cartas dele ficam no topo (versos roxos) e ele joga uma a uma na sua frente. Ataque rola <b>d20 + Força</b> — <b>19–20 é crítico!</b>"},
- {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"220 cartas pra conquistar",
-  text:"Você começa com <b>4 cartas básicas</b>, sem comprar nada. As outras <b>216</b> têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... Lendária é pra quem merece! Monte seu <b>baralho de 12</b> aqui na Coleção."},
+ {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"236 cartas pra conquistar",
+  text:"Suas <b>4 iniciais</b> foram sorteadas de um bolo de <b>100 comuns</b> — ninguém começa igual. As outras têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... Lendária é pra quem merece! Monte seu <b>baralho de 12</b> aqui na Coleção."},
  {page:"colecao",sel:"#essenceBarAlbum",icon:"🔮",title:"Essências por elemento",
   text:"Vencer inimigo de <b>fogo 🔥</b> rende <b>essência de fogo</b>; de <b>raio ⚡</b>, essência de raio. Carta rara/épica/lendária e herói épico+ só conquistam gastando a <b>essência do próprio elemento</b> — cace o chefão certo na Arena, que rende bem mais!"},
  {page:"loja",sel:"#page-loja .hero-banner",icon:"🃏",title:"Loja Top 100",
