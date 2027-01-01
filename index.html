@@ -270,6 +270,24 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .rar-rara{--rc1:#7dd3fc;--rc2:#2563eb;--rglow:rgba(56,189,248,.65)}
 .rar-epica{--rc1:#e9d5ff;--rc2:#9333ea;--rglow:rgba(192,132,252,.8)}
 .rar-lendaria{--rc1:#fef08a;--rc2:#d97706;--rglow:rgba(251,191,36,.95)}
+.rar-superrara{--rc1:#fff;--rc2:#e879f9;--rglow:rgba(232,121,249,1)}
+.ability-card.rar-superrara{box-shadow:0 14px 34px rgba(0,0,0,.7),0 0 30px var(--rglow),0 0 54px rgba(124,58,237,.85),inset 0 1px 0 #fff}
+.wheel-banner{border:1px solid var(--gold);border-radius:16px;padding:14px;margin:14px 0;background:radial-gradient(circle at 85% 20%,rgba(251,191,36,.35),transparent 42%),linear-gradient(150deg,rgba(124,58,237,.5),rgba(20,8,48,.95));box-shadow:0 0 26px rgba(251,191,36,.35);display:flex;gap:12px;align-items:center}
+.wheel-banner .wic{font-size:44px;filter:drop-shadow(0 0 12px rgba(251,191,36,.9));animation:wheelPulse 1.6s ease-in-out infinite}
+@keyframes wheelPulse{50%{transform:scale(1.12) rotate(8deg)}}
+.coupon-chip{display:inline-block;background:linear-gradient(180deg,#fef08a,#f59e0b);color:#2a1500;border-radius:99px;padding:4px 10px;font-weight:900;font-size:12px;box-shadow:0 4px 14px rgba(245,158,11,.55)}
+.wheel-wrap{position:relative;width:min(320px,86vw);aspect-ratio:1;margin:14px auto}
+.wheel-disc{position:absolute;inset:0;border-radius:50%;border:8px solid #fbbf24;box-shadow:0 0 44px rgba(251,191,36,.75),inset 0 0 44px rgba(0,0,0,.65);transition:transform 4.6s cubic-bezier(.12,.8,.08,1)}
+.wheel-disc::after{content:"🎡";position:absolute;inset:0;display:grid;place-items:center;font-size:58px;text-shadow:0 0 22px #fbbf24}
+.wheel-pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:3;font-size:34px;color:#fbbf24;text-shadow:0 0 14px #f59e0b}
+.wheel-seg{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}
+.prize-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin:12px 0}
+.prize-list div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800}
+.portal-reels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.portal-reel{height:118px;border-radius:16px;border:2px solid #a855f7;background:radial-gradient(circle at 50% 20%,rgba(232,121,249,.5),rgba(20,8,48,.96) 68%);box-shadow:0 0 26px rgba(168,85,247,.75),inset 0 0 30px rgba(56,189,248,.35);display:grid;place-items:center;font-size:48px;overflow:hidden}
+.portal-reel.spinning{animation:reelShake .12s linear infinite}
+@keyframes reelShake{25%{transform:translateY(-3px)}75%{transform:translateY(3px)}}
+@media(prefers-reduced-motion:reduce){.wheel-banner .wic,.portal-reel.spinning{animation:none}.wheel-disc{transition-duration:.4s}}
 .ability-card{position:relative;border:0;padding:3px;border-radius:16px;color:#fff;text-align:left;
  background:linear-gradient(160deg,var(--rc1),var(--rc2) 42%,#1e0a45 78%,var(--rc1));
  box-shadow:0 14px 30px rgba(0,0,0,.62),0 0 18px var(--rglow),inset 0 1px 0 #ffffffcc;
@@ -451,6 +469,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
       <div class="compass">N</div>
     </div>
+    <div id="dailyWheelBanner"></div>
     <div class="zones" id="zones"></div>
     <div class="hero-banner">
       <img src="assets/campaign-bg.jpg" alt="">
@@ -854,7 +873,7 @@ const ACHIEVEMENTS=[
  {id:"chapter12",icon:"🌌",name:"Salvador da cidade",desc:"Complete a campanha",goal:12,key:"chapters"},
  {id:"evolveS",icon:"💜",name:"Rank S",desc:"Evolua sua carta até S",goal:3,key:"tier"}];
 
-/* ================= CARTAS DE HABILIDADE (236) =================
+/* ================= CARTAS DE HABILIDADE (286) =================
    Bolo inicial: 100 comuns distintas. Cada mutante novo sorteia 4
    (1 ataque, 1 defesa, 2 tipos variados) — ninguém começa igual.
    As outras se conquistam jogando, cada uma com esquema próprio. */
@@ -862,7 +881,8 @@ const CARD_RARITIES=[
  {id:"comum",name:"Comum",stars:2},
  {id:"rara",name:"Rara",stars:3},
  {id:"epica",name:"Épica",stars:4},
- {id:"lendaria",name:"Lendária",stars:5}];
+ {id:"lendaria",name:"Lendária",stars:5},
+ {id:"superrara",name:"Super Rara",stars:5}];
 const CARD_TYPES={
  ataque:{icon:"⚔️",label:"Ataque"},
  defesa:{icon:"🛡️",label:"Defesa"},
@@ -913,11 +933,17 @@ function cardUnlockFor(rarity,k){
   kind=pick(["bossWins","chapterWins","bestStreak","pvpWins","tier","eventWins","heroes","bossWins"]);
   goal=kind==="tier"?2+Math.floor(k/8):kind==="heroes"?6+Math.floor(k/3):kind==="chapterWins"?4+Math.floor(k/4):3+Math.floor(k/4);
   cost=500+k*60;
- }else{
+ }else if(rarity==="lendaria"){
   kind=pick(["chapterWins","bossWins","bestStreak","pvpWins","tier","heroes","eventWins","bossWins"]);
   goal=kind==="chapterWins"?8+Math.floor(k/3):kind==="tier"?3+Math.floor(k/6):kind==="heroes"?12+k:
        kind==="bestStreak"?7+Math.floor(k/3):6+Math.floor(k/3);
   cost=2400+k*300;
+ }else{ /* super rara: topo do jogo, só 50, conquista duríssima */
+  kind=pick(["bossWins","chapterWins","bestStreak","pvpWins","tier","heroes","eventWins","bossWins","chapterWins","bestStreak"]);
+  goal=kind==="chapterWins"?12:kind==="tier"?5:kind==="heroes"?25+Math.floor(k/2):
+       kind==="bestStreak"?12+Math.floor(k/4):kind==="eventWins"?10+Math.floor(k/3):
+       kind==="pvpWins"?12+Math.floor(k/3):14+Math.floor(k/2);
+  cost=6000+k*400;
  }
  return {kind:kind,goal:goal,cost:cost};
 }
@@ -997,6 +1023,31 @@ const CARD_CATALOG=[];
    element:el.id,cost:cost,power:power,icon:CARD_TYPES[type].icon,artIndex:(i*37+11)%112,
    unlock:cardUnlockFor("comum",k),effect:cardEffectText(type,power)});
  });
+ /* +50 SUPER RARAS (carta-233..282): raridade topo, só 50 no jogo,
+    poder acima da lendária e conquista duríssima. Identidade das
+    236 cartas anteriores intacta — nenhum save quebra. */
+ const superTypes=Object.keys(CARD_TYPES);
+ for(let j=0;j<50;j++){
+  const i=232+j;
+  const type=superTypes[(j*3+Math.floor(j/8))%superTypes.length];
+  const el=ELEMENTS[(j*5+Math.floor(j/6))%ELEMENTS.length];
+  const r2=mulberry(77000+j*271);
+  let power=Math.round(228+r2()*72);
+  if(type==="combo")power=Math.round(power*0.62);
+  if(type==="defesa"||type==="cura")power=Math.round(power*1.35);
+  if(type==="buff"||type==="debuff")power=1;
+  let cost=power>272?5:4;
+  if(type==="buff"||type==="debuff")cost=2;
+  if(type==="contra")cost=Math.max(2,cost-1);
+  let name=CARD_NAME_A[type][(j*2+3)%CARD_NAME_A[type].length]+" "+CARD_NAME_B[el.id]+" Supremo";
+  if(usedNames.has(name))name=name+" de "+CARD_NAME_C[(j*7+5)%CARD_NAME_C.length];
+  let suffix=2;const baseName=name;
+  while(usedNames.has(name)){name=baseName+" "+["II","III","IV","V"][suffix-2]||baseName+" "+suffix;suffix++}
+  usedNames.add(name);
+  CARD_CATALOG.push({id:"carta-"+String(i+1).padStart(3,"0"),name:name,type:type,rarity:"superrara",
+   element:el.id,cost:cost,power:power,icon:CARD_TYPES[type].icon,artIndex:(j*41+17)%112,
+   unlock:cardUnlockFor("superrara",j),effect:cardEffectText(type,power)});
+ }
 })();
 const cardById=id=>CARD_CATALOG.find(c=>c.id===id);
 const BASIC_CARD_IDS=BASIC_CARDS.map(c=>c.id);
@@ -1050,7 +1101,7 @@ function cardUnlockProgress(card,st){
    Vencer inimigo rende essência do elemento DELE. Carta rara/épica/
    lendária e herói épico+ só conquistam gastando essência do próprio
    elemento — tem que caçar o elemento certo (chefões na Arena). */
-const ESSENCE_CARD_COST={comum:0,rara:10,epica:35,lendaria:100};
+const ESSENCE_CARD_COST={comum:0,rara:10,epica:35,lendaria:100,superrara:200};
 const ESSENCE_HERO_COST=[0,0,25,55,100,160]; /* por tier: épico,S,SS,SSS */
 function essenceOf(st,elId){return (st&&st.essences&&st.essences[elId])||0}
 function essenceDropFor(o){
@@ -1072,6 +1123,177 @@ function essenceFarmHint(elId){
  if(bi>=0)return "Farme "+el.icon+" vencendo o chefão "+VILLAINS[bi].name+
   " na Arena (Nv. "+(4+bi*2)+", rende ~"+essenceDropFor({boss:true,level:4+bi*2})+" por vitória)";
  return "Farme "+el.icon+" vencendo inimigos de "+el.name;
+}
+/* ---- Roletas + cupom de desconto ----
+   Diária: roda dourada, 1 giro grátis por dia.
+   Chefão: portal de energia (3 rolos) ao vencer boss, com chance.
+   Cupom vale na próxima conquista rara+ (carta ou herói épico+),
+   descontando moedas E essências. Sem prêmio vazio nas duas. */
+const WHEEL_DAILY_PRIZES=[
+ {id:"coins",icon:"🪙",label:"Moedas",weight:25,color:"#f59e0b"},
+ {id:"essence",icon:"🔮",label:"Essência aleatória",weight:20,color:"#38bdf8"},
+ {id:"desc10",icon:"🎟️",label:"10% OFF rara+",weight:15,color:"#a855f7"},
+ {id:"desc20",icon:"🎟️",label:"20% OFF rara+",weight:10,color:"#7c3aed"},
+ {id:"desc30",icon:"👑",label:"30% OFF rara+",weight:5,color:"#e879f9"},
+ {id:"card",icon:"🃏",label:"Carta bônus",weight:15,color:"#22c55e"},
+ {id:"hero",icon:"🦸",label:"Personagem comum",weight:10,color:"#ef4444"}];
+const WHEEL_BOSS_PRIZES=[
+ {id:"desc30",icon:"🎟️",label:"30% OFF rara+",weight:20},
+ {id:"desc50",icon:"👑",label:"50% OFF rara+/super",weight:15},
+ {id:"essence2x",icon:"🔮",label:"Essência em dobro",weight:25},
+ {id:"coins",icon:"🪙",label:"Muitas moedas",weight:15},
+ {id:"rarecard",icon:"🃏",label:"Carta rara bônus",weight:15},
+ {id:"hero",icon:"🦸",label:"Personagem",weight:10}];
+function pickWeighted(prizes,rng){
+ rng=rng||Math.random;
+ const total=prizes.reduce((a,p)=>a+p.weight,0);
+ let roll=rng()*total;
+ for(const p of prizes){roll-=p.weight;if(roll<0)return p}
+ return prizes[prizes.length-1];
+}
+function localDateKey(d){d=d||new Date();
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dailyWheelAvailable(st,now){return !!st&&st.wheelDailyDate!==localDateKey(now)}
+function bossWheelChance(level){
+ level=Math.max(1,level||1);
+ if(level>=20)return 1;              /* super chefão: giro garantido */
+ if(level>=12)return 0.7;
+ if(level>=8)return 0.55;
+ return 0.4;                          /* boss de capítulo/arena */
+}
+function couponPct(st){return (st&&st.discountCoupon&&st.discountCoupon.pct)||0}
+function discountedCost(cost,pct){return Math.max(0,Math.ceil(cost*(100-(pct||0))/100))}
+function grantCoupon(st,pct,source){
+ if(!st.discountCoupon||pct>st.discountCoupon.pct)
+  st.discountCoupon={pct:pct,source:source||"roleta"};
+ return st.discountCoupon;
+}
+function consumeCoupon(st){const c=st.discountCoupon||null;st.discountCoupon=null;return c}
+function wheelBonusCard(st,rarities,rng){
+ rng=rng||Math.random;
+ const pool=CARD_CATALOG.filter(c=>rarities.includes(c.rarity)&&!st.cardsOwned.includes(c.id));
+ return pool.length?pool[Math.floor(rng()*pool.length)]:null;
+}
+function wheelBonusHero(st,rng){
+ rng=rng||Math.random;
+ const pool=HEROES.filter(h=>h.tier<=1&&!st.owned.includes(h.id));
+ return pool.length?pool[Math.floor(rng()*pool.length)]:null;
+}
+/* Aplica o prêmio no estado e devolve texto do prêmio. ctx: {element, essenceAmt} */
+function applyWheelPrize(st,prizeId,ctx,rng){
+ ctx=ctx||{};rng=rng||Math.random;
+ switch(prizeId){
+  case "coins":{const n=ctx.boss?600+Math.floor(rng()*600):150+Math.floor(rng()*250);
+   st.coins+=n;return "🪙 +"+fmt(n)+" moedas"}
+  case "essence":{const el=ELEMENTS[Math.floor(rng()*ELEMENTS.length)];
+   const n=12+Math.floor(rng()*14);grantEssence(st,el.id,n);
+   return el.icon+" +"+n+" essências de "+el.name}
+  case "essence2x":{const el=elById(ctx.element||"sombra");
+   const n=Math.max(10,(ctx.essenceAmt||15)*2);grantEssence(st,el.id,n);
+   return el.icon+" +"+n+" essências de "+el.name+" (dobro do chefão!)"}
+  case "desc10":grantCoupon(st,10,"roleta diária");return "🎟️ Cupom de 10% OFF na próxima conquista rara+";
+  case "desc20":grantCoupon(st,20,"roleta diária");return "🎟️ Cupom de 20% OFF na próxima conquista rara+";
+  case "desc30":grantCoupon(st,30,ctx.boss?"portal do chefão":"roleta diária");
+   return "👑 Cupom de 30% OFF na próxima conquista rara+";
+  case "desc50":grantCoupon(st,50,"portal do chefão");
+   return "👑 Cupom de 50% OFF na próxima conquista rara+/super rara";
+  case "card":{const c=wheelBonusCard(st,["comum","rara"],rng);
+   if(c){st.cardsOwned.push(c.id);return "🃏 Carta bônus: "+c.name+" ("+CARD_RARITIES.find(r=>r.id===c.rarity).name+")"}
+   st.coins+=300;return "🪙 +300 moedas (coleção de cartas completa)"}
+  case "rarecard":{const c=wheelBonusCard(st,["rara"],rng);
+   if(c){st.cardsOwned.push(c.id);return "🃏 Carta rara bônus: "+c.name}
+   st.coins+=500;return "🪙 +500 moedas (todas as raras já são suas)"}
+  case "hero":{const h=wheelBonusHero(st,rng);
+   if(h){st.owned.push(h.id);if(!st.equipped)st.equipped=h.id;
+    return "🦸 Personagem novo: "+h.name+" ("+TIERS[h.tier].name+")"}
+   st.coins+=400;return "🪙 +400 moedas (personagens comuns completos)"}
+ }
+ st.coins+=100;return "🪙 +100 moedas";
+}
+function renderDailyWheelBanner(){
+ const box=$("#dailyWheelBanner");if(!box)return;
+ if(!S.player){box.innerHTML="";return}
+ const avail=dailyWheelAvailable(S);
+ const cup=couponPct(S);
+ box.innerHTML=`<div class="wheel-banner"><div class="wic">🎡</div>
+  <div class="grow" style="flex:1"><b class="gold" style="font-size:17px">Roleta diária</b>
+  <div class="small muted">${avail?"Seu giro grátis de hoje tá esperando! Moedas, essência, desconto, carta ou personagem.":"Giro de hoje já usado — amanhã tem outro grátis."}${cup?`<br><span class="coupon-chip">🎟️ Cupom ativo: ${cup}% OFF na próxima conquista rara+</span>`:""}</div></div>
+  <button class="btn" ${avail?"":"disabled"} onclick="openDailyWheel()">${avail?"🎡 Girar grátis":"✓ Amanhã"}</button></div>`;
+}
+let wheelSpinning=false;
+function openDailyWheel(){
+ if(!S.player){showCreate();return}
+ if(!dailyWheelAvailable(S)){toast("🎡 Giro de hoje já usado — amanhã tem outro!");return}
+ const seg=360/WHEEL_DAILY_PRIZES.length;
+ const grad=WHEEL_DAILY_PRIZES.map((p,i)=>p.color+" "+(i*seg)+"deg "+((i+1)*seg)+"deg").join(",");
+ const labels=WHEEL_DAILY_PRIZES.map((p,i)=>{
+  const a=(i*seg+seg/2-90)*Math.PI/180;
+  const x=Math.cos(a)*38,y=Math.sin(a)*38;
+  return `<span class="wheel-seg" style="transform:translate(${x}%,${y}%) translate(-50%,-50%) rotate(${i*seg+seg/2}deg)">${p.icon} ${p.label}</span>`}).join("");
+ openModal(`<div style="text-align:center;padding:4px 0">
+  <h2 style="margin:4px 0">🎡 Roleta diária</h2>
+  <p class="small muted" style="margin:0">1 giro grátis por dia. Sem prêmio vazio!</p>
+  <div class="wheel-wrap"><div class="wheel-pointer">▼</div>
+   <div class="wheel-disc" id="wheelDisc" style="background:conic-gradient(from -${seg/2}deg,${grad})">${labels}</div></div>
+  <div class="prize-list">${WHEEL_DAILY_PRIZES.map(p=>`<div>${p.icon} ${p.label} · <b class="gold">${p.weight}%</b></div>`).join("")}</div>
+  <div id="wheelResult" style="min-height:26px;font-weight:900"></div>
+  <button class="btn" id="wheelSpinBtn" style="width:100%" onclick="spinDailyWheel()">🎡 GIRAR GRÁTIS</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="closeModal()">Agora não</button></div>`);
+}
+function spinDailyWheel(){
+ if(wheelSpinning||!dailyWheelAvailable(S))return;
+ wheelSpinning=true;
+ const prize=pickWeighted(WHEEL_DAILY_PRIZES);
+ const idx=WHEEL_DAILY_PRIZES.indexOf(prize);
+ const seg=360/WHEEL_DAILY_PRIZES.length;
+ const target=360*6-(idx*seg+seg/2);
+ const disc=$("#wheelDisc"),btn=$("#wheelSpinBtn");
+ if(btn){btn.disabled=true;btn.textContent="🎡 Girando..."}
+ if(disc)disc.style.transform="rotate("+target+"deg)";
+ sfx("coin");
+ setTimeout(()=>{
+  S.wheelDailyDate=localDateKey();
+  const txt=applyWheelPrize(S,prize.id,{});
+  save();renderAll();coinRain();sfx("win");
+  const r=$("#wheelResult");if(r)r.innerHTML="🎉 "+esc(txt);
+  if(btn){btn.disabled=false;btn.textContent="✅ Prêmio coletado";btn.onclick=()=>closeModal()}
+  wheelSpinning=false;
+ },4800);
+}
+function openBossWheel(elementId,essenceAmt,bossName){
+ const icons=["🎟️","👑","🔮","🪙","🃏","🦸"];
+ openModal(`<div style="text-align:center;padding:4px 0">
+  <div style="font-size:46px">🌌</div>
+  <h2 style="margin:4px 0">Portal do Chefão</h2>
+  <p class="small muted" style="margin:0">Você derrubou <b class="gold">${esc(bossName||"o chefão")}</b> e o portal abriu! Prêmios melhores que os da roleta diária.</p>
+  <div class="portal-reels">${[0,1,2].map(i=>`<div class="portal-reel" id="reel${i}">❓</div>`).join("")}</div>
+  <div class="prize-list">${WHEEL_BOSS_PRIZES.map(p=>`<div>${p.icon} ${p.label} · <b class="gold">${p.weight}%</b></div>`).join("")}</div>
+  <div id="bossWheelResult" style="min-height:26px;font-weight:900"></div>
+  <button class="btn" id="bossWheelBtn" style="width:100%" onclick="spinBossWheel('${elementId}',${essenceAmt||0})">🌌 GIRAR O PORTAL</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="closeModal()">Guardar pra depois (perde o giro)</button></div>`);
+}
+function spinBossWheel(elementId,essenceAmt){
+ if(wheelSpinning)return;
+ wheelSpinning=true;
+ const prize=pickWeighted(WHEEL_BOSS_PRIZES);
+ const btn=$("#bossWheelBtn");
+ if(btn){btn.disabled=true;btn.textContent="🌌 Girando..."}
+ const icons=["🎟️","👑","🔮","🪙","🃏","🦸"];
+ const reels=[0,1,2].map(i=>$("#reel"+i));
+ reels.forEach(r=>{if(r)r.classList.add("spinning")});
+ const iv=setInterval(()=>{reels.forEach(r=>{if(r)r.textContent=icons[Math.floor(Math.random()*icons.length)]})},90);
+ sfx("coin");
+ setTimeout(()=>{
+  clearInterval(iv);
+  reels.forEach(r=>{if(r){r.classList.remove("spinning");r.textContent=prize.icon}});
+  const txt=applyWheelPrize(S,prize.id,{boss:true,element:elementId,essenceAmt:essenceAmt});
+  save();renderAll();coinRain();sfx("win");setTimeout(()=>sfx("evolve"),400);
+  const r=$("#bossWheelResult");if(r)r.innerHTML="🎉 "+esc(txt);
+  if(btn){btn.disabled=false;btn.textContent="✅ Prêmio coletado";btn.onclick=()=>closeModal()}
+  wheelSpinning=false;
+ },2600);
 }
 function essenceBarHTML(){
  return ELEMENTS.map(e=>{const n=essenceOf(S,e.id);
@@ -1103,7 +1325,7 @@ function buildEnemyDeck(enemy,rng){
  const deck=[];
  Object.keys(want).forEach(type=>{
   for(let n=0;n<want[type];n++){
-   const rarity=boss&&n===0&&type==="especial"?"lendaria":rarPool[Math.floor(rng()*rarPool.length)];
+   const rarity=boss&&n===0&&type==="especial"?(lvl>=20?"superrara":"lendaria"):rarPool[Math.floor(rng()*rarPool.length)];
    let pool=CARD_CATALOG.filter(c=>c.type===type&&c.rarity===rarity&&c.element===enemy.el.id);
    if(!pool.length)pool=CARD_CATALOG.filter(c=>c.type===type&&c.rarity===rarity);
    if(!pool.length)pool=CARD_CATALOG.filter(c=>c.type===type);
@@ -1343,7 +1565,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,essences:{},installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1351,6 +1573,11 @@ function ensureCards(st){
  if(!st.essences||typeof st.essences!=="object"||Array.isArray(st.essences))st.essences={};
  ELEMENTS.forEach(e=>{const v=Math.round(Number(st.essences[e.id])||0);
   st.essences[e.id]=Math.max(0,Math.min(1000000,v))});
+ if(typeof st.wheelDailyDate!=="string")st.wheelDailyDate="";
+ if(st.discountCoupon&&typeof st.discountCoupon==="object"){
+  const pct=Math.round(Number(st.discountCoupon.pct)||0);
+  st.discountCoupon=(pct>=10&&pct<=50)?{pct:pct,source:String(st.discountCoupon.source||"roleta")}:null;
+ }else st.discountCoupon=null;
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
  if(!Array.isArray(st.starterCards))st.starterCards=[];
@@ -1498,7 +1725,7 @@ function renderMap(){
  $("#zones").innerHTML=ZONES.map(z=>`<button class="zone" onclick="startZone('${z.id}')">
    <b>${z.icon} ${z.name}</b><span>${z.desc} · Nv. ${z.level}${S.zonesDone.includes(z.id)?" · ✓ feita":""}</span>
    <span class="rew">🪙 ${z.coins} · +${z.xp} XP</span></button>`).join("");
- renderDaily();renderEvent()}
+ renderDaily();renderEvent();renderDailyWheelBanner()}
 const DAILY=[
  {id:"b3",icon:"⚔️",name:"Guerreiro do dia",desc:"Lute 3 batalhas",goal:3,key:"battles",reward:120},
  {id:"w2",icon:"🏆",name:"Duas vitórias",desc:"Vença 2 batalhas hoje",goal:2,key:"wins",reward:180},
@@ -1519,7 +1746,7 @@ function renderEvent(){const e=todayEvent();
 function renderArena(){$("#arenaRecord").textContent=S.wins+"V · "+S.losses+"D";
  $("#bossList").innerHTML=VILLAINS.map((v,i)=>`<div class="rowitem"><img src="${v.img}" alt="">
   <div class="grow"><b>${v.name}</b><span class="small muted">${elById(v.element).icon} ${elById(v.element).name} · Nv. ${4+i*2}</span><br>
-  <span class="gold small" style="font-weight:900">🪙 ${380+i*160} · +${200+i*70} XP</span><br><span class="small" style="font-weight:900;color:${elById(v.element).color}">${elById(v.element).icon} +${essenceDropFor({boss:true,level:4+i*2})} essências ao vencer</span></div>
+  <span class="gold small" style="font-weight:900">🪙 ${380+i*160} · +${200+i*70} XP</span><br><span class="small" style="font-weight:900;color:${elById(v.element).color}">${elById(v.element).icon} +${essenceDropFor({boss:true,level:4+i*2})} essências ao vencer</span><br><span class="small" style="font-weight:900;color:#e879f9">🌌 Portal do Chefão: ${bossWheelChance(4+i*2)>=1?"giro GARANTIDO ao vencer":"chance de "+Math.round(bossWheelChance(4+i*2)*100)+"% de girar ao vencer"}</span></div>
   <button class="smallbtn" onclick="startBattle({boss:${i}})">Lutar</button></div>`).join("");
  const rivals=[["Lua (irmã)",4200],["Rafa Neon",3600],["Bia Ônix",2950],["Theo Brutal",2300],["Nina Prisma",1700]];
  const rows=[...rivals.map(([n,s])=>[n,s,false]),[(S.player?S.player.name:"Você")+" (você)",score(),true]].sort((a,b)=>b[1]-a[1]);
@@ -1591,10 +1818,12 @@ function abilityCardHTML(card,opts){
     ${opts.album&&S.starterCards&&S.starterCards.includes(card.id)?'<div class="starter-tag">🎁 INICIAL SORTEADA</div>':""}
     ${opts.album?(owned?
       `<button class="deck-btn" ${S.deck.length>=12||inDeck>=3?"disabled":""} onclick="addToDeck('${card.id}')">${inDeck?"No baralho x"+inDeck+" · ":""}＋ Baralho</button>`:
-      (()=>{const ec=ESSENCE_CARD_COST[card.rarity]||0,have=essenceOf(S,card.element),el=elById(card.element);
-        const can=prog.met&&S.coins>=prog.cost&&have>=ec;
-        return `<div class="unlock-txt">${prog.label}<br>Progresso: ${fmt(prog.cur)}/${fmt(prog.goal)}${prog.cost?" · resgate 🪙 "+fmt(prog.cost):""}${ec?`<br><span class="ess-cost" style="color:${el.color}">${el.icon} Essência: ${fmt(have)}/${ec}</span>${have<ec?"<br>"+essenceFarmHint(card.element):""}`:""}</div>
-       <button class="claim-btn" ${can?"":"disabled"} onclick="claimCard('${card.id}')">${!prog.met?"🔒 Ainda não":S.coins<prog.cost?"🪙 Faltam moedas":have<ec?el.icon+" Faltam essências":"🎁 Resgatar carta!"}</button>`})()):""}
+      (()=>{const cup=card.rarity!=="comum"?couponPct(S):0;
+        const ec=discountedCost(ESSENCE_CARD_COST[card.rarity]||0,cup),have=essenceOf(S,card.element),el=elById(card.element);
+        const coinCost=discountedCost(prog.cost,cup);
+        const can=prog.met&&S.coins>=coinCost&&have>=ec;
+        return `<div class="unlock-txt">${prog.label}<br>Progresso: ${fmt(prog.cur)}/${fmt(prog.goal)}${prog.cost?" · resgate 🪙 "+fmt(coinCost)+(cup?" <s>"+fmt(prog.cost)+"</s> 🎟️-"+cup+"%":""):""}${ec?`<br><span class="ess-cost" style="color:${el.color}">${el.icon} Essência: ${fmt(have)}/${ec}</span>${have<ec?"<br>"+essenceFarmHint(card.element):""}`:""}</div>
+       <button class="claim-btn" ${can?"":"disabled"} onclick="claimCard('${card.id}')">${!prog.met?"🔒 Ainda não":S.coins<coinCost?"🪙 Faltam moedas":have<ec?el.icon+" Faltam essências":"🎁 Resgatar carta!"+(cup?" 🎟️-"+cup+"%":"")}</button>`})()):""}
    </div>
   </div>
  </${tag}>`;
@@ -1602,7 +1831,8 @@ function abilityCardHTML(card,opts){
 function renderCards(){
  const album=$("#cardAlbum");if(!album)return;
  ensureCards(S);
- const claimable=CARD_CATALOG.filter(c=>!S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&S.coins>=(cardUnlockProgress(c,S).cost||0)&&essenceOf(S,c.element)>=(ESSENCE_CARD_COST[c.rarity]||0)).length;
+ const claimable=CARD_CATALOG.filter(c=>{const cp=c.rarity!=="comum"?couponPct(S):0;
+  return !S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&S.coins>=discountedCost(cardUnlockProgress(c,S).cost||0,cp)&&essenceOf(S,c.element)>=discountedCost(ESSENCE_CARD_COST[c.rarity]||0,cp)}).length;
  $("#cardCount").textContent=S.cardsOwned.length+"/"+CARD_CATALOG.length+" cartas"+(claimable?" · 🎁 "+claimable+" pra resgatar!":"");
  const vp=$("#veteranPack");
  if(vp)vp.innerHTML=(S.player&&(!S.starterCards||S.starterCards.length<4))?
@@ -1617,16 +1847,16 @@ function renderCards(){
   return `<button class="deck-chip rar-${c.rarity}" title="Remover" onclick="removeFromDeck(${i})">${c.icon} ${esc(c.name)} · ${c.cost}⚡ ✕</button>`}).join("");
  const filters=[["todas","Todas "+CARD_CATALOG.length],["minhas","Minhas"],["iniciais","🎁 Iniciais"],
   ["resgataveis","🎁 Resgatáveis"],
-  ["comum","Comuns "+STARTER_POOL.length],["rara","Raras"],["epica","Épicas"],["lendaria","Lendárias"]];
+  ["comum","Comuns "+STARTER_POOL.length],["rara","Raras"],["epica","Épicas"],["lendaria","Lendárias"],["superrara","👑 Super Raras 50"]];
  $("#cardFilters").innerHTML=filters.map(([id,n])=>
   `<button class="chip ${cardFilter===id?"on":""}" onclick="setCardFilter('${id}')">${n}</button>`).join("");
  let list=CARD_CATALOG.filter(c=>{
   if(cardFilter==="minhas")return S.cardsOwned.includes(c.id);
   if(cardFilter==="iniciais")return S.starterCards&&S.starterCards.includes(c.id);
-  if(cardFilter==="resgataveis")return !S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&essenceOf(S,c.element)>=(ESSENCE_CARD_COST[c.rarity]||0);
+  if(cardFilter==="resgataveis")return !S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&essenceOf(S,c.element)>=discountedCost(ESSENCE_CARD_COST[c.rarity]||0,c.rarity!=="comum"?couponPct(S):0);
   if(cardFilter!=="todas")return c.rarity===cardFilter;
   return true});
- const order={lendaria:0,epica:1,rara:2,comum:3};
+ const order={superrara:0,lendaria:1,epica:2,rara:3,comum:4};
  list=list.slice().sort((a,b)=>
   (((S.starterCards||[]).includes(b.id))-((S.starterCards||[]).includes(a.id)))||
   (S.cardsOwned.includes(b.id)-S.cardsOwned.includes(a.id))||
@@ -1638,10 +1868,14 @@ function setCardFilter(f){cardFilter=f;renderCards()}
 function claimCard(id){const card=cardById(id);if(!card||S.cardsOwned.includes(id))return;
  const prog=cardUnlockProgress(card,S);
  if(!prog.met){toast("🔒 "+prog.label+" ("+prog.cur+"/"+prog.goal+")");return}
- if(S.coins<prog.cost){toast("🪙 Faltam "+fmt(prog.cost-S.coins)+" moedas pro resgate");return}
- const ec=ESSENCE_CARD_COST[card.rarity]||0;
+ const cup=card.rarity!=="comum"?couponPct(S):0;
+ const coinCost=discountedCost(prog.cost,cup);
+ if(S.coins<coinCost){toast("🪙 Faltam "+fmt(coinCost-S.coins)+" moedas pro resgate");return}
+ const ec=discountedCost(ESSENCE_CARD_COST[card.rarity]||0,cup);
  if(essenceOf(S,card.element)<ec){toast(elById(card.element).icon+" Faltam "+(ec-essenceOf(S,card.element))+" essências — "+essenceFarmHint(card.element));return}
- S.coins-=prog.cost;if(ec)grantEssence(S,card.element,-ec);S.cardsOwned.push(id);save();renderAll();coinRain();sfx("evolve");
+ S.coins-=coinCost;if(ec)grantEssence(S,card.element,-ec);
+ if(cup)consumeCoupon(S);
+ S.cardsOwned.push(id);save();renderAll();coinRain();sfx("evolve");
  toast("🃏 Nova carta "+CARD_RARITIES.find(r=>r.id===card.rarity).name+": "+card.name+"! Adicione ao baralho.")}
 function addToDeck(id){ensureCards(S);
  if(!S.cardsOwned.includes(id))return;
@@ -1669,7 +1903,7 @@ function showStarterPack(ids,veteran){
   <button class="btn ghost" style="width:100%" onclick="closeModal();goPage('${veteran?"mapa":"loja"}')">${veteran?"▶️ Voltar pro mapa":"🃏 Comprar meu primeiro herói"}</button></div>`)}
 function autoDeck(){
  const owned=S.cardsOwned.map(cardById).filter(Boolean);
- const rv={comum:0,rara:1,epica:2,lendaria:3};
+ const rv={comum:0,rara:1,epica:2,lendaria:3,superrara:4};
  const scoreC=c=>rv[c.rarity]*100+c.power/Math.max(c.cost,1);
  const want={ataque:3,defesa:2,especial:2,cura:1,buff:1,debuff:1,combo:1,contra:1};
  let deck=[];
@@ -1725,18 +1959,24 @@ function openHero(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h)re
    .map(([k,v])=>`<div class="stat" style="grid-template-columns:110px 1fr 34px;font-size:12px"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}</div>
   <div style="height:16px"></div>
   ${owned?`<button class="btn" style="width:100%" onclick="equipHero('${id}')">${equipped?"✅ Transformação equipada":"⚡ Equipar como transformação"}</button>`
-   :(()=>{const gate=heroGate(h),ec=ESSENCE_HERO_COST[h.tier]||0,have=essenceOf(S,h.element);
-     const can=gate.ok&&S.coins>=h.cost&&have>=ec;
-     return `<button class="btn" style="width:100%" ${can?"":"disabled"} onclick="buyHero('${id}')">${!gate.ok?"🔒 Libera no capítulo "+gate.need+" · 🪙 "+fmt(h.cost):"Comprar por 🪙 "+fmt(h.cost)+(ec?" + "+el.icon+" "+ec+" essências (você tem "+fmt(have)+")":"")+(S.coins<h.cost?" · faltam "+fmt(h.cost-S.coins)+" moedas":have<ec?" · faltam "+(ec-have)+" essências":"")}</button>${ec&&have<ec?`<p class="small muted" style="margin:8px 0 0">${essenceFarmHint(h.element)}</p>`:""}`})()}`)}
+   :(()=>{const gate=heroGate(h),cup=h.tier>=2?couponPct(S):0;
+     const ec=discountedCost(ESSENCE_HERO_COST[h.tier]||0,cup),have=essenceOf(S,h.element);
+     const coinCost=discountedCost(h.cost,cup);
+     const can=gate.ok&&S.coins>=coinCost&&have>=ec;
+     return `<button class="btn" style="width:100%" ${can?"":"disabled"} onclick="buyHero('${id}')">${!gate.ok?"🔒 Libera no capítulo "+gate.need+" · 🪙 "+fmt(h.cost):"Comprar por 🪙 "+fmt(coinCost)+(cup?" 🎟️-"+cup+"%":"")+(ec?" + "+el.icon+" "+ec+" essências (você tem "+fmt(have)+")":"")+(S.coins<coinCost?" · faltam "+fmt(coinCost-S.coins)+" moedas":have<ec?" · faltam "+(ec-have)+" essências":"")}</button>${ec&&have<ec?`<p class="small muted" style="margin:8px 0 0">${essenceFarmHint(h.element)}</p>`:""}`})()}`)}
 function heroGate(h){const need=[0,0,3,6,9,12][h.tier]||0;
  return {need:need,ok:S.chapters>=need}}
 function buyHero(id){const h=heroById(id);if(!h||S.owned.includes(id))return;
  const gate=heroGate(h);
  if(!gate.ok){toast("🔒 Rank "+TIERS[h.tier].name+" libera no capítulo "+gate.need+" da campanha");return}
- if(S.coins<h.cost){toast("🪙 Moedas insuficientes — vença batalhas!");return}
- const ec=ESSENCE_HERO_COST[h.tier]||0;
+ const cup=h.tier>=2?couponPct(S):0;
+ const coinCost=discountedCost(h.cost,cup);
+ if(S.coins<coinCost){toast("🪙 Moedas insuficientes — vença batalhas!");return}
+ const ec=discountedCost(ESSENCE_HERO_COST[h.tier]||0,cup);
  if(essenceOf(S,h.element)<ec){toast(elById(h.element).icon+" Faltam "+(ec-essenceOf(S,h.element))+" essências — "+essenceFarmHint(h.element));return}
- S.coins-=h.cost;if(ec)grantEssence(S,h.element,-ec);S.owned.push(id);S.dailyStats.buys++;
+ S.coins-=coinCost;if(ec)grantEssence(S,h.element,-ec);
+ if(cup)consumeCoupon(S);
+ S.owned.push(id);S.dailyStats.buys++;
  if(!S.equipped)S.equipped=id;
  save();renderAll();openHero(id);coinRain();sfx("buy");
  toast("🃏 "+h.name+" entrou pra sua coleção!")}
@@ -2968,14 +3208,21 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  grantEssence(S,essEl.id,essAmt);
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
  coinRain();sfx("win");setTimeout(()=>sfx("evolve"),450);
- const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");renderAll();
+ const foe=B.enemy.name;const wasPvp=B.mode==="pvp";
+ const bossWin=!wasPvp&&!!B.enemy.boss;
+ const wheelChance=bossWin?bossWheelChance(B.level):0;
+ const wheelWon=bossWin&&Math.random()<wheelChance;
+ B=null;$("#battle").classList.remove("on");renderAll();
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
   <div class="box"><b style="color:#7dd3fc">⭐ Experiência</b>+${xp} XP</div>
   <div class="box ess-drop" style="grid-column:1/-1;border:1px solid ${essEl.color};box-shadow:0 0 18px ${essEl.color}"><b style="color:${essEl.color}">${essEl.icon} Essência de ${essEl.name}</b>+${essAmt} essências (saldo: ${fmt(essenceOf(S,essEl.id))})</div></div>
+  ${bossWin?(wheelWon?`<p class="gold" style="font-weight:900;margin:14px 0 0">🌌 O Portal do Chefão abriu pra você!</p>`
+   :`<p class="small muted" style="margin:14px 0 0">🌌 Portal do Chefão: chance de ${Math.round(wheelChance*100)}% — não abriu dessa vez. Super chefão (Nv. 20+) é giro garantido!</p>`):""}
   <div style="height:16px"></div>
+  ${wheelWon?`<button class="btn" style="width:100%" onclick="openBossWheel('${essEl.id}',${essAmt},'${esc(foe).replace(/'/g,"")}')">🌌 Girar o Portal do Chefão</button><div style="height:10px"></div>`:""}
   <button class="btn" style="width:100%" onclick="closeModal();startBattle({arena:true})">⚔️ Lutar de novo</button>
   <div style="height:10px"></div>
   <button class="btn ghost" style="width:100%" onclick="closeModal()">Voltar ao mapa</button></div>`)}
@@ -3020,12 +3267,12 @@ function createPlayer(){const name=($("#newName").value||"Kairo").trim()||"Kairo
  if(drawn)showStarterPack(drawn,false);
  else{toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}}
 function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
- if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen))setTimeout(maybeTutorial,700);
+ if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen))setTimeout(maybeTutorial,700);
  if(S.player&&(!S.starterCards||S.starterCards.length<4)&&!S.veteranPackOffered){
   S.veteranPackOffered=true;save();
   setTimeout(()=>toast("🎁 Novidade: sorteie suas 4 cartas iniciais na Coleção!"),1600)}}
 function maybeTutorial(){
- if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen))return;
+ if(!S.player||(S.cardTutorialSeen&&S.essenceTutorialSeen&&S.wheelTutorialSeen))return;
  if($("#battle").classList.contains("on")||$("#modal").classList.contains("on")){
   setTimeout(maybeTutorial,1500);return}
  startTutorial(false)}
@@ -3033,7 +3280,10 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 e fraqueza elemental +35%.</p>
- <p>🎴 <b>236 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
+ <p>🎴 <b>286 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
+ <p>🎡 <b>Roleta diária:</b> todo dia um giro grátis na roda dourada do mapa — moedas, essência, desconto de 10% a 30%, carta bônus ou personagem. Sem prêmio vazio.</p>
+ <p>🌌 <b>Portal do Chefão:</b> vencer chefão tem chance de abrir o portal de energia (super chefão Nv. 20+ é giro garantido) com prêmios melhores: desconto de até 50%, essência em dobro, carta rara bônus. O cupom vale na próxima conquista rara+ e desconta moedas e essências.</p>
+ <p>👑 <b>Super Raras:</b> só 50 cartas no topo do jogo, acima das lendárias — poder absurdo e conquista duríssima (200 essências do elemento + missão pesada). O desconto da roleta ajuda!</p>
  <p>🪙 <b>Moedas:</b> vença batalhas, complete missões diárias e eventos. Você começa com 300.</p>
  <p>🔮 <b>Essências por elemento:</b> vencer inimigo de fogo rende essência de fogo 🔥, de raio rende essência de raio ⚡, e assim por diante (12 elementos). Chefão rende bem mais. Carta rara pede 10, épica 35 e lendária 100 essências do elemento dela; herói épico pede 25, S pede 55, SS 100 e SSS 160. O saldo fica na barra colorida no topo — pra farmar um elemento, vença o chefão dele na Arena.</p>
  <p>🃏 <b>Loja Top 100:</b> compre heróis modificados, equipe como transformação classe A.</p>
@@ -3061,8 +3311,10 @@ const TUT_STEPS=[
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
   text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>: as cartas dele ficam no topo (versos roxos) e ele joga uma a uma na sua frente. Ataque rola <b>d20 + Força</b> — <b>19–20 é crítico!</b>"},
- {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"236 cartas pra conquistar",
-  text:"Suas <b>4 iniciais</b> foram sorteadas de um bolo de <b>100 comuns</b> — ninguém começa igual. As outras têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... Lendária é pra quem merece! Monte seu <b>baralho de 12</b> aqui na Coleção."},
+ {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"286 cartas pra conquistar",
+  text:"Suas <b>4 iniciais</b> foram sorteadas de um bolo de <b>100 comuns</b> — ninguém começa igual. As outras têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... E no topo, só <b>50 Super Raras 👑</b>! Monte seu <b>baralho de 12</b> aqui na Coleção."},
+ {page:"mapa",sel:"#dailyWheelBanner",icon:"🎡",title:"Roletas!",
+  text:"Todo dia um <b>giro grátis</b> na <b>roda dourada</b>: moedas, essência, desconto, carta ou personagem. E vencer <b>chefão</b> pode abrir o <b>Portal de energia 🌌</b> com prêmios melhores — super chefão é giro garantido!"},
  {page:"colecao",sel:"#essenceBarAlbum",icon:"🔮",title:"Essências por elemento",
   text:"Vencer inimigo de <b>fogo 🔥</b> rende <b>essência de fogo</b>; de <b>raio ⚡</b>, essência de raio. Carta rara/épica/lendária e herói épico+ só conquistam gastando a <b>essência do próprio elemento</b> — cace o chefão certo na Arena, que rende bem mais!"},
  {page:"loja",sel:"#page-loja .hero-banner",icon:"🃏",title:"Loja Top 100",
@@ -3091,7 +3343,7 @@ function tutStep(dir){tutIdx+=dir;sfx("click");
  if(tutIdx<0)tutIdx=0;showTutStep()}
 function endTutorial(){tutActive=false;$("#tutorial").classList.remove("on");
  $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
- if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;save()}goPage("mapa")}
+ if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen||!S.wheelTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;S.wheelTutorialSeen=true;save()}goPage("mapa")}
 /* ================= PWA: instalar + service worker ================= */
 let deferredInstall=null;
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
