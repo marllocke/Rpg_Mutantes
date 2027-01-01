@@ -1713,15 +1713,11 @@ const CHAMP_SLOTS=[
  {cost:5,uses:3,base:200,perMargin:3,label:"Carta do Campeão"},
  {cost:10,uses:2,base:340,perMargin:4,label:"Carta do Campeão"},
  {cost:12,uses:1,base:520,perMargin:5,label:"ESPECIAL DO CAMPEÃO",special:true}];
-/* Tabela de dano do campeão por raridade (5⚡ / 10⚡ / ESPECIAL 12⚡):
-   comum ~200 de dano direto, SSS especial ~1000. */
-const CHAMP_DAMAGE=[
- [200,340,520],   /* Comum */
- [240,410,620],   /* Raro */
- [290,490,720],   /* Épico */
- [340,570,820],   /* S */
- [390,650,910],   /* SS */
- [440,730,1000]]; /* SSS */
+/* Tabela do Marlon — dano da ESPECIAL 12⚡ por raridade:
+   Comum 200 · Rara 320 · Épica 480 · Lendária/S 650 · Super Rara/SS 800 · SSS 1000.
+   Carta de 10⚡ = 70% da especial; carta de 5⚡ = 40%. */
+const CHAMP_SPECIAL_DAMAGE=[200,320,480,650,800,1000];
+const CHAMP_DAMAGE=CHAMP_SPECIAL_DAMAGE.map(v=>[Math.round(v*0.4),Math.round(v*0.7),v]);
 function championCardsFor(champ){
  const nm=(champ&&champ.name)||"Campeão";
  const el=(champ&&champ.el)||elById("raio");
@@ -2542,7 +2538,7 @@ function openHero(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h)re
   </div>
   <div class="box" style="margin-top:10px"><b class="gold">👑 Cartas do Campeão de ${h.name}</b><br>
   ${championCardsFor({name:h.name,el:el,tier:h.tier}).map(c=>c.icon+" <b>"+esc(c.name)+"</b> · "+c.cost+"⚡ · "+c.uses+" uso(s) · 💥 ~"+c.baseDamage+" de dano "+el.icon).join("<br>")}
-  <br><span class="small muted">Baseada no elemento ${el.icon} ${el.name}; dano escala com a raridade (comum ~200 na de 5⚡, SSS especial ~1000). Ataque d100 × Defesa d100 + energia do defensor — só passa acima; empate bloqueia e escudo absorve/anula. Energia acumula até 12.</span></div>
+  <br><span class="small muted">Baseada no elemento ${el.icon} ${el.name}; dano escala com a raridade (especial: comum 200, rara 320, épica 480, S 650, SS 800, SSS 1000; 10⚡=70%, 5⚡=40%). Ataque d100 × Defesa d100 + energia do defensor — só passa acima; empate bloqueia e escudo absorve/anula. Energia acumula até 12.</span></div>
   <div style="margin-top:14px">${[["FORÇA",h.stats.for],["AGILIDADE",h.stats.agi],["RESISTÊNCIA",h.stats.res],["INTELIGÊNCIA",h.stats.int]]
    .map(([k,v])=>`<div class="stat" style="grid-template-columns:110px 1fr 34px;font-size:12px"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}</div>
   <div style="height:16px"></div>
@@ -4852,7 +4848,7 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir os mapas dos reinos e passe de aba entre eles: Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
  <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
- <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é direto na vida, baseado no <b>elemento do campeão</b> e escalando com a <b>raridade</b> dele (comum ~200 na carta de 5⚡ até SSS com especial ~1000), crescendo com a margem do dado. A <b>energia guardada do defensor soma no dado de defesa</b> dele (metade, até +6) e o <b>escudo dele absorve — podendo anular —</b> o dano que passar; dano, escudo e bônus aparecem na carta antes de jogar. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
+ <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é direto na vida, baseado no <b>elemento do campeão</b> e escalando com a <b>raridade</b> dele (especial comum 200 até SSS 1000; carta de 10 = 70%, de 5 = 40%), crescendo com a margem do dado. A <b>energia guardada do defensor soma no dado de defesa</b> dele (metade, até +6) e o <b>escudo dele absorve — podendo anular —</b> o dano que passar; dano, escudo e bônus aparecem na carta antes de jogar. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
  <p>📊 <b>Dano do campeão por raridade</b> (carta 5⚡ / 10⚡ / ESPECIAL 12⚡, antes da margem do dado):<br>
  ${TIERS.map((t,i)=>"Rank <b>"+t.name+"</b>: "+CHAMP_DAMAGE[i][0]+" / "+CHAMP_DAMAGE[i][1]+" / <b>"+CHAMP_DAMAGE[i][2]+"</b>").join("<br>")}</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ que acumula até 12, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
