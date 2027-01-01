@@ -364,6 +364,15 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
  35%{transform:translate(-50%,-50%) rotateY(0) scale(1.18);opacity:1}
  78%{transform:translate(-50%,-50%) scale(1.1);opacity:1}
  100%{transform:translate(-50%,-38%) scale(1);opacity:0}}
+.essence-bar{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
+.essence-bar::-webkit-scrollbar{display:none}
+.ess-chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;border:1px solid var(--ec);
+ background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(0,0,0,.25));border-radius:99px;
+ padding:5px 10px;font-size:12px;font-weight:900;color:#fff;box-shadow:0 0 10px var(--ec)}
+.ess-chip.zero{opacity:.42;box-shadow:none}
+.ess-cost{font-weight:900}
+.ess-drop{animation:essPop .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes essPop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
 @media(max-width:380px){.hand-fan{min-height:162px}.hand-fan .ability-card .ceffect{display:none}
  .hand-fan .ability-card .cname{min-height:34px}.album-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -399,6 +408,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <button class="hud-btn" id="helpBtn" title="Tutorial" onclick="startTutorial(true)">?</button>
       <button class="hud-btn" id="hudSoundBtn" title="Som" onclick="toggleSound()">🔊</button>
     </div>
+    <div class="essence-bar" id="essenceBarHud" title="Essências por elemento"></div>
   </header>
 
   <section class="page on" id="page-mapa">
@@ -450,6 +460,8 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
         <p>Heróis modificados dos grandes universos. Compre, equipe como transformação e evolua até SSS.</p>
       </div>
     </div>
+    <div class="section-title"><h2>🔮 Essências</h2><span>herói épico+ pede essência do elemento</span></div>
+    <div class="essence-bar" id="essenceBarShop"></div>
     <div class="section-title"><h2>⭐ 10 iniciais</h2><span>suas 300 moedas compram um</span></div>
     <div class="grid" id="starterGrid"></div>
     <div class="section-title"><h2>🃏 Top 100</h2><span id="shopCount"></span></div>
@@ -478,6 +490,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
         <button class="btn ghost" style="padding:12px" onclick="basicDeck()">↩️ Baralho básico</button>
       </div>
     </div>
+    <div class="essence-bar" id="essenceBarAlbum"></div>
     <div class="filters" id="cardFilters"></div>
     <div class="album-grid" id="cardAlbum"></div>
     <div class="section-title"><h2>✨ Criar seu herói</h2><span>400 moedas</span></div>
@@ -741,18 +754,18 @@ const TIERS=[
  {name:"SS",seal:"SS",color:"#fbbf24",stars:5},
  {name:"SSS",seal:"SSS",color:"#fb7185",stars:5}];
 const ELEMENTS=[
- {id:"raio",icon:"⚡",name:"Energia Bioelétrica",weak:"gelo",strong:"Dano em área e velocidade",weakTxt:"Defesa baixa contra gelo",atk:"Garra Psiônica",special:"Explosão Bioelétrica"},
- {id:"fogo",icon:"🔥",name:"Chama Mutante",weak:"agua",strong:"Dano contínuo e pressão",weakTxt:"Apaga em ambientes molhados",atk:"Punho Ígneo",special:"Nova Solar"},
- {id:"gelo",icon:"❄️",name:"Criocinese",weak:"fogo",strong:"Congela e controla o campo",weakTxt:"Frágil contra calor extremo",atk:"Lâmina Glacial",special:"Zero Absoluto"},
- {id:"agua",icon:"🌊",name:"Maré Mutante",weak:"raio",strong:"Cura aliados e empurra inimigos",weakTxt:"Vulnerável a descargas elétricas",atk:"Chicote de Maré",special:"Tsunami Vivo"},
- {id:"terra",icon:"🪨",name:"Geocinese",weak:"planta",strong:"Defesa absurda e tremores",weakTxt:"Lento contra raízes e vinhas",atk:"Punho de Pedra",special:"Terremoto Ônix"},
- {id:"planta",icon:"🌿",name:"Flora Viva",weak:"fogo",strong:"Regeneração e armadilhas",weakTxt:"Queima fácil sob fogo",atk:"Chicote de Vinha",special:"Floresta Furiosa"},
- {id:"metal",icon:"⚙️",name:"Magnetismo",weak:"raio",strong:"Controla metal e projéteis",weakTxt:"Sobrecarrega com eletricidade",atk:"Lâminas Magnéticas",special:"Tempestade de Aço"},
- {id:"luz",icon:"✨",name:"Fotocinese",weak:"sombra",strong:"Velocidade da luz e escudos",weakTxt:"Enfraquece no escuro total",atk:"Rajada Prismática",special:"Supernova"},
- {id:"sombra",icon:"🌑",name:"Umbra Viva",weak:"luz",strong:"Furtividade e medo",weakTxt:"Luz intensa dissolve as sombras",atk:"Garra Umbral",special:"Eclipse Eterno"},
- {id:"mente",icon:"🧠",name:"Telepatia",weak:"sombra",strong:"Prevê ataques e confunde",weakTxt:"Mentes caóticas bloqueiam leitura",atk:"Pulso Mental",special:"Colapso Psíquico"},
- {id:"vento",icon:"🌪️",name:"Aerocinese",weak:"terra",strong:"Mobilidade e cortes de ar",weakTxt:"Preso em espaços fechados",atk:"Lâmina de Vento",special:"Furacão Mutante"},
- {id:"cosmico",icon:"🌌",name:"Energia Cósmica",weak:"mente",strong:"Poder bruto de outro universo",weakTxt:"Instável: pode falhar sob pressão",atk:"Rajada Cósmica",special:"Big Bang Pessoal"}];
+ {id:"raio",color:"#facc15",icon:"⚡",name:"Energia Bioelétrica",weak:"gelo",strong:"Dano em área e velocidade",weakTxt:"Defesa baixa contra gelo",atk:"Garra Psiônica",special:"Explosão Bioelétrica"},
+ {id:"fogo",color:"#f97316",icon:"🔥",name:"Chama Mutante",weak:"agua",strong:"Dano contínuo e pressão",weakTxt:"Apaga em ambientes molhados",atk:"Punho Ígneo",special:"Nova Solar"},
+ {id:"gelo",color:"#7dd3fc",icon:"❄️",name:"Criocinese",weak:"fogo",strong:"Congela e controla o campo",weakTxt:"Frágil contra calor extremo",atk:"Lâmina Glacial",special:"Zero Absoluto"},
+ {id:"agua",color:"#38bdf8",icon:"🌊",name:"Maré Mutante",weak:"raio",strong:"Cura aliados e empurra inimigos",weakTxt:"Vulnerável a descargas elétricas",atk:"Chicote de Maré",special:"Tsunami Vivo"},
+ {id:"terra",color:"#d97706",icon:"🪨",name:"Geocinese",weak:"planta",strong:"Defesa absurda e tremores",weakTxt:"Lento contra raízes e vinhas",atk:"Punho de Pedra",special:"Terremoto Ônix"},
+ {id:"planta",color:"#4ade80",icon:"🌿",name:"Flora Viva",weak:"fogo",strong:"Regeneração e armadilhas",weakTxt:"Queima fácil sob fogo",atk:"Chicote de Vinha",special:"Floresta Furiosa"},
+ {id:"metal",color:"#cbd5e1",icon:"⚙️",name:"Magnetismo",weak:"raio",strong:"Controla metal e projéteis",weakTxt:"Sobrecarrega com eletricidade",atk:"Lâminas Magnéticas",special:"Tempestade de Aço"},
+ {id:"luz",color:"#fde68a",icon:"✨",name:"Fotocinese",weak:"sombra",strong:"Velocidade da luz e escudos",weakTxt:"Enfraquece no escuro total",atk:"Rajada Prismática",special:"Supernova"},
+ {id:"sombra",color:"#a78bfa",icon:"🌑",name:"Umbra Viva",weak:"luz",strong:"Furtividade e medo",weakTxt:"Luz intensa dissolve as sombras",atk:"Garra Umbral",special:"Eclipse Eterno"},
+ {id:"mente",color:"#f472b6",icon:"🧠",name:"Telepatia",weak:"sombra",strong:"Prevê ataques e confunde",weakTxt:"Mentes caóticas bloqueiam leitura",atk:"Pulso Mental",special:"Colapso Psíquico"},
+ {id:"vento",color:"#5eead4",icon:"🌪️",name:"Aerocinese",weak:"terra",strong:"Mobilidade e cortes de ar",weakTxt:"Preso em espaços fechados",atk:"Lâmina de Vento",special:"Furacão Mutante"},
+ {id:"cosmico",color:"#818cf8",icon:"🌌",name:"Energia Cósmica",weak:"mente",strong:"Poder bruto de outro universo",weakTxt:"Instável: pode falhar sob pressão",atk:"Rajada Cósmica",special:"Big Bang Pessoal"}];
 const elById=id=>ELEMENTS.find(e=>e.id===id)||ELEMENTS[0];
 function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const STARTERS=[
@@ -949,6 +962,42 @@ function cardUnlockProgress(card,st){
  return {cur:Math.min(cur,card.unlock.goal),goal:card.unlock.goal,
   met:cur>=card.unlock.goal,cost:card.unlock.cost||0,
   label:UNLOCK_KINDS[card.unlock.kind].icon+" "+UNLOCK_KINDS[card.unlock.kind].label(card.unlock.goal)};
+}
+/* ---- Essências por elemento ----
+   Vencer inimigo rende essência do elemento DELE. Carta rara/épica/
+   lendária e herói épico+ só conquistam gastando essência do próprio
+   elemento — tem que caçar o elemento certo (chefões na Arena). */
+const ESSENCE_CARD_COST={comum:0,rara:10,epica:35,lendaria:100};
+const ESSENCE_HERO_COST=[0,0,25,55,100,160]; /* por tier: épico,S,SS,SSS */
+function essenceOf(st,elId){return (st&&st.essences&&st.essences[elId])||0}
+function essenceDropFor(o){
+ o=o||{};const lvl=Math.max(1,o.level||1);
+ if(o.boss)return Math.min(30,12+lvl);
+ let base=3+Math.floor(lvl/2);
+ if(o.event)base=Math.round(base*1.5);
+ if(o.pvp)base=o.simulated?4:8;
+ return base;
+}
+function grantEssence(st,elId,amount){
+ if(!st.essences)st.essences={};
+ st.essences[elId]=Math.max(0,(st.essences[elId]||0)+amount);
+ return st.essences[elId];
+}
+function essenceFarmHint(elId){
+ const el=elById(elId);
+ const bi=VILLAINS.findIndex(v=>v.element===elId);
+ if(bi>=0)return "Farme "+el.icon+" vencendo o chefão "+VILLAINS[bi].name+
+  " na Arena (Nv. "+(4+bi*2)+", rende ~"+essenceDropFor({boss:true,level:4+bi*2})+" por vitória)";
+ return "Farme "+el.icon+" vencendo inimigos de "+el.name;
+}
+function essenceBarHTML(){
+ return ELEMENTS.map(e=>{const n=essenceOf(S,e.id);
+  return `<span class="ess-chip${n?"":" zero"}" style="--ec:${e.color}" title="Essência de ${e.name}">${e.icon} ${fmt(n)}</span>`}).join("");
+}
+function renderEssenceBars(){
+ const html=essenceBarHTML();
+ ["#essenceBarHud","#essenceBarShop","#essenceBarAlbum"].forEach(sel=>{
+  const el=$(sel);if(el)el.innerHTML=html});
 }
 /* ---- Núcleo da batalha de cartas (puro, testável no harness) ---- */
 function shuffleArr(a,rng){rng=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -1211,11 +1260,14 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,essences:{},installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:BASIC_CARD_IDS.slice(),deck:BASIC_CARD_IDS.concat(BASIC_CARD_IDS,BASIC_CARD_IDS),stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
  st.stats=Object.assign(defaultStats(),st.stats||{});
+ if(!st.essences||typeof st.essences!=="object"||Array.isArray(st.essences))st.essences={};
+ ELEMENTS.forEach(e=>{const v=Math.round(Number(st.essences[e.id])||0);
+  st.essences[e.id]=Math.max(0,Math.min(1000000,v))});
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  BASIC_CARD_IDS.forEach(id=>{if(!st.cardsOwned.includes(id))st.cardsOwned.push(id)});
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
@@ -1336,14 +1388,14 @@ function cardHTML(h,opts={}){const t=TIERS[h.tier];const owned=S.owned.includes(
    ${owned?'<div class="owned-badge">NA COLEÇÃO</div>':""}</div>
   <div class="info"><div class="hname">${h.name}</div><div class="htitle">${h.title}</div>
    ${[["FOR",h.stats.for],["AGI",h.stats.agi],["RES",h.stats.res],["INT",h.stats.int]].map(([k,v])=>`<div class="stat"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}
-   <div class="foot"><span class="price">${owned?"✅ Seu":"🪙 "+fmt(h.cost)}</span><span class="tag">${elById(h.element).icon} ${t.name}</span></div>
+   <div class="foot"><span class="price">${owned?"✅ Seu":"🪙 "+fmt(h.cost)+(ESSENCE_HERO_COST[h.tier]?" + "+elById(h.element).icon+" "+ESSENCE_HERO_COST[h.tier]:"")}</span><span class="tag">${elById(h.element).icon} ${t.name}</span></div>
   </div></button>`}
 function renderHUD(){if(!S.player)return;const eq=equippedHero();
  $("#hudAvatar").src=eq?eq.img:ASSETS["assets/hero-kairo.jpg"];$("#dotMe").src=eq?eq.img:ASSETS["assets/hero-kairo.jpg"];
  $("#hudName").textContent=S.player.name;
  $("#hudSub").textContent="Nv. "+S.player.level+" · Rank "+TIERS[S.cardTier].name+" · "+S.wins+" vitórias";
  $("#hudXp").style.width=Math.min(100,S.player.xp/(S.player.level*300)*100)+"%";
- $("#hudCoins").textContent=fmt(S.coins);$("#hudCrystals").textContent=fmt(S.crystals)}
+ $("#hudCoins").textContent=fmt(S.coins);$("#hudCrystals").textContent=fmt(S.crystals);renderEssenceBars()}
 function renderMap(){
  const next=CHAPTERS[S.chapters];
  $("#missionNow").textContent=next?("Cap. "+next.n+": "+next.name):"Campanha completa! 👑";
@@ -1374,9 +1426,9 @@ function renderEvent(){const e=todayEvent();
  $("#eventCard").innerHTML=`<h3 style="margin:0 0 6px">${e[0]}</h3><p class="small muted" style="margin:0 0 12px">${e[1]}</p>
  <button class="btn purple" style="width:100%" onclick="startBattle({event:true})">Entrar no evento ⚡</button>`}
 function renderArena(){$("#arenaRecord").textContent=S.wins+"V · "+S.losses+"D";
- $("#bossList").innerHTML=VILLAINS.slice(0,5).map((v,i)=>`<div class="rowitem"><img src="${v.img}" alt="">
+ $("#bossList").innerHTML=VILLAINS.map((v,i)=>`<div class="rowitem"><img src="${v.img}" alt="">
   <div class="grow"><b>${v.name}</b><span class="small muted">${elById(v.element).icon} ${elById(v.element).name} · Nv. ${4+i*2}</span><br>
-  <span class="gold small" style="font-weight:900">🪙 ${380+i*160} · +${200+i*70} XP</span></div>
+  <span class="gold small" style="font-weight:900">🪙 ${380+i*160} · +${200+i*70} XP</span><br><span class="small" style="font-weight:900;color:${elById(v.element).color}">${elById(v.element).icon} +${essenceDropFor({boss:true,level:4+i*2})} essências ao vencer</span></div>
   <button class="smallbtn" onclick="startBattle({boss:${i}})">Lutar</button></div>`).join("");
  const rivals=[["Lua (irmã)",4200],["Rafa Neon",3600],["Bia Ônix",2950],["Theo Brutal",2300],["Nina Prisma",1700]];
  const rows=[...rivals.map(([n,s])=>[n,s,false]),[(S.player?S.player.name:"Você")+" (você)",score(),true]].sort((a,b)=>b[1]-a[1]);
@@ -1447,8 +1499,10 @@ function abilityCardHTML(card,opts){
     <div class="ceffect">${esc(card.effect)}</div>
     ${opts.album?(owned?
       `<button class="deck-btn" ${S.deck.length>=12||inDeck>=3?"disabled":""} onclick="addToDeck('${card.id}')">${inDeck?"No baralho x"+inDeck+" · ":""}＋ Baralho</button>`:
-      `<div class="unlock-txt">${prog.label}<br>Progresso: ${fmt(prog.cur)}/${fmt(prog.goal)}${prog.cost?" · resgate 🪙 "+fmt(prog.cost):""}</div>
-       <button class="claim-btn" ${prog.met&&S.coins>=prog.cost?"":"disabled"} onclick="claimCard('${card.id}')">${prog.met?(S.coins>=prog.cost?"🎁 Resgatar carta!":"🪙 Faltam moedas"):"🔒 Ainda não"}</button>`):""}
+      (()=>{const ec=ESSENCE_CARD_COST[card.rarity]||0,have=essenceOf(S,card.element),el=elById(card.element);
+        const can=prog.met&&S.coins>=prog.cost&&have>=ec;
+        return `<div class="unlock-txt">${prog.label}<br>Progresso: ${fmt(prog.cur)}/${fmt(prog.goal)}${prog.cost?" · resgate 🪙 "+fmt(prog.cost):""}${ec?`<br><span class="ess-cost" style="color:${el.color}">${el.icon} Essência: ${fmt(have)}/${ec}</span>${have<ec?"<br>"+essenceFarmHint(card.element):""}`:""}</div>
+       <button class="claim-btn" ${can?"":"disabled"} onclick="claimCard('${card.id}')">${!prog.met?"🔒 Ainda não":S.coins<prog.cost?"🪙 Faltam moedas":have<ec?el.icon+" Faltam essências":"🎁 Resgatar carta!"}</button>`})()):""}
    </div>
   </div>
  </${tag}>`;
@@ -1456,7 +1510,7 @@ function abilityCardHTML(card,opts){
 function renderCards(){
  const album=$("#cardAlbum");if(!album)return;
  ensureCards(S);
- const claimable=CARD_CATALOG.filter(c=>!S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met).length;
+ const claimable=CARD_CATALOG.filter(c=>!S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&S.coins>=(cardUnlockProgress(c,S).cost||0)&&essenceOf(S,c.element)>=(ESSENCE_CARD_COST[c.rarity]||0)).length;
  $("#cardCount").textContent=S.cardsOwned.length+"/220 cartas"+(claimable?" · 🎁 "+claimable+" pra resgatar!":"");
  $("#deckCount").textContent="("+S.deck.length+"/12)";
  $("#deckStrip").innerHTML=S.deck.map((id,i)=>{const c=cardById(id);
@@ -1467,7 +1521,7 @@ function renderCards(){
   `<button class="chip ${cardFilter===id?"on":""}" onclick="setCardFilter('${id}')">${n}</button>`).join("");
  let list=CARD_CATALOG.filter(c=>{
   if(cardFilter==="minhas")return S.cardsOwned.includes(c.id);
-  if(cardFilter==="resgataveis")return !S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met;
+  if(cardFilter==="resgataveis")return !S.cardsOwned.includes(c.id)&&cardUnlockProgress(c,S).met&&essenceOf(S,c.element)>=(ESSENCE_CARD_COST[c.rarity]||0);
   if(cardFilter!=="todas")return c.rarity===cardFilter;
   return true});
  const order={lendaria:0,epica:1,rara:2,comum:3};
@@ -1482,7 +1536,9 @@ function claimCard(id){const card=cardById(id);if(!card||S.cardsOwned.includes(i
  const prog=cardUnlockProgress(card,S);
  if(!prog.met){toast("🔒 "+prog.label+" ("+prog.cur+"/"+prog.goal+")");return}
  if(S.coins<prog.cost){toast("🪙 Faltam "+fmt(prog.cost-S.coins)+" moedas pro resgate");return}
- S.coins-=prog.cost;S.cardsOwned.push(id);save();renderAll();coinRain();sfx("evolve");
+ const ec=ESSENCE_CARD_COST[card.rarity]||0;
+ if(essenceOf(S,card.element)<ec){toast(elById(card.element).icon+" Faltam "+(ec-essenceOf(S,card.element))+" essências — "+essenceFarmHint(card.element));return}
+ S.coins-=prog.cost;if(ec)grantEssence(S,card.element,-ec);S.cardsOwned.push(id);save();renderAll();coinRain();sfx("evolve");
  toast("🃏 Nova carta "+CARD_RARITIES.find(r=>r.id===card.rarity).name+": "+card.name+"! Adicione ao baralho.")}
 function addToDeck(id){ensureCards(S);
  if(!S.cardsOwned.includes(id))return;
@@ -1549,14 +1605,18 @@ function openHero(id){const h=heroById(id)||S.custom.find(c=>c.id===id);if(!h)re
    .map(([k,v])=>`<div class="stat" style="grid-template-columns:110px 1fr 34px;font-size:12px"><span>${k}</span><span class="bar"><i style="width:${v}%"></i></span><span>${v}</span></div>`).join("")}</div>
   <div style="height:16px"></div>
   ${owned?`<button class="btn" style="width:100%" onclick="equipHero('${id}')">${equipped?"✅ Transformação equipada":"⚡ Equipar como transformação"}</button>`
-   :(()=>{const gate=heroGate(h);return `<button class="btn" style="width:100%" ${S.coins<h.cost||!gate.ok?"disabled":""} onclick="buyHero('${id}')">${!gate.ok?"🔒 Libera no capítulo "+gate.need+" · 🪙 "+fmt(h.cost):"Comprar por 🪙 "+fmt(h.cost)+(S.coins<h.cost?" (faltam "+fmt(h.cost-S.coins)+")":"")}</button>`})()}`)}
+   :(()=>{const gate=heroGate(h),ec=ESSENCE_HERO_COST[h.tier]||0,have=essenceOf(S,h.element);
+     const can=gate.ok&&S.coins>=h.cost&&have>=ec;
+     return `<button class="btn" style="width:100%" ${can?"":"disabled"} onclick="buyHero('${id}')">${!gate.ok?"🔒 Libera no capítulo "+gate.need+" · 🪙 "+fmt(h.cost):"Comprar por 🪙 "+fmt(h.cost)+(ec?" + "+el.icon+" "+ec+" essências (você tem "+fmt(have)+")":"")+(S.coins<h.cost?" · faltam "+fmt(h.cost-S.coins)+" moedas":have<ec?" · faltam "+(ec-have)+" essências":"")}</button>${ec&&have<ec?`<p class="small muted" style="margin:8px 0 0">${essenceFarmHint(h.element)}</p>`:""}`})()}`)}
 function heroGate(h){const need=[0,0,3,6,9,12][h.tier]||0;
  return {need:need,ok:S.chapters>=need}}
 function buyHero(id){const h=heroById(id);if(!h||S.owned.includes(id))return;
  const gate=heroGate(h);
  if(!gate.ok){toast("🔒 Rank "+TIERS[h.tier].name+" libera no capítulo "+gate.need+" da campanha");return}
  if(S.coins<h.cost){toast("🪙 Moedas insuficientes — vença batalhas!");return}
- S.coins-=h.cost;S.owned.push(id);S.dailyStats.buys++;
+ const ec=ESSENCE_HERO_COST[h.tier]||0;
+ if(essenceOf(S,h.element)<ec){toast(elById(h.element).icon+" Faltam "+(ec-essenceOf(S,h.element))+" essências — "+essenceFarmHint(h.element));return}
+ S.coins-=h.cost;if(ec)grantEssence(S,h.element,-ec);S.owned.push(id);S.dailyStats.buys++;
  if(!S.equipped)S.equipped=id;
  save();renderAll();openHero(id);coinRain();sfx("buy");
  toast("🃏 "+h.name+" entrou pra sua coleção!")}
@@ -2484,8 +2544,12 @@ function checkLiveEnd(){if(B.liveMode==="coop"){
 function finishLiveBattle(won){if(!B||!B.live||B.rewarded)return;B.rewarded=true;MP.started=false;
  endBattleCommon();commitBattleStats(won);
  let coins=0,xp=0,pts=0;
+ let essEl=null,essAmt=0;
  if(won){S.wins++;S.dailyStats.wins++;coins=B.coins;xp=B.xp;pts=B.liveMode==="coop"?25:45;
-  S.pvpWins=(S.pvpWins||0)+1;S.pvpPoints=(S.pvpPoints||0)+pts;S.coins+=coins;gainXP(xp);coinRain()}
+  S.pvpWins=(S.pvpWins||0)+1;S.pvpPoints=(S.pvpPoints||0)+pts;S.coins+=coins;gainXP(xp);coinRain();
+  essEl=elById(B.liveMode==="coop"?"sombra":(liveFighter(B.allyId)||{}).element);
+  essAmt=essenceDropFor({boss:B.liveMode==="coop",level:B.level,pvp:B.liveMode!=="coop"});
+  grantEssence(S,essEl.id,essAmt);setTimeout(()=>sfx("evolve"),450)}
  else{S.losses++;S.pvpLosses=(S.pvpLosses||0)+1;pts=8;S.pvpPoints=(S.pvpPoints||0)+pts}
  save();publishRanking(false);
  const title=won?"VITÓRIA AO VIVO!":"DERROTA AO VIVO";
@@ -2494,7 +2558,8 @@ function finishLiveBattle(won){if(!B||!B.live||B.rewarded)return;B.rewarded=true
   <h2 style="margin:6px 0">${title}</h2>
   <p class="muted">${won?"A sala inteira viu. GG!":"GG! Peça revanche no chat da sala."}</p>
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
-  <div class="box"><b style="color:#7dd3fc">⭐ XP / Pontos PvP</b>+${xp} XP · +${pts} pts</div></div>
+  <div class="box"><b style="color:#7dd3fc">⭐ XP / Pontos PvP</b>+${xp} XP · +${pts} pts</div>
+  ${essEl?`<div class="box ess-drop" style="grid-column:1/-1;border:1px solid ${essEl.color};box-shadow:0 0 18px ${essEl.color}"><b style="color:${essEl.color}">${essEl.icon} Essência de ${essEl.name}</b>+${essAmt} essências (saldo: ${fmt(essenceOf(S,essEl.id))})</div>`:""}</div>
   <div style="height:16px"></div>
   <button class="btn" style="width:100%" onclick="closeModal();goPage('multiplayer')">📡 Voltar pra sala / revanche</button></div>`)}
 
@@ -2778,14 +2843,18 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  if(B.mode==="pvp"){S.pvpWins=(S.pvpWins||0)+1;pvpPts=B.pvp.simulated?15:35;S.pvpPoints=(S.pvpPoints||0)+pvpPts}
  if(B.opts.chapter){S.chapters=Math.max(S.chapters,B.opts.chapter.n);coins+=40}
  if(B.opts.zone&&!S.zonesDone.includes(B.opts.zone.id))S.zonesDone.push(B.opts.zone.id);
+ const essEl=B.enemy.el,essAmt=essenceDropFor({boss:B.enemy.boss,level:B.level,
+  event:!!B.opts.event,pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
+ grantEssence(S,essEl.id,essAmt);
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
- coinRain();sfx("win");
+ coinRain();sfx("win");setTimeout(()=>sfx("evolve"),450);
  const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");renderAll();
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
-  <div class="box"><b style="color:#7dd3fc">⭐ Experiência</b>+${xp} XP</div></div>
+  <div class="box"><b style="color:#7dd3fc">⭐ Experiência</b>+${xp} XP</div>
+  <div class="box ess-drop" style="grid-column:1/-1;border:1px solid ${essEl.color};box-shadow:0 0 18px ${essEl.color}"><b style="color:${essEl.color}">${essEl.icon} Essência de ${essEl.name}</b>+${essAmt} essências (saldo: ${fmt(essenceOf(S,essEl.id))})</div></div>
   <div style="height:16px"></div>
   <button class="btn" style="width:100%" onclick="closeModal();startBattle({arena:true})">⚔️ Lutar de novo</button>
   <div style="height:10px"></div>
@@ -2828,13 +2897,14 @@ function createPlayer(){const name=($("#newName").value||"Kairo").trim()||"Kairo
  S.player={name,element:chosenElement,level:1,xp:0};save();closeModal();enterGame();
  toast("🧬 "+name+" despertou! Vá à Loja e compre seu primeiro herói");coinRain()}
 function enterGame(){$("#splash").style.display="none";$("#app").style.display="block";$("#mainNav").style.display="grid";renderAll();syncSoundUI();refreshMusic();maybeInstallBanner();
- if(S.player&&!S.cardTutorialSeen)setTimeout(()=>{if(!S.cardTutorialSeen&&!$("#battle").classList.contains("on"))startTutorial(false)},700)}
+ if(S.player&&(!S.cardTutorialSeen||!S.essenceTutorialSeen))setTimeout(()=>{if((!S.cardTutorialSeen||!S.essenceTutorialSeen)&&!$("#battle").classList.contains("on"))startTutorial(false)},700)}
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 e fraqueza elemental +35%.</p>
  <p>🎴 <b>220 cartas:</b> você começa com 4 básicas comuns, sem comprar. As outras 216 (rara, épica, lendária) se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
  <p>🪙 <b>Moedas:</b> vença batalhas, complete missões diárias e eventos. Você começa com 300.</p>
+ <p>🔮 <b>Essências por elemento:</b> vencer inimigo de fogo rende essência de fogo 🔥, de raio rende essência de raio ⚡, e assim por diante (12 elementos). Chefão rende bem mais. Carta rara pede 10, épica 35 e lendária 100 essências do elemento dela; herói épico pede 25, S pede 55, SS 100 e SSS 160. O saldo fica na barra colorida no topo — pra farmar um elemento, vença o chefão dele na Arena.</p>
  <p>🃏 <b>Loja Top 100:</b> compre heróis modificados, equipe como transformação classe A.</p>
  <p>🧬 <b>Evolução:</b> funda a identidade de um herói na sua carta e suba até SSS.</p>
  <p>✨ <b>Seu herói:</b> envie uma imagem, o poder é sorteado e vira carta.</p>
@@ -2862,6 +2932,8 @@ const TUT_STEPS=[
   text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>: as cartas dele ficam no topo (versos roxos) e ele joga uma a uma na sua frente. Ataque rola <b>d20 + Força</b> — <b>19–20 é crítico!</b>"},
  {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"220 cartas pra conquistar",
   text:"Você começa com <b>4 cartas básicas</b>, sem comprar nada. As outras <b>216</b> têm esquema próprio: vencer chefões, capítulos, sequência de vitórias, PvP... Lendária é pra quem merece! Monte seu <b>baralho de 12</b> aqui na Coleção."},
+ {page:"colecao",sel:"#essenceBarAlbum",icon:"🔮",title:"Essências por elemento",
+  text:"Vencer inimigo de <b>fogo 🔥</b> rende <b>essência de fogo</b>; de <b>raio ⚡</b>, essência de raio. Carta rara/épica/lendária e herói épico+ só conquistam gastando a <b>essência do próprio elemento</b> — cace o chefão certo na Arena, que rende bem mais!"},
  {page:"loja",sel:"#page-loja .hero-banner",icon:"🃏",title:"Loja Top 100",
   text:"Você começa com <b>300 moedas</b> — já compra um dos <b>10 heróis principais</b>. Depois, colecione os Top 100 e equipe como <b>transformação classe A</b>."},
  {page:"colecao",sel:"#page-colecao .card",icon:"🧬",title:"Evolua sua carta",
@@ -2888,7 +2960,7 @@ function tutStep(dir){tutIdx+=dir;sfx("click");
  if(tutIdx<0)tutIdx=0;showTutStep()}
 function endTutorial(){tutActive=false;$("#tutorial").classList.remove("on");
  $$(".tut-hl").forEach(e=>e.classList.remove("tut-hl"));
- if(S&&(!S.tutorialSeen||!S.cardTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;save()}goPage("mapa")}
+ if(S&&(!S.tutorialSeen||!S.cardTutorialSeen||!S.essenceTutorialSeen)){S.tutorialSeen=true;S.cardTutorialSeen=true;S.essenceTutorialSeen=true;save()}goPage("mapa")}
 /* ================= PWA: instalar + service worker ================= */
 let deferredInstall=null;
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
