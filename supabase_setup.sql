@@ -266,3 +266,16 @@ revoke all on public.battle_profiles_public from public;
 grant select on public.battle_profiles_public to anon, authenticated;
 grant select, insert, update, delete on public.battle_profiles to authenticated;
 -- anon NÃO recebe grant na tabela: só lê a view battle_profiles_public.
+
+-- Herói x Vilão (rodar de novo no SQL Editor pra ativar o lado no perfil
+-- publicado; sem isso o jogo usa presença Realtime e cai pra herói).
+alter table public.battle_profiles
+  add column if not exists side text not null default 'heroi'
+  check (side in ('heroi','vilao'));
+create or replace view public.battle_profiles_public as
+select public_id, display_name, hero_name, hero_index, element, level,
+  tier, stars, stat_for, stat_agi, stat_res, stat_int, wins, pvp_wins,
+  points, side, updated_at
+from public.battle_profiles;
+revoke all on public.battle_profiles_public from public;
+grant select on public.battle_profiles_public to anon, authenticated;

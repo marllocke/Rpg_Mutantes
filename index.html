@@ -89,6 +89,16 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .player-dot{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;background:rgba(7,3,15,.78);border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:11px;font-weight:900;backdrop-filter:blur(6px)}
 .player-dot img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:top}
 .player-dot i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.online-dot-player{position:absolute;z-index:4;transform:translate(-50%,-50%);border:0;background:transparent;
+ display:grid;justify-items:center;gap:2px;padding:0;cursor:pointer}
+.online-dot-player .ph{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+ background:rgba(7,3,15,.88);border:3px solid #38bdf8;box-shadow:0 0 18px rgba(56,189,248,.9)}
+.online-dot-player.vilao .ph{border-color:#ef4444;box-shadow:0 0 18px rgba(239,68,68,.95)}
+.online-dot-player small{font-size:10px;font-weight:900;color:#fff;background:rgba(7,3,15,.82);
+ border-radius:99px;padding:2px 8px;white-space:nowrap}
+.side-badge{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:900}
+.side-badge.heroi{background:rgba(56,189,248,.22);color:#7dd3fc;border:1px solid #38bdf8}
+.side-badge.vilao{background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid #ef4444}
 .compass{position:absolute;left:12px;bottom:12px;z-index:3;width:62px;height:62px;border-radius:50%;border:2px solid rgba(192,132,252,.7);background:radial-gradient(circle,rgba(23,11,49,.25),rgba(7,3,15,.8));display:grid;place-items:center;font-weight:900;color:#e9d5ff}
 .compass::before{content:"➤";position:absolute;color:var(--violet);transform:rotate(-38deg);font-size:22px}
 .mission-map{border:1px solid rgba(139,92,246,.5);border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(34,16,74,.92),rgba(18,8,40,.95));box-shadow:var(--shadow)}
@@ -504,13 +514,14 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
     <div class="mapwrap">
       <img src="assets/map-city.jpg" alt="Mapa da cidade">
       <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div><div class="small" style="opacity:.85;font-weight:700">Capítulo avança no botão da campanha 👇</div></div>
-      <div id="markers"></div>
+      <div id="markers"></div><div id="onlinePlayers"></div>
       <div class="player-dot" style="left:12%;bottom:24%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
       <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
       <div class="compass">N</div>
     </div>
     <div class="section-title"><h2>🗺️ Mapa de missões</h2><span id="mmapCount"></span></div>
     <div class="mission-map" id="missionMap"></div>
+    <div class="card" style="margin-top:12px" id="sideCard"></div>
     <div id="dailyWheelBanner"></div>
     <div class="zones" id="zones"></div>
     <div class="hero-banner">
@@ -1787,7 +1798,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,photo:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,photo:null,side:"heroi",coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1803,6 +1814,7 @@ function ensureCards(st){
  if(!st.missionDone||typeof st.missionDone!=="object"||Array.isArray(st.missionDone))st.missionDone={};
  for(let ch=1;ch<=12;ch++){const v=Math.round(Number(st.missionDone[ch])||0);
   st.missionDone[ch]=Math.max(0,Math.min(missionTotal(ch),v))}
+ if(st.side!=="vilao")st.side="heroi";
  if(!(typeof st.photo==="string"&&st.photo.startsWith("data:image/")&&st.photo.length<900000))st.photo=null;
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
@@ -2216,7 +2228,7 @@ function renderTeam(){if(!S.player){$("#teamList").innerHTML='<div class="card">
   <div class="grow"><b>${a.name} ${ok?"✅":""}</b><span class="small muted">${a.desc} · ${fmt(cur)}/${fmt(a.goal)}</span>
   <div class="progress"><i style="width:${cur/a.goal*100}%"></i></div></div></div>`}).join("");
  $("#achCount").textContent=done+"/"+ACHIEVEMENTS.length}
-function renderAll(){renderHUD();renderMap();renderArena();renderShop();renderCollection();renderTeam();renderAccount();renderOnline();renderRankingGlobal();renderMultiplayer()}
+function renderAll(){renderHUD();renderMap();renderOnlinePlayers();ensureOnlinePresence();renderArena();renderShop();renderCollection();renderTeam();renderAccount();renderOnline();renderRankingGlobal();renderMultiplayer()}
 /* ================= AÇÕES ================= */
 function openModal(html){$("#sheet").innerHTML='<button class="close-x" onclick="closeModal()">✕</button>'+html;$("#modal").classList.add("on")}
 function closeModal(){$("#modal").classList.remove("on")}
@@ -3030,14 +3042,19 @@ function myBattleProfilePayload(){const eq=equippedHero();const st=playerStats()
   element:validElement(eq?eq.element:(S.player?S.player.element:"raio")),
   level:clampInt(S.player?S.player.level:1,1,999),tier:clampInt(S.cardTier,0,5),stars:clampInt(S.cardStars,1,5),
   stat_for:clampInt(st.for,1,200),stat_agi:clampInt(st.agi,1,200),stat_res:clampInt(st.res,1,200),stat_int:clampInt(st.int,1,200),
-  wins:clampInt(S.wins,0,1000000),pvp_wins:clampInt(S.pvpWins||0,0,1000000),points:clampInt(score(),0,1000000)}}
+  wins:clampInt(S.wins,0,1000000),pvp_wins:clampInt(S.pvpWins||0,0,1000000),points:clampInt(score(),0,1000000),side:S.side==="vilao"?"vilao":"heroi"}}
 async function publishBattleProfile(manual){
  if(!onlineConfigured()||!ONLINE.session||!S.player){if(manual)toast(onlineConfigured()?"👤 Entre na conta online pra publicar seu perfil PvP":"🌐 PvP online aguardando ativação — treino simulado liberado");return false}
  if(!await ensureFreshSession()){if(manual)toast("Sessão expirada — entre de novo");return false}
  try{const body=Object.assign({user_id:ONLINE.session.user.id},myBattleProfilePayload());
-  const r=await sbFetch("/rest/v1/battle_profiles?on_conflict=user_id",{method:"POST",
+  let r;
+  try{r=await sbFetch("/rest/v1/battle_profiles?on_conflict=user_id",{method:"POST",
    headers:Object.assign(onlineHeaders(true),{"Prefer":"resolution=merge-duplicates,return=representation"}),
-   body:JSON.stringify(body)});
+   body:JSON.stringify(body)})}
+  catch(e1){const b2=Object.assign({},body);delete b2.side; /* coluna side ainda não criada no banco */
+   r=await sbFetch("/rest/v1/battle_profiles?on_conflict=user_id",{method:"POST",
+    headers:Object.assign(onlineHeaders(true),{"Prefer":"resolution=merge-duplicates,return=representation"}),
+    body:JSON.stringify(b2)})}
   if(r.data&&r.data[0]&&r.data[0].public_id)MP.battlePublicId=r.data[0].public_id;
   if(manual)toast("🃏 Perfil PvP publicado! Outros jogadores já podem te desafiar");
   return true}catch(e){if(manual)toast("⚠️ "+onlineErrorText(e));return false}}
@@ -3047,7 +3064,7 @@ function simulatedOpponents(){const lvl=S.player?S.player.level:1;
   return {public_id:"sim-"+i,simulated:true,display_name:["Rafa Neon","Bia Ônix","Theo Brutal","Nina Prisma","Lua Serena","Kaique Portal"][i],
    hero_name:h.name,hero_index:HEROES.indexOf(h),element:el.id,level:Math.max(1,lvl-1+i),tier:clampInt(h.tier,0,5),stars:h.stars,
    stats:{for:stat(h.stats.for),agi:stat(h.stats.agi),res:stat(h.stats.res),int:stat(h.stats.int)},
-   wins:4+i*5,pvp_wins:i*2,points:900+i*650}})}
+   wins:4+i*5,pvp_wins:i*2,points:900+i*650,side:i%2?"vilao":"heroi"}})}
 function normalizeOpponent(r){if(!r||typeof r!=="object")return null;
  const stats=r.stats||{for:r.stat_for,agi:r.stat_agi,res:r.stat_res,int:r.stat_int};
  return {public_id:String(r.public_id||""),simulated:!!r.simulated,
@@ -3055,14 +3072,18 @@ function normalizeOpponent(r){if(!r||typeof r!=="object")return null;
   hero_index:clampInt(r.hero_index,0,111),element:validElement(r.element),level:clampInt(r.level,1,999),
   tier:clampInt(r.tier,0,5),stars:clampInt(r.stars,1,5),
   stats:{for:clampInt(stats.for,1,200),agi:clampInt(stats.agi,1,200),res:clampInt(stats.res,1,200),int:clampInt(stats.int,1,200)},
-  wins:clampInt(r.wins,0,1000000),pvp_wins:clampInt(r.pvp_wins,0,1000000),points:clampInt(r.points,0,1000000)}}
+  wins:clampInt(r.wins,0,1000000),pvp_wins:clampInt(r.pvp_wins,0,1000000),points:clampInt(r.points,0,1000000),
+  side:r.side==="vilao"?"vilao":"heroi"}}
 async function loadPvpOpponents(manual){
  if(MP.loading)return;MP.loading=true;renderMultiplayer();
  try{
   if(onlineConfigured()){
    if(ONLINE.session)await publishBattleProfile(false);
-   const r=await sbFetch("/rest/v1/battle_profiles_public?select=public_id,display_name,hero_name,hero_index,element,level,tier,stars,stat_for,stat_agi,stat_res,stat_int,wins,pvp_wins,points&order=points.desc&limit=30",
-    {headers:onlineHeaders(!!ONLINE.session)});
+   let r;
+   try{r=await sbFetch("/rest/v1/battle_profiles_public?select=public_id,display_name,hero_name,hero_index,element,level,tier,stars,stat_for,stat_agi,stat_res,stat_int,wins,pvp_wins,points,side&order=points.desc&limit=30",
+    {headers:onlineHeaders(!!ONLINE.session)})}
+   catch(e1){r=await sbFetch("/rest/v1/battle_profiles_public?select=public_id,display_name,hero_name,hero_index,element,level,tier,stars,stat_for,stat_agi,stat_res,stat_int,wins,pvp_wins,points&order=points.desc&limit=30",
+    {headers:onlineHeaders(!!ONLINE.session)})}
    const list=(Array.isArray(r.data)?r.data:[]).map(normalizeOpponent).filter(Boolean)
     .filter(o=>!MP.battlePublicId||o.public_id!==MP.battlePublicId);
    if(list.length){MP.opponents=list;MP.opponentsSimulated=false;
@@ -3086,14 +3107,124 @@ function renderMultiplayer(){const box=$("#pvpOpponents");if(!box)return;
  if(!MP.opponents){box.innerHTML='<div class="card"><p class="muted small" style="margin:0">Toque em “Buscar oponentes” pra ver quem está na arena.</p></div>'}
  else box.innerHTML=MP.opponents.map((o,i)=>{const el=elById(o.element);return `<div class="rowitem">
   <img src="${heroImgByIndex(o.hero_index)}" alt=""><div class="grow">
-  <b>${esc(o.display_name)} ${o.simulated?'<span class="sim-badge">SIMULADO</span>':""}</b>
+  <b>${esc(o.display_name)} <span class="side-badge ${o.side}">${o.side==="vilao"?"😈 VILÃO":"🦸 HERÓI"}</span> ${o.simulated?'<span class="sim-badge">SIMULADO</span>':""}</b>
   <span class="small muted">${el.icon} ${esc(o.hero_name)} · Nv. ${o.level} · Rank ${TIERS[o.tier].name} ${starsTxt(o.stars)}</span><br>
   <span class="small muted">FOR ${o.stats.for} · AGI ${o.stats.agi} · RES ${o.stats.res} · INT ${o.stats.int} · ${fmt(o.points)} pts</span></div>
-  <button class="smallbtn" onclick="startPvpBattle(${i})">Desafiar</button></div>`}).join("");
+  <button class="smallbtn" onclick="clickOnlinePlayer(${i})">${o.side==="vilao"?"⚔️ Desafiar":"👥 Convidar dupla"}</button></div>`}).join("");
  renderRoom()}
 function startPvpBattle(i){const o=MP.opponents&&MP.opponents[i];if(!o)return;
  if(!S.player){showCreate();return}
  startBattle({pvp:o})}
+/* ---------- Herói x Vilão + jogadores online no mapa ----------
+   Presença global Realtime (canal mutantis-online): quem está logado
+   aparece no mapa como celularzinho — vilão vermelho, herói azul.
+   Clicar vilão = desafiar (PvP); clicar herói = convidar pra dupla
+   (cria sala coop e manda convite; ele aceita e entra).
+   Turnos da dupla (coop): Herói 1 -> Herói 2 -> Vilões, cartas dos
+   dois lados; hoje a sala coop roda o combate clássico sincronizado
+   nessa ordem de turnos, cartas sincronizadas ficam pra próxima. */
+const DUO_TURN_ORDER=["heroi1","heroi2","viloes"];
+function sideLabel(side){return side==="vilao"?"😈 Vilão":"🦸 Herói"}
+function setSide(side){
+ S.side=side==="vilao"?"vilao":"heroi";save();renderAll();
+ trackOnlinePresence();publishBattleProfile(false);
+ toast(S.side==="vilao"?"😈 Agora você é VILÃO no mapa — heróis vão te desafiar!":"🦸 Agora você é HERÓI no mapa — convide outros heróis pra dupla!")}
+function renderSideCard(){
+ const box=$("#sideCard");if(!box||!S.player)return;
+ const vil=S.side==="vilao";
+ box.innerHTML=`<h3 style="margin:0 0 6px">📱 Jogadores online no mapa</h3>
+  <p class="small muted" style="margin:0 0 12px;line-height:1.55">Você aparece no mapa pros outros jogadores. <b style="color:#fca5a5">Vilão (vermelho)</b> pode ser desafiado; <b style="color:#7dd3fc">herói (azul)</b> pode ser convidado pra missão em dupla contra vilões. Turnos da dupla: <b>Herói 1 → Herói 2 → Vilões</b>, cartas dos dois lados.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+   <button class="btn ${vil?"ghost":""}" onclick="setSide('heroi')">🦸 Sou HERÓI</button>
+   <button class="btn ${vil?"":"ghost"}" onclick="setSide('vilao')">😈 Sou VILÃO</button>
+  </div>
+  <p class="small" style="margin:10px 0 0;font-weight:900">Seu lado atual: <span class="side-badge ${S.side}">${sideLabel(S.side)}</span>
+  <span class="muted" id="onlineCount"></span></p>`}
+const ONLINE_PRES={ws:null,joined:false,players:{},ref:0,heartbeat:null};
+function onlineTopic(){return "realtime:mutantis-online"}
+function onlineMeta(){const p=myBattleProfilePayload();
+ return {client_id:MP.clientId,name:p.display_name,hero_name:p.hero_name,hero_index:p.hero_index,
+  element:p.element,level:p.level,tier:p.tier,stars:p.stars,side:p.side,
+  stats:{for:p.stat_for,agi:p.stat_agi,res:p.stat_res,int:p.stat_int},
+  wins:p.wins,pvp_wins:p.pvp_wins,points:p.points,online_at:Date.now()}}
+function trackOnlinePresence(){
+ if(ONLINE_PRES.ws&&ONLINE_PRES.ws.readyState===1&&ONLINE_PRES.joined)
+  ONLINE_PRES.ws.send(JSON.stringify({topic:onlineTopic(),event:"presence",
+   ref:String(++ONLINE_PRES.ref),payload:{event:"track",payload:onlineMeta()}}))}
+function ensureOnlinePresence(){
+ if(!onlineConfigured()||!ONLINE.session||!S.player)return;
+ if(ONLINE_PRES.ws&&(ONLINE_PRES.ws.readyState===0||ONLINE_PRES.ws.readyState===1))return;
+ const ws=new WebSocket(realtimeUrl());ONLINE_PRES.ws=ws;
+ ws.onopen=()=>{ws.send(JSON.stringify({topic:onlineTopic(),event:"phx_join",
+   ref:String(++ONLINE_PRES.ref),payload:{config:{broadcast:{self:false},presence:{key:MP.clientId}},
+   access_token:ONLINE.session.access_token}}));
+  clearInterval(ONLINE_PRES.heartbeat);
+  ONLINE_PRES.heartbeat=setInterval(()=>{if(ws.readyState===1)
+   ws.send(JSON.stringify({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ONLINE_PRES.ref)}))},25000)};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.event==="phx_reply"&&m.payload&&m.payload.status==="ok"&&!ONLINE_PRES.joined){
+   ONLINE_PRES.joined=true;trackOnlinePresence();return}
+  if(m.event==="presence_state"){ONLINE_PRES.players={};
+   Object.keys(m.payload||{}).forEach(k=>{const meta=m.payload[k].metas&&m.payload[k].metas[0];
+    if(meta)ONLINE_PRES.players[k]=meta});renderOnlinePlayers()}
+  else if(m.event==="presence_diff"){
+   const joins=(m.payload&&m.payload.joins)||{},leaves=(m.payload&&m.payload.leaves)||{};
+   Object.keys(joins).forEach(k=>{const meta=joins[k].metas&&joins[k].metas[0];
+    if(meta)ONLINE_PRES.players[k]=meta});
+   Object.keys(leaves).forEach(k=>{delete ONLINE_PRES.players[k]});
+   renderOnlinePlayers()}
+  else if(m.event==="broadcast"&&m.payload&&m.payload.event==="duo_invite"){
+   const inv=m.payload.payload||{};
+   if(inv.to===MP.clientId&&inv.code)showDuoInvite(inv)}};
+ ws.onclose=()=>{if(ONLINE_PRES.ws===ws){ONLINE_PRES.ws=null;ONLINE_PRES.joined=false;
+  clearInterval(ONLINE_PRES.heartbeat)}}}
+function onlinePlayersList(){
+ const real=Object.values(ONLINE_PRES.players).filter(p=>p.client_id!==MP.clientId);
+ if(real.length)return real.map(p=>normalizeOpponent(Object.assign({},p,{public_id:p.client_id})));
+ return simulatedOpponents()}
+function playerMapPos(p){
+ let h=0;const s=String(p.public_id||p.display_name||"x");
+ for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+ return {x:14+(h%72),y:16+((h>>8)%62)}}
+function renderOnlinePlayers(){
+ renderSideCard();
+ const box=$("#onlinePlayers");if(!box||!S.player)return;
+ const list=onlinePlayersList().slice(0,10);
+ const cnt=$("#onlineCount");
+ if(cnt)cnt.textContent=" · "+list.length+" jogador(es) no mapa"+(list[0]&&list[0].simulated?" (simulados até entrar gente de verdade)":" online agora");
+ box.innerHTML=list.map((o,i)=>{const pos=playerMapPos(o);
+  return `<button class="online-dot-player ${o.side}" style="left:${pos.x}%;top:${pos.y}%"
+   title="${esc(o.display_name)} · ${sideLabel(o.side)}${o.simulated?" · SIMULADO":""} — ${o.side==="vilao"?"clique pra desafiar":"clique pra convidar pra dupla"}"
+   onclick="clickMapPlayer(${i})"><span class="ph">📱</span><small>${o.side==="vilao"?"😈":"🦸"} ${esc(o.display_name)}</small></button>`}).join("");
+ MP.mapPlayers=list}
+function clickMapPlayer(i){
+ const o=MP.mapPlayers&&MP.mapPlayers[i];if(!o)return;
+ if(o.side==="vilao"){startBattle({pvp:o});return}
+ inviteDuo(o)}
+function clickOnlinePlayer(i){
+ const o=MP.opponents&&MP.opponents[i];if(!o)return;
+ if(o.side==="vilao"){startPvpBattle(i);return}
+ inviteDuo(o)}
+function inviteDuo(o){
+ if(!S.player){showCreate();return}
+ if(o.simulated){toast("👥 "+o.display_name+" é simulado — entre na conta online pra convidar gente de verdade. Abrindo sala coop pra você mandar o código!")}
+ const code=roomCode();
+ if(ONLINE_PRES.ws&&ONLINE_PRES.ws.readyState===1&&!o.simulated)
+  ONLINE_PRES.ws.send(JSON.stringify({topic:onlineTopic(),event:"broadcast",
+   ref:String(++ONLINE_PRES.ref),payload:{type:"broadcast",event:"duo_invite",
+   payload:{to:o.public_id,code:code,from:S.player.name,side:S.side}}}));
+ goPage("multiplayer");connectLiveRoom(code,"coop","host");
+ toast("👥 Convite de dupla enviado pra "+o.display_name+" — sala "+code+" aberta!")}
+function showDuoInvite(inv){
+ openModal(`<div style="text-align:center;padding:8px 0">
+  <div style="font-size:56px">👥</div><h2 style="margin:6px 0">Convite pra dupla!</h2>
+  <p class="muted"><b class="gold">${esc(sanitizeDisplayName(inv.from)||"Um herói")}</b> te convidou pra uma missão em dupla contra vilões. Turnos: Herói 1 → Herói 2 → Vilões.</p>
+  <button class="btn" style="width:100%" onclick="acceptDuoInvite('${sanitizeRoomCode(inv.code)}')">✅ Aceitar e entrar na sala</button>
+  <div style="height:10px"></div>
+  <button class="btn ghost" style="width:100%" onclick="closeModal()">Agora não</button></div>`);
+ sfx("win")}
+function acceptDuoInvite(code){
+ closeModal();goPage("multiplayer");connectLiveRoom(code,"coop","guest")}
 /* ---------- Sala ao vivo (Realtime Broadcast + Presence) ---------- */
 function roomCode(){const chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let c="";
  for(let i=0;i<6;i++)c+=chars[Math.floor(Math.random()*chars.length)];return c}
@@ -3101,7 +3232,7 @@ function sanitizeRoomCode(c){return String(c||"").toUpperCase().replace(/[^A-Z0-
 function myRoomProfile(){const p=myBattleProfilePayload();const eq=equippedHero();const el=elById(p.element);
  return {client_id:MP.clientId,role:MP.role,mode:MP.mode,name:p.display_name,hero_name:p.hero_name,
   hero_index:p.hero_index,element:p.element,level:p.level,tier:p.tier,stars:p.stars,
-  stats:{for:p.stat_for,agi:p.stat_agi,res:p.stat_res,int:p.stat_int},
+  stats:{for:p.stat_for,agi:p.stat_agi,res:p.stat_res,int:p.stat_int},side:p.side,
   maxHp:900+p.level*90+p.tier*160,atk:el.atk,special:el.special,online_at:Date.now()}}
 function realtimeUrl(){const u=new URL(SUPABASE_URL);
  return "wss://"+u.host+"/realtime/v1/websocket?apikey="+encodeURIComponent(SUPABASE_ANON_KEY)+"&vsn=1.0.0"}
@@ -3168,7 +3299,8 @@ function renderRoom(){const box=$("#roomBox");if(!box)return;
   ${players.map(p=>`<div class="rowitem"><img src="${heroImgByIndex(p.hero_index)}" alt=""><div class="grow">
    <b>${esc(p.name)}${p.client_id===MP.clientId?" (você)":""}</b>
    <span class="small muted">${elById(p.element).icon} ${esc(p.hero_name)} · Nv. ${p.level} · Rank ${TIERS[clampInt(p.tier,0,5)].name} · ${p.role==="host"?"anfitrião":"convidado"}</span></div>
-   <span class="tag" style="--tc:#4ade80">ONLINE</span></div>`).join("")}
+   <span class="side-badge ${p.side==="vilao"?"vilao":"heroi"}">${sideLabel(p.side)}</span></div>`).join("")}
+  ${MP.mode==="coop"?'<p class="small muted" style="text-align:center">Turnos da dupla: <b>Herói 1 → Herói 2 → Vilões</b> (cartas dos dois lados)</p>':""}
   ${players.length<2?'<p class="small muted">Aguardando o outro jogador entrar com o código...</p>':""}
   <div class="mp-grid">
    ${MP.role==="host"?`<button class="btn" ${players.length<2||MP.started?"disabled":""} onclick="hostStartLiveBattle()">▶️ Começar ${MP.mode==="coop"?"coop":"PvP"} ao vivo</button>`:
@@ -3750,6 +3882,7 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>🎴 <b>286 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
  <p>🎡 <b>Roleta diária:</b> todo dia um giro grátis na roda dourada do mapa — moedas, essência, desconto de 10% a 30%, carta bônus ou personagem. Sem prêmio vazio.</p>
  <p>🌌 <b>Portal do Chefão:</b> vencer chefão tem chance de abrir o portal de energia (super chefão Nv. 20+ é giro garantido) com prêmios melhores: desconto de até 50%, essência em dobro, carta rara bônus. O cupom vale na próxima conquista rara+ e desconta moedas e essências.</p>
+ <p>📱 <b>Herói x Vilão:</b> escolha seu lado no Mapa — você aparece pros outros jogadores como celularzinho (vilão vermelho, herói azul). Clicar num vilão desafia pra batalha; clicar num herói convida pra missão em dupla contra vilões, com turnos Herói 1 → Herói 2 → Vilões.</p>
  <p>👑 <b>Super Raras:</b> só 50 cartas no topo do jogo, acima das lendárias — poder absurdo e conquista duríssima (200 essências do elemento + missão pesada). O desconto da roleta ajuda!</p>
  <p>🪙 <b>Moedas:</b> vença batalhas, complete missões diárias e eventos. Você começa com 300.</p>
  <p>🔮 <b>Essências por elemento:</b> vencer inimigo de fogo rende essência de fogo 🔥, de raio rende essência de raio ⚡, e assim por diante (12 elementos). Chefão rende bem mais. Carta rara pede 10, épica 35 e lendária 100 essências do elemento dela; herói épico pede 25, S pede 55, SS 100 e SSS 160. O saldo fica na barra colorida no topo — pra farmar um elemento, vença o chefão dele na Arena.</p>
