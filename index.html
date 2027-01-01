@@ -136,32 +136,34 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 #bmViewport:active{cursor:grabbing}
 #bmWorld{position:absolute;left:0;top:0;width:3600px;height:3600px;transform-origin:0 0;will-change:transform;--bmK:1;box-shadow:0 0 90px rgba(124,58,237,.65)}
 #bmBg{position:absolute;inset:0;background:#0b0618}
-.kingdom{position:absolute;width:1200px;height:1200px;overflow:hidden;border:3px solid rgba(255,255,255,.28);box-sizing:border-box}
-.kingdom .kart{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.5}
-.kingdom .ktint{position:absolute;inset:0}
-.kingdom .kpat{position:absolute;inset:0;opacity:.35}
-.kingdom .kname{position:absolute;left:0;right:0;top:calc(36px*var(--bmK,1));text-align:center;font-family:"Archivo Black",sans-serif;
- font-size:calc(64px*var(--bmK,1));line-height:1.08;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 34px #000;pointer-events:none;padding:0 30px;z-index:3}
-.kingdom .klock{position:absolute;inset:0;background:rgba(3,0,10,.62);backdrop-filter:grayscale(.7);z-index:2}
-.kingdom .klockbtn{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);z-index:3;border:4px solid #fbbf24;background:rgba(7,3,15,.95);color:#fff;border-radius:36px;padding:calc(22px*var(--bmK,1)) calc(38px*var(--bmK,1));font-size:calc(42px*var(--bmK,1));font-weight:900;cursor:pointer;box-shadow:0 0 60px rgba(251,191,36,.55);text-align:center;line-height:1.25;max-width:1080px}
-.kingdom .klockbtn small{display:block;font-size:calc(29px*var(--bmK,1));color:#fde68a}
-.kingdom .kmult{position:absolute;left:0;right:0;top:calc(196px*var(--bmK,1));text-align:center;font-size:calc(28px*var(--bmK,1));font-weight:900;color:#fde68a;text-shadow:0 3px 12px #000;pointer-events:none;z-index:3}
-.kingdom .ksub{position:absolute;left:0;right:0;top:calc(140px*var(--bmK,1));text-align:center;font-size:calc(30px*var(--bmK,1));font-weight:900;
- color:#fff;text-shadow:0 3px 12px #000;pointer-events:none;z-index:3}
-.bairro-lbl{position:absolute;transform:translate(-50%,-50%);font-size:calc(27px*var(--bmK,1));font-weight:900;color:rgba(255,255,255,.92);
- text-shadow:0 2px 10px #000,0 0 22px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none;letter-spacing:.02em}
+.kingdom{position:absolute;width:1200px;height:1200px;overflow:hidden;border:3px solid rgba(255,255,255,.4);box-sizing:border-box;box-shadow:inset 0 0 140px rgba(0,0,0,.35)}
+.kingdom .kart{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.96}
+.kingdom .ktint{position:absolute;inset:0;mix-blend-mode:soft-light}
+.kingdom .kpat{position:absolute;inset:0;opacity:.16}
+.kingdom .kglow{position:absolute;inset:0;background:radial-gradient(circle at 50% 38%,transparent 42%,rgba(5,2,14,.42) 100%)}
+.kingdom .khead{position:absolute;left:50%;top:30px;transform:translateX(-50%) scale(var(--bmH,1));transform-origin:top center;width:860px;z-index:4;display:grid;justify-items:center;gap:10px;pointer-events:none;text-align:center}
+.kingdom .kname{font-family:"Archivo Black",sans-serif;font-size:60px;line-height:1.05;letter-spacing:.03em;text-transform:uppercase;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 6px 26px #000,0 0 44px rgba(0,0,0,.65)}
+.kingdom .ksub{font-size:29px;font-weight:900;color:#fff;background:rgba(7,3,15,.72);border:2px solid rgba(255,255,255,.35);border-radius:99px;padding:6px 26px}
+.kingdom .kmult{font-size:28px;font-weight:900;color:#fde68a;background:rgba(58,36,0,.78);border:2px solid rgba(251,191,36,.65);border-radius:99px;padding:6px 26px}
+.kingdom .klock{position:absolute;inset:0;background:rgba(10,4,26,.38);z-index:2}
+.kingdom .klockbtn{pointer-events:auto;margin-top:16px;border:4px solid #fbbf24;background:rgba(7,3,15,.96);color:#fff;border-radius:36px;padding:22px 40px;font-size:40px;font-weight:900;cursor:pointer;box-shadow:0 0 60px rgba(251,191,36,.6);text-align:center;line-height:1.25;max-width:820px}
+.kingdom .klockbtn small{display:block;font-size:28px;color:#fde68a;margin-top:4px}
+.bairro-lbl{position:absolute;transform:translate(-50%,-50%);font-size:calc(26px*var(--bmH,1));font-weight:900;color:#fff;
+ background:rgba(7,3,15,.62);border:1.5px solid rgba(255,255,255,.28);border-radius:99px;padding:4px 18px;
+ text-shadow:0 2px 8px #000;white-space:nowrap;pointer-events:none;letter-spacing:.02em;z-index:2}
 /* zoom longe: só nome do reino + cadeado + pinos (sem texto embolado) */
 #bmWorld.bm-far .bairro-lbl,#bmWorld.bm-far .ksub,#bmWorld.bm-far .kmult,
 #bmWorld.bm-far .bm-marker small,#bmWorld.bm-far .klockbtn small{display:none}
-#bmWorld.bm-mid .ksub,#bmWorld.bm-mid .kmult{display:none}
 .bm-marker.poi .pin{width:62px;height:62px;border-radius:20px;background:rgba(7,3,15,.94)}
 .bm-marker.poi.portal .pin{border-color:#c084fc;box-shadow:0 0 26px rgba(192,132,252,.85)}
 .bm-marker.poi.arena .pin{border-color:#f59e0b;box-shadow:0 0 22px rgba(245,158,11,.8)}
 .bm-marker.poi.loja .pin{border-color:#4ade80;box-shadow:0 0 22px rgba(74,222,128,.75)}
 .bm-marker.poi.quartel .pin{border-color:#38bdf8;box-shadow:0 0 22px rgba(56,189,248,.8)}
-#miniKingdoms{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);z-index:1}
-#miniKingdoms div{border:1px solid rgba(255,255,255,.35);display:flex;align-items:flex-start;justify-content:center;
- padding-top:5px;font-size:8.5px;font-weight:900;color:#fff;text-shadow:0 1px 6px #000;text-transform:uppercase;letter-spacing:.04em;text-align:center}
+#miniKingdoms{position:absolute;left:10px;bottom:10px;z-index:3;pointer-events:none}
+#miniKingdoms .mini-kname{background:rgba(7,3,15,.86);border:1.5px solid rgba(251,191,36,.75);border-radius:99px;
+ padding:6px 14px;font-size:12.5px;font-weight:900;color:#fff;text-shadow:0 1px 6px #000;letter-spacing:.02em}
+#miniKingdoms .mini-kname b{color:#fde68a}
 #bmRoute{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .bm-marker{position:absolute;z-index:3;transform:translate(-50%,-50%) scale(var(--bmK,1));border:0;background:transparent;color:#fff;display:grid;justify-items:center;gap:3px;padding:0;cursor:pointer}
 .bm-marker .pin{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:25px;border:3px solid #7c3aed;background:radial-gradient(circle at 50% 30%,#4c1d95,#170b31);box-shadow:0 8px 22px rgba(0,0,0,.65)}
@@ -180,8 +182,18 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 #bmMe small{font-size:15px;font-weight:900;background:rgba(7,3,15,.88);border:1px solid #fbbf24;border-radius:99px;padding:3px 11px;white-space:nowrap}
 #bmMe.walking img{animation:walkBob .42s ease-in-out infinite alternate}
 @keyframes walkBob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-7px) rotate(3deg)}}
-#bmTop{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;gap:8px;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(5,2,12,.92),transparent);pointer-events:none}
+#bmTop{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;flex-direction:column;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,rgba(5,2,12,.94),rgba(5,2,12,.55) 72%,transparent);pointer-events:none}
 #bmTop>*{pointer-events:auto}
+.bm-top-row{display:flex;gap:8px;align-items:flex-start}
+#bmTabs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#bmTabs::-webkit-scrollbar{display:none}
+.bm-tab{flex:none;border:1.5px solid rgba(192,132,252,.65);background:rgba(23,11,49,.92);color:#fff;border-radius:14px;
+ padding:7px 12px;font-weight:900;font-size:13px;line-height:1.2;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+.bm-tab small{display:block;font-size:10px;font-weight:800;color:#fde68a}
+.bm-tab.on{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#3a2400;border-color:#fbbf24}
+.bm-tab.on small{color:#7c4a03}
+.bm-tab.locked{opacity:.72;border-color:rgba(251,191,36,.55)}
+.bm-tab.here{box-shadow:0 0 0 2px #4ade80,0 6px 18px rgba(0,0,0,.5)}
 #bmMissionChip{flex:1;min-width:0;background:rgba(23,11,49,.92);border:1px solid #7c3aed;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;line-height:1.35}
 #bmMissionChip b{color:#fbbf24}
 .bm-btn{flex:none;border:1px solid #7c3aed;background:rgba(7,3,15,.92);color:#fff;border-radius:14px;padding:11px 13px;font-weight:900;font-size:14px}
@@ -591,11 +603,10 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 
   <section class="page on" id="page-mapa">
     <div class="mapwrap" id="smallMap" onclick="openBigMap()">
-      <img src="assets/map-city.jpg" alt="Mapa do mundo" style="opacity:.4"><div id="miniKingdoms"></div>
+      <img id="smallMapImg" src="assets/map-city.jpg" alt="Mapa do reino atual"><div id="miniKingdoms"></div>
       <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div><div class="small" style="opacity:.85;font-weight:700">Capítulo avança no botão da campanha 👇</div></div>
-      <button class="map-expand-btn" onclick="event.stopPropagation();openBigMap()">⛶ Expandir mapa</button><div id="markers"></div><div id="radarDots"></div><div id="onlinePlayers"></div>
-      <div class="player-dot" id="myMapDot" style="left:12%;top:76%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
-      <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
+      <button class="map-expand-btn" onclick="event.stopPropagation();openBigMap()">🗂️ Mapas dos reinos</button><div id="markers"></div><div id="radarDots"></div><div id="onlinePlayers"></div>
+      <div class="player-dot" id="myMapDot" style="left:50%;top:55%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
       <div class="compass">N</div>
     </div>
     <div class="section-title"><h2>🗺️ Mapa de missões</h2><span id="mmapCount"></span></div>
@@ -873,8 +884,11 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <div id="bmMe"><img id="bmMeImg" src="assets/hero-kairo.jpg" alt=""><small>🚶 Você</small></div>
     </div>
     <div id="bmTop">
-      <div id="bmMissionChip">🗺️ <b>Mapa expandido</b> — arraste pra explorar, toque numa missão, vilão ou herói pra andar até lá.</div>
-      <button class="bm-btn" onclick="closeBigMap()">✕ Fechar</button>
+      <div class="bm-top-row">
+        <div id="bmMissionChip">🗺️ <b>Mapas dos reinos</b> — passe de aba pra ver cada reino, toque numa missão, vilão ou herói pra andar até lá.</div>
+        <button class="bm-btn" onclick="closeBigMap()">✕ Fechar</button>
+      </div>
+      <div id="bmTabs" role="tablist" aria-label="Reinos"></div>
     </div>
     <div id="bmBottom">
       <div id="bmWalk">
@@ -954,6 +968,9 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 <script src="assets-js/part8.js"></script>
 <script src="assets-js/part9.js"></script>
 <script src="assets-js/part10.js"></script>
+<script src="assets-js/part11.js"></script>
+<script src="assets-js/part12.js"></script>
+<script src="assets-js/part13.js"></script>
 <script>
 "use strict";
 /* ================= DADOS ================= */
@@ -2124,15 +2141,16 @@ function renderMap(){
  $("#missionProg").textContent=S.chapters+"/12 capítulos · zonas "+S.zonesDone.length+"/"+ZONES.length+" ✓";
  const cp=$("#campaignProg");if(cp)cp.innerHTML=next?("Você está no <b>Cap. "+next.n+" de 12</b> — "+next.name+", missão <b>"+fmt(curDone+1)+" de "+fmt(missionTotal(next.n))+"</b> (dobra a cada capítulo!). Zonas e chefões da Arena dão recompensa, mas <b>capítulo só avança fechando as missões da campanha</b>."):"👑 Campanha completa! 12/12 capítulos vencidos.";
  renderMissionMap();
- $("#markers").innerHTML=ZONES.map(z=>{const done=S.zonesDone.includes(z.id);
-  return `<button class="marker ${done?"done":""}" style="left:${z.x}%;top:${z.y}%" onclick="event.stopPropagation();walkToZone('${z.id}')">
+ const curK=kingdomAt(myMapPos());
+ $("#markers").innerHTML=ZONES.filter(z=>kingdomAt(zoneMapPos(z)).id===curK.id).map(z=>{const done=S.zonesDone.includes(z.id),lp=localPct(zoneMapPos(z),curK);
+  return `<button class="marker ${done?"done":""}" style="left:${lp.x}%;top:${lp.y}%" onclick="event.stopPropagation();walkToZone('${z.id}')">
    <div class="dia" style="background:linear-gradient(145deg,${z.color},#170b31)"><span>${done?"✓":z.icon}</span></div>
    <div class="lbl">${z.name}</div></button>`}).join("");
  $("#zones").innerHTML=ZONES.map(z=>{const zk=kingdomAt(zoneMapPos(z)),zl=!kingdomUnlocked(zk);
    return `<button class="zone" onclick="startZone('${z.id}')">
    <b>${zl?"🔒 ":z.icon+" "}${z.name}</b><span>${z.desc} · Nv. ${z.level}${S.zonesDone.includes(z.id)?" · ✓ feita":""}${zl?" · 🔒 reino Nv. "+zk.req+" + 🪙 "+fmt(zk.cost):""}</span>
    <span class="rew">🪙 ${fmt(Math.round(z.coins*zk.mult))} (x${multTxt(zk.mult)}) · +${z.xp} XP</span></button>`}).join("");
- const md=$("#myMapDot");if(md){const mp=myMapPos();md.style.left=(mp.x/30)+"%";md.style.top=(mp.y/30)+"%";md.style.bottom="auto"}
+ const md=$("#myMapDot");if(md){const lp=localPct(myMapPos(),curK);md.style.left=lp.x+"%";md.style.top=lp.y+"%";md.style.bottom="auto";md.style.transform="translate(-50%,-50%)"}
  renderMiniKingdoms();renderRadarDots();
  renderDaily();renderEvent();renderDailyWheelBanner()}
 const DAILY=[
@@ -3264,7 +3282,7 @@ function renderSideCard(){
   <p class="small" style="margin:0;font-weight:900">Seu lado: <span class="side-badge ${S.side}">${sideLabel(S.side)}</span>
   <span class="muted">🔒 definitivo — escolhido na criação do personagem, não dá pra trocar.</span>
   <span class="muted" id="onlineCount"></span></p>
-  <button class="btn" style="width:100%;padding:12px;margin-top:12px" onclick="openBigMap()">⛶ Abrir o mundo: 9 reinos por elemento</button>`}
+  <button class="btn" style="width:100%;padding:12px;margin-top:12px" onclick="openBigMap()">🗂️ Abrir mapas dos reinos (abas)</button>`}
 const ONLINE_PRES={ws:null,joined:false,players:{},ref:0,heartbeat:null};
 function onlineTopic(){return "realtime:mutantis-online"}
 function onlineMeta(){const p=myBattleProfilePayload();
@@ -3338,11 +3356,14 @@ function spreadPlayerPositions(list){
 function renderOnlinePlayers(){
  renderSideCard();
  const box=$("#onlinePlayers");if(!box||!S.player)return;
- const list=onlinePlayersList().slice(0,10);
+ const all=onlinePlayersList().slice(0,10);
  const cnt=$("#onlineCount");
- if(cnt)cnt.textContent=" · "+list.length+" jogador(es) no mapa"+(list[0]&&list[0].simulated?" (simulados até entrar gente de verdade)":" online agora");
- box.innerHTML=list.map((o,i)=>{const pos=playerWorldPos(o);
-  return `<button class="online-dot-player ${o.side}" style="left:${pos.x/30}%;top:${pos.y/30}%"
+ if(cnt)cnt.textContent=" · "+all.length+" jogador(es) nos mapas"+(all[0]&&all[0].simulated?" (simulados até entrar gente de verdade)":" online agora");
+ if(document.querySelector("#bigMap.on")){renderBigMapMarkers();return}
+ const curK=kingdomAt(myMapPos());
+ const list=all.filter(o=>kingdomAt(playerWorldPos(o)).id===curK.id);
+ box.innerHTML=list.map((o,i)=>{const lp=localPct(playerWorldPos(o),curK);
+  return `<button class="online-dot-player ${o.side}" style="left:${lp.x}%;top:${lp.y}%"
    title="${esc(o.display_name)} · ${sideLabel(o.side)}${o.simulated?" · SIMULADO":""} — ${o.side==="vilao"?"clique pra desafiar":"clique pra convidar pra dupla"}"
    onclick="event.stopPropagation();clickMapPlayer(${i})"><span class="ph">📱</span><small>${o.side==="vilao"?"😈":"🦸"} ${esc(o.display_name)}</small></button>`}).join("");
  MP.mapPlayers=list}
@@ -3690,11 +3711,12 @@ function ensureRadarEvents(){
  return RADAR}
 function renderRadarDots(){
  const box=$("#radarDots");if(!box||!S.player)return;
- box.innerHTML=ensureRadarEvents().map(e=>
-  `<button class="radar-dot" style="left:${e.x/30}%;top:${e.y/30}%"
+ const curK=kingdomAt(myMapPos());
+ box.innerHTML=ensureRadarEvents().filter(e=>kingdomAt(e).id===curK.id).map(e=>{const lp=localPct(e,curK);
+  return `<button class="radar-dot" style="left:${lp.x}%;top:${lp.y}%"
    title="🚨 Polícia x ${esc(VILLAINS[e.villain].name)} — ${esc(e.area)}"
    onclick="event.stopPropagation();walkToRadar('${e.id}')">
-   <span class="ph">🚨</span><small>🚔 x 😈 ${esc(e.area)}</small></button>`).join("")}
+   <span class="ph">🚨</span><small>🚔 x 😈 ${esc(e.area)}</small></button>`}).join("")}
 
 /* ================= MUNDO: 9 REINOS POR ELEMENTO =================
    Mundo 3000x3000, grade 3x3 de reinos (1000x1000 cada):
@@ -3703,32 +3725,32 @@ function renderRadarDots(){
    cor/arte própria e pontos fixos (arena, loja, portal, quartel).
    Portal = viagem rápida entre reinos já visitados (30 moedas). */
 const KINGDOMS=[
- {id:"vento",col:0,row:0,name:"Reino do Vento",icon:"🌪️",els:["vento"],req:4,cost:700,mult:2,c1:"#042f2e",c2:"#0f766e",ang:35,art:ASSETS["assets/battle-city.jpg"],hue:40,
+ {id:"vento",col:0,row:0,name:"Reino do Vento",icon:"🌪️",els:["vento"],req:4,cost:700,mult:2,c1:"#042f2e",c2:"#0f766e",ang:35,art:ASSETS["assets/maps/kingdom-vento.jpg"],hue:0,
   bairros:[["Mirante das Correntes",300,330],["Porto Flutuante",700,560],["Vila Sopro Alto",380,800]],
   pois:[["portal","Portal do Vento",500,500],["quartel","Quartel das Patrulhas Aéreas",760,300]]},
- {id:"gelo",col:1,row:0,name:"Reino do Gelo",icon:"❄️",els:["gelo"],req:8,cost:2400,mult:3,c1:"#082f49",c2:"#0284c7",ang:120,art:ASSETS["assets/map-city.jpg"],hue:15,
+ {id:"gelo",col:1,row:0,name:"Reino do Gelo",icon:"❄️",els:["gelo"],req:8,cost:2400,mult:3,c1:"#082f49",c2:"#0284c7",ang:120,art:ASSETS["assets/maps/kingdom-gelo.jpg"],hue:0,
   bairros:[["Lago Congelado",320,600],["Vila Aurora Fria",680,340],["Pico do Silêncio",560,820]],
   pois:[["portal","Portal do Gelo",500,500],["loja","Mercado do Gelo",740,700]]},
- {id:"raio",col:2,row:0,name:"Reino do Raio",icon:"⚡",els:["raio"],req:14,cost:6500,mult:5,c1:"#422006",c2:"#b45309",ang:65,art:ASSETS["assets/battle-city.jpg"],hue:-25,
+ {id:"raio",col:2,row:0,name:"Reino do Raio",icon:"⚡",els:["raio"],req:14,cost:6500,mult:5,c1:"#422006",c2:"#b45309",ang:65,art:ASSETS["assets/maps/kingdom-raio.jpg"],hue:0,
   bairros:[["Porto Neon",490,420],["Distrito Volt",260,760],["Torres Tesla",760,720]],
   pois:[["portal","Portal do Raio",500,640],["arena","Arena Volt",740,300]]},
- {id:"terra",col:0,row:1,name:"Reino da Terra",icon:"🪨",els:["terra"],req:2,cost:250,mult:1.5,c1:"#451a03",c2:"#92400e",ang:150,art:ASSETS["assets/campaign-bg.jpg"],hue:10,
+ {id:"terra",col:0,row:1,name:"Reino da Terra",icon:"🪨",els:["terra"],req:2,cost:250,mult:1.5,c1:"#451a03",c2:"#92400e",ang:150,art:ASSETS["assets/maps/kingdom-terra.jpg"],hue:0,
   bairros:[["Morro do Sol",450,500],["Pedreira Viva",740,300],["Vale das Raízes",330,820]],
   pois:[["portal","Portal da Terra",620,620],["quartel","Quartel da Pedra",260,260]]},
  {id:"capital",col:1,row:1,name:"Capital Mutantis",icon:"👑",els:[],req:1,cost:0,mult:1,c1:"#2e1065",c2:"#7c3aed",ang:45,art:ASSETS["assets/map-city.jpg"],hue:0,
   bairros:[["Setor Central",500,380],["Praça dos Heróis",280,720],["Distrito Ônix",740,740]],
   pois:[["portal","Portal Central",500,560],["arena","Arena Central",760,300],
         ["loja","Loja Central",250,300],["quartel","Quartel-General",500,830]]},
- {id:"fogo",col:2,row:1,name:"Reino do Fogo",icon:"🔥",els:["fogo"],req:6,cost:1400,mult:2.5,c1:"#450a0a",c2:"#c2410c",ang:100,art:ASSETS["assets/battle-arena.jpg"],hue:-10,
+ {id:"fogo",col:2,row:1,name:"Reino do Fogo",icon:"🔥",els:["fogo"],req:6,cost:1400,mult:2.5,c1:"#450a0a",c2:"#c2410c",ang:100,art:ASSETS["assets/maps/kingdom-fogo.jpg"],hue:0,
   bairros:[["Forja Vulcânica",340,340],["Bairro Brasa",700,600],["Cinzas Altas",400,830]],
   pois:[["portal","Portal do Fogo",520,500],["loja","Mercado da Brasa",760,320]]},
- {id:"mare",col:0,row:2,name:"Reino da Maré Viva",icon:"🌊",els:["agua","planta","luz"],req:11,cost:4000,mult:4,c1:"#082f49",c2:"#15803d",ang:20,art:ASSETS["assets/campaign-bg.jpg"],hue:55,
+ {id:"mare",col:0,row:2,name:"Reino da Maré Viva",icon:"🌊",els:["agua","planta","luz"],req:11,cost:4000,mult:4,c1:"#082f49",c2:"#15803d",ang:20,art:ASSETS["assets/maps/kingdom-mare.jpg"],hue:0,
   bairros:[["Parque Aurora",450,490],["Mangue Luminoso",740,300],["Praia Prisma",360,820]],
   pois:[["portal","Portal da Maré",620,640],["loja","Mercado Prisma",260,260]]},
- {id:"mente",col:1,row:2,name:"Reino da Telecinese",icon:"🧠",els:["mente"],req:17,cost:10000,mult:6.5,c1:"#500724",c2:"#be185d",ang:80,art:ASSETS["assets/shop-bg.jpg"],hue:20,
+ {id:"mente",col:1,row:2,name:"Reino da Telecinese",icon:"🧠",els:["mente"],req:17,cost:10000,mult:6.5,c1:"#500724",c2:"#be185d",ang:80,art:ASSETS["assets/maps/kingdom-mente.jpg"],hue:0,
   bairros:[["Metrô Abandonado",500,520],["Distrito Sonho",270,280],["Torres Mentais",740,780]],
   pois:[["portal","Portal Mental",500,300],["quartel","Quartel Psíquico",760,420]]},
- {id:"onix",col:2,row:2,name:"Reino Ônix Cósmico",icon:"🌌",els:["metal","sombra","cosmico"],req:20,cost:16000,mult:8,c1:"#111827",c2:"#4338ca",ang:135,art:ASSETS["assets/cover.jpg"],hue:-15,
+ {id:"onix",col:2,row:2,name:"Reino Ônix Cósmico",icon:"🌌",els:["metal","sombra","cosmico"],req:20,cost:16000,mult:8,c1:"#111827",c2:"#4338ca",ang:135,art:ASSETS["assets/maps/kingdom-onix.jpg"],hue:0,
   bairros:[["Torre Ônix",490,490],["Ferro Negro",260,780],["Vazio Estelar",760,280]],
   pois:[["portal","Portal Ônix",640,700],["arena","Arena do Eclipse",300,300]]}];
 const POI_ICON={portal:"🌀",arena:"🏟️",loja:"🛒",quartel:"🚔"};
@@ -3786,7 +3808,8 @@ function unlockKingdom(id){
  S.coins-=k.cost;
  if(!Array.isArray(S.unlockedKingdoms))S.unlockedKingdoms=["capital"];
  S.unlockedKingdoms.push(k.id);save();closeModal();
- renderKingdoms();renderMiniKingdoms();renderBigMapMarkers();renderAll();
+ renderKingdoms();renderMiniKingdoms();
+ if(BM.open)bmSwitchKingdom(k.id);renderAll();
  toast("🔓🎉 "+k.name+" LIBERADO! Recompensas x"+multTxt(k.mult)+" — anda ou usa o portal pra entrar!");
  sfx("levelup");coinRain()}
 function markKingdomVisited(){
@@ -3801,20 +3824,28 @@ function renderKingdoms(){
  bg.innerHTML=KINGDOMS.map(k=>{
   const art=(typeof ASSETS!=="undefined"&&ASSETS[k.art])||k.art;
   const locked=!kingdomUnlocked(k);
-  return `<div class="kingdom" style="left:${k.col*1200}px;top:${k.row*1200}px">
-   <div class="kart" style="background-image:url('${art}');filter:hue-rotate(${k.hue}deg) saturate(1.25) brightness(.85)"></div>
-   <div class="ktint" style="background:linear-gradient(${k.ang}deg,${k.c1}dd,${k.c2}88 55%,${k.c1}cc)"></div>
-   <div class="kpat" style="background:repeating-linear-gradient(${k.ang}deg,transparent 0 90px,rgba(255,255,255,.13) 90px 93px),radial-gradient(circle at 30% 70%,rgba(255,255,255,.20),transparent 45%)"></div>
-   <div class="kname">${k.icon} ${esc(k.name)}</div>
-   <div class="ksub">${kingdomElsTxt(k)}</div>
-   <div class="kmult">💰 Recompensas x${multTxt(k.mult)}${locked?" · 🔒 Nv. "+k.req+" + 🪙 "+fmt(k.cost):""}</div>
+  return `<div class="kingdom" style="left:${k.col*1200}px;top:${k.row*1200}px;background:linear-gradient(${k.ang}deg,${k.c2},${k.c1})">
+   <div class="kart" style="background-image:url('${art}')"></div>
+   <div class="ktint" style="background:linear-gradient(${k.ang}deg,${k.c2}55,transparent 55%,${k.c1}66)"></div>
+   <div class="kglow"></div>
    ${k.bairros.map(b=>`<div class="bairro-lbl" style="left:${b[1]*1.2}px;top:${b[2]*1.2}px">🏘️ ${esc(b[0])}</div>`).join("")}
-   ${locked?`<div class="klock"></div><button class="klockbtn" onclick="openKingdomLock('${k.id}')">🔒 ${esc(k.name)}<small>Precisa Nv. ${k.req} + 🪙 ${fmt(k.cost)} · recompensas x${multTxt(k.mult)}<br>Toque pra liberar</small></button>`:""}
+   ${locked?`<div class="klock"></div>`:""}
+   <div class="khead">
+    <div class="kname">${k.icon} ${esc(k.name)}</div>
+    <div class="ksub">${kingdomElsTxt(k)}</div>
+    <div class="kmult">💰 Recompensas x${multTxt(k.mult)}</div>
+    ${locked?`<button class="klockbtn" onclick="openKingdomLock('${k.id}')">🔒 Nv. ${k.req} + 🪙 ${fmt(k.cost)}<small>Toque pra liberar este reino</small></button>`:""}
+   </div>
   </div>`}).join("")}
+function localPct(pos,k){return {x:(pos.x-k.col*1000)/10,y:(pos.y-k.row*1000)/10}}
 function renderMiniKingdoms(){
- const box=$("#miniKingdoms");if(!box)return;
- box.innerHTML=KINGDOMS.map(k=>{const locked=!kingdomUnlocked(k);
-  return `<div style="background:linear-gradient(${k.ang}deg,${k.c1}b8,${k.c2}80)${locked?";filter:grayscale(.8) brightness(.65)":""}">${locked?"🔒 ":""}${k.icon} ${esc(k.name.replace("Reino ","").replace("Capital ",""))}${locked?"<br>Nv. "+k.req+" · 🪙 "+fmt(k.cost):"<br>x"+multTxt(k.mult)}</div>`}).join("")}
+ const box=$("#miniKingdoms");if(!box||!S.player)return;
+ const k=kingdomAt(myMapPos());
+ const img=$("#smallMapImg");
+ if(img){const art=(typeof ASSETS!=="undefined"&&ASSETS[k.art])||k.art;
+  if(img.dataset.kingdom!==k.id){img.src=art;img.dataset.kingdom=k.id}
+  img.style.filter="saturate(1.12)"}
+ box.innerHTML=`<div class="mini-kname">${k.icon} ${esc(k.name)} · <b>💰 x${multTxt(k.mult)}</b></div>`}
 function nearestAreaName(pos){
  let best=null,bd=1e18;
  KINGDOMS.forEach(k=>k.bairros.forEach(b=>{
@@ -3843,27 +3874,30 @@ function fastTravelTo(kingdomId){
  S.coins-=30;
  const portal=k.pois.find(p=>p[0]==="portal"),pos=poiWorldPos(k,portal);
  S.mapPos={x:pos.x,y:pos.y+90};WALK=null;save();closeModal();
- renderBigMapMarkers();bmCenterOn(myMapPos());updateWalkUI();renderAll();
+ if(!BM.open)openBigMap();
+ BM.kingdom=k.id;renderBmTabs();renderBigMapMarkers();
+ bmFitKingdom();updateWalkUI();renderAll();
  toast("🌀 Você chegou no "+k.name+"!");sfx("coin")}
 
-/* ---- mapa expandido ----
-   Mundo desenhado em 3600x3600px (3000 un x 1.2). Enquadramento:
-   - abre centrado no jogador, reino atual grande e legível, mundo
-     cobrindo a tela inteira (sem preto em volta);
-   - zoom mínimo = mundo inteiro cabendo na tela, centralizado
-     (o resto da tela em retrato é fundo de arte, não preto);
-   - arrastar/zoom travados nas bordas: nunca sobra vazio. */
-const BM={open:false,zoom:.6,tx:0,ty:0,follow:true,drag:null,timer:null,lastTick:0};
+/* ---- mapas por reino, em abas ----
+   Cada reino e um mapa proprio bonito (arte cheia do elemento),
+   como o mapa de cidade de antes; navega entre reinos pelas abas
+   do topo. O mundo interno segue 3000x3000 (reino = 1000x1000,
+   desenhado 1200x1200px), mas a vista mostra UM reino por vez:
+   zoom minimo = reino inteiro cabendo na tela, arrastar travado
+   nas bordas do reino. Andada/radar/online iguais, dentro do mapa
+   do reino; aba trancada pede nivel+moedas; portal troca de reino. */
+const BM={open:false,zoom:.6,tx:0,ty:0,follow:true,drag:null,timer:null,lastTick:0,kingdom:"capital"};
 let WALK=null;
-const BM_WORLD_PX=3600,BM_MAX_ZOOM=1.6;
-function bmFitZoom(vw,vh){return Math.min(vw,vh)/BM_WORLD_PX}
-function bmCoverZoom(vw,vh){return Math.max(vw,vh)/BM_WORLD_PX}
-function bmInitialZoom(vw,vh){
- return Math.max(bmCoverZoom(vw,vh),Math.min(.95,Math.max(vw,vh)/1250))}
-function bmClampPanValues(tx,ty,zoom,vw,vh){
- const w=BM_WORLD_PX*zoom;
- const cx=w<=vw?(vw-w)/2:Math.max(vw-w,Math.min(0,tx));
- const cy=w<=vh?(vh-w)/2:Math.max(vh-w,Math.min(0,ty));
+const BM_WORLD_PX=3600,BM_KINGDOM_PX=1200,BM_MAX_ZOOM=1.6;
+function bmViewKingdom(){return kingdomById(BM.kingdom)}
+function bmFitZoom(vw,vh){return Math.min(vw,vh)/BM_KINGDOM_PX}
+function bmInitialZoom(vw,vh){return bmFitZoom(vw,vh)}
+function bmClampPanValues(tx,ty,zoom,vw,vh,k){
+ k=k||{col:1,row:1};
+ const w=BM_KINGDOM_PX*zoom,x0=k.col*BM_KINGDOM_PX*zoom,y0=k.row*BM_KINGDOM_PX*zoom;
+ const cx=w<=vw?(vw-w)/2-x0:Math.max(vw-w-x0,Math.min(-x0,tx));
+ const cy=w<=vh?(vh-w)/2-y0:Math.max(vh-w-y0,Math.min(-y0,ty));
  return [cx,cy]}
 function bmViewportSize(){
  const vp=$("#bmViewport");
@@ -3871,17 +3905,19 @@ function bmViewportSize(){
          h:(vp&&vp.clientHeight)||window.innerHeight||640}}
 function bmClampPan(){
  const s=bmViewportSize();
- const c=bmClampPanValues(BM.tx,BM.ty,BM.zoom,s.w,s.h);
+ const c=bmClampPanValues(BM.tx,BM.ty,BM.zoom,s.w,s.h,bmViewKingdom());
  BM.tx=c[0];BM.ty=c[1]}
 function bmApplyTransform(){
  const w=$("#bmWorld");if(!w)return;
  bmClampPan();
  w.style.transform="translate("+BM.tx+"px,"+BM.ty+"px) scale("+BM.zoom+")";
- /* marcadores/textos contra-escalados: tamanho de tela estável */
+ /* marcadores contra-escalados: pino legivel em qualquer zoom;
+    cabecalho do reino com escala propria, sem embolar */
  const k=Math.min(2.2,Math.max(1,.55/BM.zoom));
+ const h=Math.min(1.45,Math.max(.85,.42/BM.zoom));
  w.style.setProperty("--bmK",k.toFixed(3));
- w.classList.toggle("bm-far",BM.zoom<.24);
- w.classList.toggle("bm-mid",BM.zoom>=.24&&BM.zoom<.42);
+ w.style.setProperty("--bmH",h.toFixed(3));
+ w.classList.toggle("bm-far",BM.zoom<bmFitZoom(bmViewportSize().w,bmViewportSize().h)*1.15);
  const line=$("#bmRouteLine");
  if(line)line.setAttribute("stroke-width",String(Math.round(14*k)))}
 function bmCenterOn(pos){
@@ -3889,6 +3925,10 @@ function bmCenterOn(pos){
  BM.tx=s.w/2-pos.x*1.2*BM.zoom;
  BM.ty=s.h/2-pos.y*1.2*BM.zoom;
  bmApplyTransform()}
+function bmFitKingdom(){
+ const s=bmViewportSize(),k=bmViewKingdom();
+ BM.zoom=bmFitZoom(s.w,s.h);
+ bmCenterOn({x:k.col*1000+500,y:k.row*1000+500})}
 function bmZoomTo(newZoom,cx,cy){
  const s=bmViewportSize();
  if(cx===undefined){cx=s.w/2;cy=s.h/2}
@@ -3901,29 +3941,61 @@ function bmSetFollow(on){
  const fb=$("#bmFollowBtn");
  if(fb)fb.textContent=BM.follow?"🎯 Seguindo você":"🎯 Seguir você"}
 function bmToggleFollow(){
- /* botão sempre recentraliza em você (arrastar é que solta) */
- bmSetFollow(true);bmCenterOn(myMapPos());sfx("click")}
+ /* volta pra aba do reino onde voce esta e centraliza em voce */
+ bmSetFollow(true);
+ const mine=kingdomAt(myMapPos());
+ if(BM.kingdom!==mine.id)bmSwitchKingdom(mine.id);
+ bmCenterOn(myMapPos());sfx("click")}
+function renderBmTabs(){
+ const box=$("#bmTabs");if(!box)return;
+ const mine=S.player?kingdomAt(myMapPos()).id:null;
+ box.innerHTML=KINGDOM_ORDER.map(id=>{const k=kingdomById(id),locked=!kingdomUnlocked(k);
+  const short=k.name.replace("Reino ","").replace("Capital ","Capital");
+  return `<button class="bm-tab ${BM.kingdom===id?"on":""} ${locked?"locked":""} ${mine===id?"here":""}"
+   role="tab" aria-selected="${BM.kingdom===id}" onclick="bmSwitchKingdom('${id}')">${locked?"🔒":k.icon} ${esc(short)}<small>${locked?"Nv. "+k.req+" · 🪙 "+fmt(k.cost):"💰 x"+multTxt(k.mult)+(mine===id?" · você aqui":"")}</small></button>`}).join("");
+ const on=box.querySelector(".bm-tab.on");
+ if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})}
+function bmUpdateChip(){
+ const chip=$("#bmMissionChip");if(!chip)return;
+ const view=bmViewKingdom(),mine=kingdomAt(myMapPos()),next=CHAPTERS[S.chapters];
+ let html=next?
+  "🎯 <b>Cap. "+next.n+" · missão "+fmt(missionDoneCount(S,next.n)+1)+"/"+fmt(missionTotal(next.n))+"</b> — "+esc(next.name)+"<br>":
+  "👑 <b>Campanha completa!</b><br>";
+ if(view.id===mine.id)
+  html+="Você está no <b>"+view.icon+" "+esc(view.name)+"</b>. Toque numa missão, 🌀 portal, 🚨 vilão ou 📱 jogador pra andar até lá.";
+ else{
+  const visited=(S.visitedKingdoms||[]).includes(view.id);
+  html+="Vendo o mapa do <b>"+view.icon+" "+esc(view.name)+"</b> (você está no "+esc(mine.name)+"). "+
+   `<button class="smallbtn" style="margin-top:5px" onclick="bmGoViewKingdom()">${visited?"🌀 Ir por portal (30 🪙)":"🚶 Andar até lá"}</button>`}
+ chip.innerHTML=html}
+function bmGoViewKingdom(){
+ const view=bmViewKingdom();
+ if(!kingdomUnlocked(view)){openKingdomLock(view.id);return}
+ if((S.visitedKingdoms||[]).includes(view.id)){fastTravelTo(view.id);return}
+ const portal=view.pois.find(p=>p[0]==="portal");
+ walkToPoi(view.id,view.pois.indexOf(portal))}
+function bmSwitchKingdom(id){
+ const k=kingdomById(id);
+ if(!kingdomUnlocked(k)){openKingdomLock(id);return}
+ BM.kingdom=id;
+ const vp=$("#bmViewport");
+ const art=(typeof ASSETS!=="undefined"&&ASSETS[k.art])||k.art;
+ if(vp){vp.style.backgroundImage="linear-gradient(rgba(23,11,49,.45),rgba(7,3,15,.72)),url('"+art+"')";
+  vp.style.backgroundSize="cover";vp.style.backgroundPosition="center"}
+ renderBmTabs();renderBigMapMarkers();bmUpdateChip();bmFitKingdom();
+ sfx("click")}
 function openBigMap(){
  if(!S.player){showCreate();return}
  ensureRadarEvents();renderKingdoms();markKingdomVisited();
  $("#bmMeImg").src=myPhoto();
  $("#bigMap").classList.add("on");BM.open=true;bmSetFollow(true);
- /* fundo de arte atrás do mundo: no zoom mínimo (mundo inteiro)
-    o que sobra em retrato é cidade escurecida, nunca preto */
- const vp=$("#bmViewport"),art=(typeof ASSETS!=="undefined"&&ASSETS[ASSETS["assets/map-city.jpg"]])||ASSETS["assets/map-city.jpg"];
- if(vp){vp.style.backgroundImage="linear-gradient(rgba(23,11,49,.78),rgba(7,3,15,.9)),url('"+art+"')";
-  vp.style.backgroundSize="cover";vp.style.backgroundPosition="center"}
- const s0=bmViewportSize();BM.zoom=bmInitialZoom(s0.w,s0.h);
- const next=CHAPTERS[S.chapters];
- $("#bmMissionChip").innerHTML=next?
-  "🎯 <b>Cap. "+next.n+" · missão "+fmt(missionDoneCount(S,next.n)+1)+"/"+fmt(missionTotal(next.n))+"</b> — "+esc(next.name)+
-  "<br>Você está no <b>"+kingdomAt(myMapPos()).name+"</b>. Toque numa missão, 🌀 portal, 🚨 vilão ou 📱 jogador pra andar até lá.":
-  "👑 <b>Campanha completa!</b> Cace vilões no radar 🚨 e jogadores no mapa 📱.";
- renderBigMapMarkers();bmCenterOn(myMapPos());updateWalkUI();
- /* celular: barra do navegador muda a altura ao abrir; recentraliza
-    depois do layout assentar, se ninguém arrastou nesse meio-tempo */
- requestAnimationFrame(()=>{if(BM.open&&BM.follow)bmCenterOn(myMapPos())});
- setTimeout(()=>{if(BM.open&&BM.follow)bmCenterOn(myMapPos())},350);
+ BM.kingdom=kingdomAt(myMapPos()).id;
+ bmSwitchKingdom(BM.kingdom);
+ updateWalkUI();
+ /* celular: barra do navegador muda a altura ao abrir; reenquadra
+    depois do layout assentar, se ninguem arrastou nesse meio-tempo */
+ requestAnimationFrame(()=>{if(BM.open)bmFitKingdom()});
+ setTimeout(()=>{if(BM.open&&BM.follow)bmFitKingdom()},350);
  BM.lastTick=Date.now();
  clearInterval(BM.timer);BM.timer=setInterval(bmTick,100);
  sfx("click")}
@@ -3932,40 +4004,45 @@ function closeBigMap(){
  $("#bigMap").classList.remove("on");renderMap();renderOnlinePlayers()}
 function renderBigMapMarkers(){
  const layer=$("#bmLayer");if(!layer)return;
+ const view=bmViewKingdom();
  const curCh=Math.min(12,S.chapters+1),done=missionDoneCount(S,curCh),total=missionTotal(curCh);
  const start=Math.max(0,Math.min(Math.max(0,total-48),done-12)),end=Math.min(total,start+48);
  let html="";
  for(let i=start;i<end;i++){
   const m=missionInfo(curCh,i),pos=missionMapPos(curCh,i);
+  if(kingdomAt(pos).id!==view.id)continue;
   const state=i<done?"done":(i===done?"current":"locked");
   html+=`<button class="bm-marker ${state} ${m.boss?"boss":""}" style="left:${pos.x/30}%;top:${pos.y/30}%"
    title="${esc(m.name)} · Nv. ${m.level}" onclick="walkToMission(${curCh},${i})">
    <span class="pin">${state==="done"?"✓":m.icon}</span><small>${fmt(i+1)}</small></button>`}
- html+=ZONES.map(z=>{const pos=zoneMapPos(z),doneZ=S.zonesDone.includes(z.id);
+ html+=ZONES.filter(z=>kingdomAt(zoneMapPos(z)).id===view.id).map(z=>{const pos=zoneMapPos(z),doneZ=S.zonesDone.includes(z.id);
   return `<button class="bm-marker zone ${doneZ?"done":""}" style="left:${pos.x/30}%;top:${pos.y/30}%"
    onclick="walkToZone('${z.id}')"><span class="pin" style="border-color:${z.color}"><span>${doneZ?"✓":z.icon}</span></span>
    <small>${esc(z.name)}</small></button>`}).join("");
- const players=onlinePlayersList().slice(0,10);MP.mapPlayers=players;
+ const players=onlinePlayersList().slice(0,10)
+  .filter(o=>kingdomAt(playerWorldPos(o)).id===view.id);MP.mapPlayers=players;
  html+=players.map((o,i)=>{const pos=playerWorldPos(o);
   return `<button class="bm-marker player ${o.side}" data-player="${i}" style="left:${pos.x/30}%;top:${pos.y/30}%"
    title="${esc(o.display_name)} · ${sideLabel(o.side)}${o.simulated?" · SIMULADO":""}"
    onclick="clickMapPlayer(${i})"><span class="pin">📱</span>
    <small>${o.side==="vilao"?"😈":"🦸"} ${esc(o.display_name)}</small></button>`}).join("");
- html+=KINGDOMS.flatMap(k=>k.pois.map((poi,pi)=>{const pos=poiWorldPos(k,poi);
+ html+=[view].flatMap(k=>k.pois.map((poi,pi)=>{const pos=poiWorldPos(k,poi);
   return `<button class="bm-marker poi ${poi[0]}" style="left:${pos.x/30}%;top:${pos.y/30}%"
    title="${esc(poi[1])} · ${esc(k.name)}" onclick="walkToPoi('${k.id}',${pi})">
    <span class="pin">${POI_ICON[poi[0]]}</span><small>${esc(poi[1])}</small></button>`})).join("");
- html+=ensureRadarEvents().map(e=>
+ html+=ensureRadarEvents().filter(e=>kingdomAt(e).id===view.id).map(e=>
   `<button class="bm-marker radar" data-radar="${e.id}" style="left:${e.x/30}%;top:${e.y/30}%"
    onclick="walkToRadar('${e.id}')"><span class="pin">🚨</span>
    <small>🚔 x 😈 ${esc(VILLAINS[e.villain].name)} · ${esc(e.area)}</small></button>`).join("");
  layer.innerHTML=html;updateBmMe()}
 function updateBmMe(){
  const me=$("#bmMe");if(!me)return;const pos=myMapPos();
+ const here=kingdomAt(pos).id===BM.kingdom;
+ me.style.display=here?"":"none";
  me.style.left=(pos.x/30)+"%";me.style.top=(pos.y/30)+"%";
  me.classList.toggle("walking",!!WALK);
  const line=$("#bmRouteLine");
- if(line){if(WALK){const t=walkTargetPos();
+ if(line){if(WALK&&here){const t=walkTargetPos();
    line.setAttribute("x1",pos.x);line.setAttribute("y1",pos.y);
    line.setAttribute("x2",t.x);line.setAttribute("y2",t.y);line.style.display=""}
   else line.style.display="none"}}
@@ -3986,6 +4063,7 @@ function startWalk(target){
  else if(target.kind==="player")tp=playerWorldPos(target.player);
  else tp={x:target.x,y:target.y};
  if(!guardKingdom(kingdomAt(tp)))return;
+ if(BM.kingdom!==kingdomAt(pos).id)bmSwitchKingdom(kingdomAt(pos).id);
  const dist=distBetween(pos,tp);
  WALK=Object.assign({},target,{startDist:Math.max(dist,1),startedAt:Date.now()});
  bmSetFollow(true);
@@ -4062,9 +4140,12 @@ function bmTick(){
   if(Math.abs(e.x-before.x)>.01||Math.abs(e.y-before.y)>.01)radarMoved=true;
   e.area=nearestZoneName(e)});
  if(radarMoved&&BM.open){
+  let stale=false;
   $$("#bmLayer [data-radar]").forEach(el=>{
    const e=RADAR.find(r=>r.id===el.dataset.radar);
-   if(e){el.style.left=(e.x/30)+"%";el.style.top=(e.y/30)+"%"}})}
+   if(!e||kingdomAt(e).id!==BM.kingdom)stale=true;
+   else{el.style.left=(e.x/30)+"%";el.style.top=(e.y/30)+"%"}});
+  if(stale)renderBigMapMarkers()}
  if(WALK){
   const pos=myMapPos(),tp=walkTargetPos();
   const step=stepToward(pos,tp,dt,WALK_SPEED);
@@ -4078,7 +4159,10 @@ function bmTick(){
   updateWalkUI()}
  updateBmMe();
  if(WALK)markKingdomVisited();
- if(BM.follow&&WALK)bmCenterOn(myMapPos())}
+ if(BM.follow&&WALK){
+  const mine=kingdomAt(myMapPos());
+  if(BM.kingdom!==mine.id){BM.kingdom=mine.id;renderBmTabs();renderBigMapMarkers();bmUpdateChip()}
+  bmCenterOn(myMapPos())}}
 /* arrastar pra explorar + pinça pra zoom */
 (function initBigMapPan(){
  const vp=document.getElementById("bmViewport");if(!vp)return;
@@ -4119,7 +4203,7 @@ function bmTick(){
   if(!BM.open)return;
   const s=bmViewportSize();
   if(BM.zoom<bmFitZoom(s.w,s.h))BM.zoom=bmFitZoom(s.w,s.h);
-  if(BM.follow)bmCenterOn(myMapPos());else bmApplyTransform()});
+  bmApplyTransform()});
 })();
 
 /* ================= BATALHA ================= */
@@ -4558,7 +4642,7 @@ function showElementChart(){
 function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <div class="small" style="line-height:1.65">
  <p>🗺️ <b>Mundo aberto:</b> explore o mapa, escolha zonas e avance na campanha de 12 capítulos.</p>
- <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir o mundo gigante (arrastar e zoom): Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
+ <p>⛶ <b>Mundo de verdade — 9 reinos:</b> toque no mapa pra abrir os mapas dos reinos e passe de aba entre eles: Reino da Terra, do Vento, da Telecinese, do Fogo, do Gelo, do Raio, Maré Viva (água+planta+luz), Ônix Cósmico (metal+sombra+cósmico) e a Capital Mutantis no centro, cada um com bairros, arena, loja, portal e quartel. Toque numa missão, ponto fixo, vilão ou herói e seu mutante <b>anda até lá</b> — perto uns 15s, outro reino bem mais. 🌀 Portal faz <b>viagem rápida</b> (30 moedas) entre reinos liberados. 🔒 <b>Reino distante é trancado:</b> precisa do <b>nível mínimo + custo em moedas</b> pra liberar (Capital livre; Terra Nv.2/🪙250; Vento Nv.4/🪙700; Fogo Nv.6/🪙1.400; Gelo Nv.8/🪙2.400; Maré Viva Nv.11/🪙4.000; Raio Nv.14/🪙6.500; Telecinese Nv.17/🪙10.000; Ônix Cósmico Nv.20/🪙16.000). Em compensação, batalhas e missões de reino distante pagam <b>muito mais</b>: recompensas de moedas e essência multiplicadas (x1,5 na Terra até <b>x8</b> no Ônix Cósmico), mostradas no mapa e antes da batalha. Quem já visitou um reino mantém o acesso.</p>
  <p>🚨 <b>Radar de vilão:</b> de tempos em tempos aparece <b>polícia brigando com vilão</b> numa área do mapa. Clique e corra pra ajudar: o vilão pode fugir andando e você <b>segue atrás dele</b> até ele parar — pegou, batalha com recompensa extra.</p>
  <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ por turno, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
  <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
@@ -4590,7 +4674,7 @@ $("#btnHow").addEventListener("click",showHow);
 /* ================= TUTORIAL GUIADO ================= */
 const TUT_STEPS=[
  {page:"mapa",sel:"#page-mapa .mapwrap",icon:"🗺️",title:"Bem-vindo a MUTANTIS!",
-  text:"Este é o <b>mundo aberto</b>: <b>9 reinos por elemento</b> (Terra, Vento, Telecinese, Fogo, Gelo, Raio, Maré Viva, Ônix Cósmico e a Capital), cada um com bairros, arena, loja, portal e quartel. Toque no mapa pra expandir: arraste, dê zoom e toque numa missão, ponto fixo, vilão ou herói pra <b>andar até lá</b>. 🌀 Portal = viagem rápida entre reinos liberados. 🔒 Reino distante pede <b>nível + moedas</b> pra liberar, mas paga recompensas multiplicadas (até x8 no Ônix Cósmico). 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega!"},
+  text:"Este é o <b>mundo aberto</b>: <b>9 reinos por elemento</b> (Terra, Vento, Telecinese, Fogo, Gelo, Raio, Maré Viva, Ônix Cósmico e a Capital), cada um com bairros, arena, loja, portal e quartel. Toque no mapa pra abrir e passe de <b>aba</b> entre os reinos (Capital primeiro, com a arte do mapa clássico); em cada mapa, toque numa missão, ponto fixo, vilão ou herói pra <b>andar até lá</b>. 🌀 Portal = viagem rápida entre reinos liberados. 🔒 Reino distante pede <b>nível + moedas</b> pra liberar, mas paga recompensas multiplicadas (até x8 no Ônix Cósmico). 🚨 No radar, <b>polícia brigando com vilão</b>: corra atrás dele — se ele andar, você segue; se parar, você pega!"},
  {page:"mapa",sel:"#page-mapa .hero-banner",icon:"⚔️",title:"Campanha Portal Ônix",
   text:"São <b>12 capítulos</b> com chefões. Cada vitória paga <b>moedas 🪙 e XP</b> — é assim que você fica forte."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
