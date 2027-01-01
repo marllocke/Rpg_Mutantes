@@ -57,10 +57,11 @@ img{display:block}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;background:linear-gradient(180deg,rgba(7,3,15,.96),rgba(7,3,15,.82));backdrop-filter:blur(12px);border-bottom:1px solid rgba(91,58,168,.5)}
 .hud{display:flex;align-items:center;gap:10px}
+.hud>*{flex:none}.hud .who{flex:1 1 auto}
 .avatar{cursor:pointer;width:54px;height:54px;border-radius:16px;object-fit:cover;object-position:top;border:2px solid var(--gold);box-shadow:0 0 0 3px rgba(251,191,36,.18),0 8px 20px rgba(0,0,0,.5)}
 .hud .who{flex:1;min-width:0}
 .hud .name{font-weight:900;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hud .sub{font-size:11.5px;color:var(--muted);font-weight:700}
+.hud .sub{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xpbar{height:7px;border-radius:99px;background:#2a1656;margin-top:5px;overflow:hidden}
 .xpbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--purple),var(--blue));transition:width .5s}
 .pill{display:flex;align-items:center;gap:6px;background:linear-gradient(180deg,#2a1656,#1a0b3d);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-weight:900;font-size:14px;box-shadow:inset 0 1px 0 #ffffff22}
@@ -278,9 +279,10 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .coupon-chip{display:inline-block;background:linear-gradient(180deg,#fef08a,#f59e0b);color:#2a1500;border-radius:99px;padding:4px 10px;font-weight:900;font-size:12px;box-shadow:0 4px 14px rgba(245,158,11,.55)}
 .wheel-wrap{position:relative;width:min(320px,86vw);aspect-ratio:1;margin:14px auto}
 .wheel-disc{position:absolute;inset:0;border-radius:50%;border:8px solid #fbbf24;box-shadow:0 0 44px rgba(251,191,36,.75),inset 0 0 44px rgba(0,0,0,.65);transition:transform 4.6s cubic-bezier(.12,.8,.08,1)}
-.wheel-disc::after{content:"🎡";position:absolute;inset:0;display:grid;place-items:center;font-size:58px;text-shadow:0 0 22px #fbbf24}
+.wheel-hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#3b1470,#150a2e 72%);border:4px solid #fbbf24;display:grid;place-items:center;font-size:42px;box-shadow:0 0 26px rgba(251,191,36,.8),inset 0 0 18px rgba(0,0,0,.7);pointer-events:none}
 .wheel-pointer{position:absolute;left:50%;top:-14px;transform:translateX(-50%);z-index:3;font-size:34px;color:#fbbf24;text-shadow:0 0 14px #f59e0b}
-.wheel-seg{position:absolute;left:50%;top:50%;transform-origin:0 0;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 4px #000;white-space:nowrap}
+.wheel-seg{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:11px;line-height:1.15;font-weight:900;color:#fff;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.55);white-space:nowrap;pointer-events:none}
+.wheel-seg b{display:block;font-size:21px;line-height:1.1}
 .prize-list{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left;margin:12px 0}
 .prize-list div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:800}
 .portal-reels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
@@ -441,6 +443,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 @media(max-width:380px){.hand-fan{min-height:162px}.hand-fan .ability-card .ceffect{display:none}
  .hand-fan .ability-card .cname{min-height:34px}.album-grid{grid-template-columns:repeat(2,1fr)}}
 
+@media(max-width:430px){.hud{gap:7px}.avatar{width:46px;height:46px;border-radius:14px}.hud .name{font-size:15px}.hud .sub{font-size:10.5px}.pill{padding:6px 9px;font-size:12.5px;gap:4px}.pill .plus{width:15px;height:15px;font-size:11px}.hud-btn{width:34px;height:34px;font-size:15px}}
 @media(min-width:700px){#app{max-width:640px}nav{width:640px}.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
@@ -479,10 +482,9 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
   </header>
 
   <section class="page on" id="page-mapa">
-    <div class="mini-logo"><div class="logo">MUTANTIS</div><div class="tagline">RPG de Super-Heróis Mutantes</div></div>
     <div class="mapwrap">
       <img src="assets/map-city.jpg" alt="Mapa da cidade">
-      <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div></div>
+      <div class="mission-banner"><b>MISSÃO ATUAL</b><div id="missionNow">Limpe o Setor Central</div><div class="small" id="missionProg">0/12 capítulos</div><div class="small" style="opacity:.85;font-weight:700">Capítulo avança no botão da campanha 👇</div></div>
       <div id="markers"></div>
       <div class="player-dot" style="left:12%;bottom:24%;cursor:pointer" title="✂️ Editar foto do personagem" onclick="editMyPhoto()"><img id="dotMe" src="assets/hero-kairo.jpg" alt="">Você <i></i></div>
       <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
@@ -494,7 +496,7 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <img src="assets/campaign-bg.jpg" alt="">
       <div class="over">
         <h3>⚔️ Campanha: Portal Ônix</h3>
-        <p>12 capítulos de mundo aberto. Vença chefões, ganhe moedas e libere transformações classe A.</p>
+        <p id="campaignProg">12 capítulos de mundo aberto. Vença chefões, ganhe moedas e libere transformações classe A.</p>
         <button class="btn" onclick="startCampaign()">Continuar campanha</button>
       </div>
     </div>
@@ -1248,13 +1250,13 @@ function essenceFarmHint(elId){
    Cupom vale na próxima conquista rara+ (carta ou herói épico+),
    descontando moedas E essências. Sem prêmio vazio nas duas. */
 const WHEEL_DAILY_PRIZES=[
- {id:"coins",icon:"🪙",label:"Moedas",weight:25,color:"#f59e0b"},
- {id:"essence",icon:"🔮",label:"Essência aleatória",weight:20,color:"#38bdf8"},
- {id:"desc10",icon:"🎟️",label:"10% OFF rara+",weight:15,color:"#a855f7"},
- {id:"desc20",icon:"🎟️",label:"20% OFF rara+",weight:10,color:"#7c3aed"},
- {id:"desc30",icon:"👑",label:"30% OFF rara+",weight:5,color:"#e879f9"},
- {id:"card",icon:"🃏",label:"Carta bônus",weight:15,color:"#22c55e"},
- {id:"hero",icon:"🦸",label:"Personagem comum",weight:10,color:"#ef4444"}];
+ {id:"coins",icon:"🪙",label:"Moedas",short:"Moedas",weight:25,color:"#f59e0b"},
+ {id:"essence",icon:"🔮",label:"Essência aleatória",short:"Essência",weight:20,color:"#38bdf8"},
+ {id:"desc10",icon:"🎟️",label:"10% OFF rara+",short:"10% OFF",weight:15,color:"#a855f7"},
+ {id:"desc20",icon:"🎟️",label:"20% OFF rara+",short:"20% OFF",weight:10,color:"#7c3aed"},
+ {id:"desc30",icon:"👑",label:"30% OFF rara+",short:"30% OFF",weight:5,color:"#e879f9"},
+ {id:"card",icon:"🃏",label:"Carta bônus",short:"Carta",weight:15,color:"#22c55e"},
+ {id:"hero",icon:"🦸",label:"Personagem comum",short:"Herói",weight:10,color:"#ef4444"}];
 const WHEEL_BOSS_PRIZES=[
  {id:"desc30",icon:"🎟️",label:"30% OFF rara+",weight:20},
  {id:"desc50",icon:"👑",label:"50% OFF rara+/super",weight:15},
@@ -1346,13 +1348,13 @@ function openDailyWheel(){
  const grad=WHEEL_DAILY_PRIZES.map((p,i)=>p.color+" "+(i*seg)+"deg "+((i+1)*seg)+"deg").join(",");
  const labels=WHEEL_DAILY_PRIZES.map((p,i)=>{
   const a=(i*seg+seg/2-90)*Math.PI/180;
-  const x=Math.cos(a)*38,y=Math.sin(a)*38;
-  return `<span class="wheel-seg" style="transform:translate(${x}%,${y}%) translate(-50%,-50%) rotate(${i*seg+seg/2}deg)">${p.icon} ${p.label}</span>`}).join("");
+  const x=50+Math.cos(a)*35,y=50+Math.sin(a)*35;
+  return `<span class="wheel-seg" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%"><b>${p.icon}</b>${p.short||p.label}</span>`}).join("");
  openModal(`<div style="text-align:center;padding:4px 0">
   <h2 style="margin:4px 0">🎡 Roleta diária</h2>
   <p class="small muted" style="margin:0">1 giro grátis por dia. Sem prêmio vazio!</p>
   <div class="wheel-wrap"><div class="wheel-pointer">▼</div>
-   <div class="wheel-disc" id="wheelDisc" style="background:conic-gradient(from -${seg/2}deg,${grad})">${labels}</div></div>
+   <div class="wheel-disc" id="wheelDisc" style="background:conic-gradient(from -${seg/2}deg,${grad})">${labels}</div><div class="wheel-hub">🎡</div></div>
   <div class="prize-list">${WHEEL_DAILY_PRIZES.map(p=>`<div>${p.icon} ${p.label} · <b class="gold">${p.weight}%</b></div>`).join("")}</div>
   <div id="wheelResult" style="min-height:26px;font-weight:900"></div>
   <button class="btn" id="wheelSpinBtn" style="width:100%" onclick="spinDailyWheel()">🎡 GIRAR GRÁTIS</button>
@@ -1891,7 +1893,8 @@ function renderHUD(){if(!S.player)return;const eq=equippedHero();
 function renderMap(){
  const next=CHAPTERS[S.chapters];
  $("#missionNow").textContent=next?("Cap. "+next.n+": "+next.name):"Campanha completa! 👑";
- $("#missionProg").textContent=S.chapters+"/12 capítulos";
+ $("#missionProg").textContent=S.chapters+"/12 capítulos · zonas "+S.zonesDone.length+"/"+ZONES.length+" ✓";
+ const cp=$("#campaignProg");if(cp)cp.innerHTML=next?("Você está no <b>Cap. "+next.n+" de 12</b> — "+next.name+(next.boss?" (chefão!)":"")+". Zonas e chefões da Arena dão recompensa, mas <b>capítulo só avança vencendo aqui</b>."):"👑 Campanha completa! 12/12 capítulos vencidos.";
  $("#markers").innerHTML=ZONES.map(z=>{const done=S.zonesDone.includes(z.id);
   return `<button class="marker ${done?"done":""}" style="left:${z.x}%;top:${z.y}%" onclick="startZone('${z.id}')">
    <div class="dia" style="background:linear-gradient(145deg,${z.color},#170b31)"><span>${done?"✓":z.icon}</span></div>
@@ -3546,13 +3549,14 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
  coinRain();sfx("win");setTimeout(()=>sfx("evolve"),450);
  const foe=B.enemy.name;const wasPvp=B.mode==="pvp";
- const bossWin=!wasPvp&&!!B.enemy.boss;
+ const chapWin=B.opts.chapter?B.opts.chapter:null;const bossWin=!wasPvp&&!!B.enemy.boss;
  const wheelChance=bossWin?bossWheelChance(B.level):0;
  const wheelWon=bossWin&&Math.random()<wheelChance;
  B=null;$("#battle").classList.remove("on");renderAll();
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
+  ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name:" · campanha zerada 👑"}</p>`:""}
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
   <div class="box"><b style="color:#7dd3fc">⭐ Experiência</b>+${xp} XP</div>
   <div class="box ess-drop" style="grid-column:1/-1;border:1px solid ${essEl.color};box-shadow:0 0 18px ${essEl.color}"><b style="color:${essEl.color}">${essEl.icon} Essência de ${essEl.name}</b>+${essAmt} essências (saldo: ${fmt(essenceOf(S,essEl.id))})</div></div>
