@@ -91,6 +91,25 @@ header{position:sticky;top:0;z-index:40;margin:0 -14px;padding:10px 14px 8px;bac
 .player-dot i{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
 .compass{position:absolute;left:12px;bottom:12px;z-index:3;width:62px;height:62px;border-radius:50%;border:2px solid rgba(192,132,252,.7);background:radial-gradient(circle,rgba(23,11,49,.25),rgba(7,3,15,.8));display:grid;place-items:center;font-weight:900;color:#e9d5ff}
 .compass::before{content:"➤";position:absolute;color:var(--violet);transform:rotate(-38deg);font-size:22px}
+.mission-map{border:1px solid rgba(139,92,246,.5);border-radius:20px;padding:14px;background:linear-gradient(180deg,rgba(34,16,74,.92),rgba(18,8,40,.95));box-shadow:var(--shadow)}
+.mmap-chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.mmap-chips::-webkit-scrollbar{display:none}
+.mmap-chip{flex:none;border:1px solid var(--line);background:rgba(23,11,49,.8);color:var(--text);border-radius:99px;padding:7px 12px;font-weight:900;font-size:12px}
+.mmap-chip.on{background:linear-gradient(180deg,#fde68a,#f59e0b);color:#3a2400;border-color:#fbbf24}
+.mmap-chip.locked{opacity:.45}
+.mmap-scroll{overflow:auto;max-height:420px;border-radius:16px;border:1px solid rgba(139,92,246,.4);
+ background:radial-gradient(circle at 20% 10%,rgba(124,58,237,.35),transparent 45%),radial-gradient(circle at 85% 90%,rgba(56,189,248,.25),transparent 45%),#120826;padding:16px 10px}
+.mmap-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px 6px;min-width:calc(320px*var(--mz,1))}
+.mnode{border:0;background:transparent;color:#fff;display:grid;justify-items:center;gap:3px;padding:0}
+.mnode .dot{width:calc(46px*var(--mz,1));height:calc(46px*var(--mz,1));border-radius:50%;display:grid;place-items:center;
+ font-size:calc(20px*var(--mz,1));border:3px solid #7c3aed;background:radial-gradient(circle at 50% 30%,#4c1d95,#170b31);
+ box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.mnode small{font-size:10px;font-weight:900;color:var(--muted)}
+.mnode.done .dot{border-color:#4ade80;background:radial-gradient(circle at 50% 30%,#166534,#052e16)}
+.mnode.current .dot{border-color:#fbbf24;box-shadow:0 0 22px rgba(251,191,36,.95);animation:wheelPulse 1.4s ease-in-out infinite}
+.mnode.locked{opacity:.38}
+.mnode.boss .dot{border-color:#ef4444}
+.mmap-nav{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
 .zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .zone{text-align:left;border:1px solid rgba(139,92,246,.5);background:linear-gradient(180deg,#2a1656,#170b31);color:var(--text);border-radius:16px;padding:13px;box-shadow:0 10px 24px rgba(0,0,0,.4)}
 .zone b{display:block;font-size:14.5px}.zone span{display:block;color:var(--muted);font-size:12px;margin:3px 0 7px;font-weight:600}
@@ -490,6 +509,8 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       <div class="player-dot" style="right:10%;top:38%"><img src="assets/heroes/hero-014.jpg" alt="">Irmão <i></i></div>
       <div class="compass">N</div>
     </div>
+    <div class="section-title"><h2>🗺️ Mapa de missões</h2><span id="mmapCount"></span></div>
+    <div class="mission-map" id="missionMap"></div>
     <div id="dailyWheelBanner"></div>
     <div class="zones" id="zones"></div>
     <div class="hero-banner">
@@ -982,6 +1003,33 @@ const ZONES=[
  {id:"metro",name:"Metrô Abandonado",desc:"Túneis tomados",icon:"🚇",color:"#b45309",x:58,y:72,level:4,coins:280,xp:150},
  {id:"torre",name:"Torre Ônix",desc:"Chefão: Dreadtal",icon:"👹",color:"#dc2626",x:72,y:52,level:5,coins:420,xp:240,boss:true},
  {id:"morro",name:"Morro do Sol",desc:"Defenda a comunidade",icon:"☀️",color:"#059669",x:34,y:26,level:6,coins:520,xp:300}];
+/* Mapa de missões: capítulo 1 tem 12 missões e dobra a cada capítulo
+   (12, 24, 48, ..., 24.576 no cap. 12; total 49.140). Geração
+   procedural determinística + janela virtualizada: só ~48 nós no DOM,
+   progresso salvo é 1 número por capítulo. */
+function missionTotal(ch){return 12*Math.pow(2,Math.max(1,Math.min(12,ch))-1)}
+function missionDoneCount(st,ch){
+ if(ch<=(st.chapters||0))return missionTotal(ch);
+ return Math.max(0,Math.min(missionTotal(ch),Math.round(Number((st.missionDone||{})[ch])||0)))}
+const MISSION_TYPES={batalha:{icon:"⚔️",name:"Batalha"},coleta:{icon:"🔮",name:"Coleta de essência"},
+ evento:{icon:"🔥",name:"Evento"},elite:{icon:"💀",name:"Elite"},boss:{icon:"👹",name:"Chefão"}};
+function missionType(ch,i){
+ if(i===missionTotal(ch)-1)return"boss";
+ if(i%12===11)return"boss";
+ return["batalha","coleta","batalha","evento","batalha","elite"][(i+ch)%6]}
+function missionInfo(ch,i){
+ const type=missionType(ch,i),base=CHAPTERS[ch-1];
+ const names={batalha:["Patrulha mutante","Emboscada neon","Limpeza do setor","Duelo nas docas","Caçada urbana"],
+  coleta:["Coleta de essência","Cristais do setor","Fonte elemental","Colheita Ônix"],
+  evento:["Evento relâmpago","Invasão surpresa","Noite de caos","Portal instável"],
+  elite:["Elite Ônix","Guardião brutal","Caçador de mutantes"],boss:["Chefão do capítulo","Guardião do portal"]};
+ const nm=names[type][(i*7+ch*3)%names[type].length];
+ const boss=type==="boss";
+ return{chapter:ch,index:i,type:type,icon:MISSION_TYPES[type].icon,
+  name:nm+" "+(i+1),boss:boss,
+  level:Math.min(40,base.level+Math.floor(i/24)+(type==="elite"?2:0)),
+  coins:Math.round((90+ch*35+(i%12)*8)*(boss?3:type==="elite"?1.8:type==="evento"?1.5:1)),
+  xp:Math.round((55+ch*22+(i%12)*5)*(boss?2.5:1))}}
 const CHAPTERS=Array.from({length:12},(_,i)=>({n:i+1,name:["Despertar","Primeiro Sangue","Docas em Chamas","O Parque Sussurra","Túneis do Medo","Dreadtal Surge","Aliança Quebrada","Portal Ônix","Cidade sem Luz","O Coletor","Céu em Guerra","A Última Mutação"][i],level:1+Math.floor(i*1.4),coins:150+i*70,xp:80+i*45,boss:i%4===3}));
 const ACHIEVEMENTS=[
  {id:"first-win",icon:"🥇",name:"Primeira vitória",desc:"Vença 1 batalha",goal:1,key:"wins"},
@@ -1739,7 +1787,7 @@ function saveAccounts(){try{localStorage.setItem(ACC_KEY,JSON.stringify(ACC))}ca
 function currentAccount(){return ACC.currentId?ACC.accounts[ACC.currentId]||null:null}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function defaultStats(){return{bossWins:0,eventWins:0,arenaWins:0,zoneWins:0,crits:0,cardsPlayed:0,currentStreak:0,bestStreak:0}}
-function defaultState(){return{player:null,photo:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
+function defaultState(){return{player:null,photo:null,coins:300,crystals:20,owned:[],equipped:null,custom:[],cardTier:0,cardStars:2,cardIdentity:null,chapters:0,missionDone:{},zonesDone:[],wins:0,losses:0,daily:{date:"",claimed:[]},dailyStats:{date:"",battles:0,wins:0,buys:0},coop:null,sound:true,music:true,volume:.7,tutorialSeen:false,cardTutorialSeen:false,essenceTutorialSeen:false,wheelTutorialSeen:false,elementTutorialSeen:false,essences:{},wheelDailyDate:"",discountCoupon:null,installDismissed:false,achClaimed:[],pvpWins:0,pvpLosses:0,pvpPoints:0,
  cardsOwned:[],deck:[],starterCards:[],starterPackSeen:false,veteranPackOffered:false,stats:defaultStats()}}
 function ensureCards(st){
  if(!st||typeof st!=="object")return st;
@@ -1752,6 +1800,9 @@ function ensureCards(st){
   const pct=Math.round(Number(st.discountCoupon.pct)||0);
   st.discountCoupon=(pct>=10&&pct<=50)?{pct:pct,source:String(st.discountCoupon.source||"roleta")}:null;
  }else st.discountCoupon=null;
+ if(!st.missionDone||typeof st.missionDone!=="object"||Array.isArray(st.missionDone))st.missionDone={};
+ for(let ch=1;ch<=12;ch++){const v=Math.round(Number(st.missionDone[ch])||0);
+  st.missionDone[ch]=Math.max(0,Math.min(missionTotal(ch),v))}
  if(!(typeof st.photo==="string"&&st.photo.startsWith("data:image/")&&st.photo.length<900000))st.photo=null;
  if(!Array.isArray(st.cardsOwned))st.cardsOwned=[];
  st.cardsOwned=[...new Set(st.cardsOwned.filter(id=>cardById(id)))];
@@ -1890,11 +1941,54 @@ function renderHUD(){if(!S.player)return;const eq=equippedHero();
  $("#hudSub").textContent="Nv. "+S.player.level+" · Rank "+TIERS[S.cardTier].name+" · "+S.wins+" vitórias";
  $("#hudXp").style.width=Math.min(100,S.player.xp/(S.player.level*300)*100)+"%";
  $("#hudCoins").textContent=fmt(S.coins);$("#hudCrystals").textContent=fmt(S.crystals);renderEssenceBars()}
+let mmapChapter=null,mmapStart=null,mmapZoom=1;
+function mmapGo(ch,start){mmapChapter=ch;mmapStart=start;renderMissionMap()}
+function mmapZoomBy(d){mmapZoom=Math.max(.7,Math.min(1.6,mmapZoom+d));renderMissionMap()}
+function renderMissionMap(){
+ const box=$("#missionMap");if(!box||!S.player)return;
+ const curCh=Math.min(12,S.chapters+1);
+ if(!mmapChapter||mmapChapter>curCh)mmapChapter=curCh;
+ const ch=mmapChapter,total=missionTotal(ch),done=missionDoneCount(S,ch);
+ const WIN=48;
+ if(mmapStart==null||mmapStart<0||mmapStart>=total)
+  mmapStart=Math.max(0,Math.min(total-WIN,Math.floor(done/WIN)*WIN));
+ const start=mmapStart,end=Math.min(total,start+WIN);
+ const chips=Array.from({length:12},(_,k)=>k+1).map(c=>{
+  const locked=c>curCh;
+  return `<button class="mmap-chip ${c===ch?"on":""} ${locked?"locked":""}" onclick="mmapGo(${c},null)">${locked?"🔒 ":""}Cap. ${c} · ${fmt(missionTotal(c))}</button>`}).join("");
+ let nodes="";
+ for(let i=start;i<end;i++){
+  const m=missionInfo(ch,i);
+  const state=i<done?"done":(ch===curCh&&i===done?"current":"locked");
+  nodes+=`<button class="mnode ${state} ${m.boss?"boss":""}" title="${esc(m.name)} · ${MISSION_TYPES[m.type].name} · Nv. ${m.level}" onclick="startMission(${ch},${i})">
+   <span class="dot">${state==="done"?"✓":m.icon}</span><small>${fmt(i+1)}</small></button>`}
+ $("#mmapCount").textContent="Cap. "+ch+": "+fmt(done)+"/"+fmt(total)+" missões";
+ box.innerHTML=`<div class="mmap-chips">${chips}</div>
+  <p class="small muted" style="margin:0 0 10px;line-height:1.55">Capítulo 1 tem <b class="gold">12 missões</b> e <b>dobra a cada capítulo</b> — o Cap. 12 tem <b class="gold">24.576</b>! Total da campanha: <b class="gold">49.140 missões</b>. Feche um capítulo pra liberar o próximo. Mostrando missões ${fmt(start+1)}–${fmt(end)} de ${fmt(total)}.</p>
+  <div class="progress" style="margin-bottom:10px"><i style="width:${total?done/total*100:0}%"></i></div>
+  <div class="mmap-scroll"><div class="mmap-grid" style="--mz:${mmapZoom}">${nodes}</div></div>
+  <div class="mmap-nav">
+   <button class="btn ghost" style="padding:10px" ${start<=0?"disabled":""} onclick="mmapGo(${ch},${Math.max(0,start-WIN)})">⬅️ Anteriores</button>
+   <button class="btn purple" style="padding:10px" onclick="mmapGo(${curCh},null)">🎯 Missão atual</button>
+   <button class="btn ghost" style="padding:10px" ${end>=total?"disabled":""} onclick="mmapGo(${ch},${end})">Próximas ➡️</button>
+  </div>
+  <div class="mmap-nav" style="grid-template-columns:1fr 1fr">
+   <button class="btn ghost" style="padding:9px" onclick="mmapZoomBy(-.15)">🔍− Zoom</button>
+   <button class="btn ghost" style="padding:9px" onclick="mmapZoomBy(.15)">🔍+ Zoom</button>
+  </div>`}
+function startMission(ch,i){
+ const curCh=Math.min(12,S.chapters+1);
+ if(ch>curCh){toast("🔒 Feche o Cap. "+curCh+" pra liberar o Cap. "+ch);return}
+ const done=missionDoneCount(S,ch);
+ if(ch===curCh&&i>done){toast("🔒 Vença a missão "+fmt(done+1)+" primeiro");return}
+ startBattle({mission:missionInfo(ch,i)})}
 function renderMap(){
  const next=CHAPTERS[S.chapters];
- $("#missionNow").textContent=next?("Cap. "+next.n+": "+next.name):"Campanha completa! 👑";
+ const curDone=next?missionDoneCount(S,next.n):0;
+ $("#missionNow").textContent=next?("Cap. "+next.n+" · missão "+fmt(curDone+1)+"/"+fmt(missionTotal(next.n))+" — "+next.name):"Campanha completa! 👑";
  $("#missionProg").textContent=S.chapters+"/12 capítulos · zonas "+S.zonesDone.length+"/"+ZONES.length+" ✓";
- const cp=$("#campaignProg");if(cp)cp.innerHTML=next?("Você está no <b>Cap. "+next.n+" de 12</b> — "+next.name+(next.boss?" (chefão!)":"")+". Zonas e chefões da Arena dão recompensa, mas <b>capítulo só avança vencendo aqui</b>."):"👑 Campanha completa! 12/12 capítulos vencidos.";
+ const cp=$("#campaignProg");if(cp)cp.innerHTML=next?("Você está no <b>Cap. "+next.n+" de 12</b> — "+next.name+", missão <b>"+fmt(curDone+1)+" de "+fmt(missionTotal(next.n))+"</b> (dobra a cada capítulo!). Zonas e chefões da Arena dão recompensa, mas <b>capítulo só avança fechando as missões da campanha</b>."):"👑 Campanha completa! 12/12 capítulos vencidos.";
+ renderMissionMap();
  $("#markers").innerHTML=ZONES.map(z=>{const done=S.zonesDone.includes(z.id);
   return `<button class="marker ${done?"done":""}" style="left:${z.x}%;top:${z.y}%" onclick="startZone('${z.id}')">
    <div class="dia" style="background:linear-gradient(145deg,${z.color},#170b31)"><span>${done?"✓":z.icon}</span></div>
@@ -3265,11 +3359,12 @@ let B=null;
 function startZone(id){const z=ZONES.find(x=>x.id===id);if(z)startBattle({zone:z})}
 function startCampaign(){const ch=CHAPTERS[S.chapters];
  if(!ch){toast("👑 Campanha completa! Jogue a Arena e o Evento");return}
- startBattle({chapter:ch})}
+ startMission(ch.n,missionDoneCount(S,ch.n))}
 function startBattle(opts={}){if(!S.player){showCreate();return}
  const eq=equippedHero();const el=eq?elById(eq.element):elById(S.player.element);
  let foe,level,coins,xp,bg="assets/battle-city.jpg",label="";
- if(opts.chapter){const ch=opts.chapter;foe=VILLAINS[ch.n%VILLAINS.length];level=ch.level;coins=ch.coins;xp=ch.xp;label="Capítulo "+ch.n+": "+ch.name;bg=ch.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
+ if(opts.mission){const m=opts.mission;foe=VILLAINS[(m.chapter+m.index)%VILLAINS.length];level=m.level;coins=m.coins;xp=m.xp;label="Cap. "+m.chapter+" · Missão "+fmt(m.index+1)+": "+m.name;bg=m.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
+ else if(opts.chapter){const ch=opts.chapter;foe=VILLAINS[ch.n%VILLAINS.length];level=ch.level;coins=ch.coins;xp=ch.xp;label="Capítulo "+ch.n+": "+ch.name;bg=ch.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
  else if(opts.zone){const z=opts.zone;foe=z.boss?VILLAINS[0]:VILLAINS[1+Math.floor(Math.random()*15)];level=z.level;coins=z.coins;xp=z.xp;label=z.name;bg=z.boss?ASSETS["assets/battle-arena.jpg"]:ASSETS["assets/battle-city.jpg"]}
  else if(opts.boss!==undefined){foe=VILLAINS[opts.boss];level=4+opts.boss*2;coins=380+opts.boss*160;xp=200+opts.boss*70;label="Chefão";bg="assets/battle-arena.jpg"}
  else if(opts.event){foe=VILLAINS[Math.floor(Math.random()*VILLAINS.length)];level=S.player.level+2;const e=todayEvent();coins=Math.round(260*e[2]);xp=180;label="Evento: "+e[0];bg="assets/battle-arena.jpg"}
@@ -3278,7 +3373,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
   label=(o.simulated?"PvP simulado":"PvP real")+" vs "+o.display_name;bg="assets/battle-arena.jpg"}
  else{foe=VILLAINS[1+Math.floor(Math.random()*15)];level=Math.max(1,S.player.level+Math.floor(Math.random()*3)-1);coins=110+level*35;xp=60+level*22;label="Arena Mutante";bg="assets/battle-arena.jpg"}
  const st=playerStats();
- const isBoss=opts.boss!==undefined||!!(opts.chapter&&opts.chapter.boss)||!!(opts.zone&&opts.zone.boss);
+ const isBoss=opts.boss!==undefined||!!(opts.chapter&&opts.chapter.boss)||!!(opts.zone&&opts.zone.boss)||!!(opts.mission&&opts.mission.boss);
  B={opts,foe,level,coins,xp,round:1,busy:false,defending:false,transformed:false,mode:opts.pvp?"pvp":"pve",pvp:opts.pvp||null,
   me:{name:S.player.name,img:myPhoto(),el,tier:S.cardTier,
    hp:600+S.player.level*55+S.cardTier*130,pe:100,stats:st,atk:el.atk,special:el.special},
@@ -3291,6 +3386,7 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  ensureCards(S);
  const FIELD_BY_ZONE={central:"metal",porto:"agua",parque:"planta",metro:"terra",torre:"sombra",morro:"luz"};
  const fieldEl=opts.zone?FIELD_BY_ZONE[opts.zone.id]
+  :opts.mission?ELEMENTS[(opts.mission.chapter-1)%ELEMENTS.length].id
   :opts.chapter?ELEMENTS[(opts.chapter.n-1)%ELEMENTS.length].id
   :opts.pvp?null:foe.element;
  Object.assign(B,newCardBattleState({deckIds:S.deck.slice(),me:B.me,enemy:B.enemy,myDef:12+S.cardTier,field:fieldEl}));
@@ -3541,22 +3637,31 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  endBattleCommon();commitBattleStats(true);S.wins++;S.dailyStats.wins++;
  let coins=B.coins,xp=B.xp,pvpPts=0;
  if(B.mode==="pvp"){S.pvpWins=(S.pvpWins||0)+1;pvpPts=B.pvp.simulated?15:35;S.pvpPoints=(S.pvpPoints||0)+pvpPts}
+ let missionWin=null,chapterClosed=null;
+ if(B.opts.mission){const m=B.opts.mission;
+  if(m.chapter===S.chapters+1&&m.index===missionDoneCount(S,m.chapter)){
+   S.missionDone[m.chapter]=m.index+1;missionWin=m;
+   if(m.index+1>=missionTotal(m.chapter)){S.chapters=m.chapter;chapterClosed=m.chapter;
+    mmapChapter=Math.min(12,S.chapters+1);mmapStart=null}}
+  coins+=20}
  if(B.opts.chapter){S.chapters=Math.max(S.chapters,B.opts.chapter.n);coins+=40}
  if(B.opts.zone&&!S.zonesDone.includes(B.opts.zone.id))S.zonesDone.push(B.opts.zone.id);
- const essEl=B.enemy.el,essAmt=essenceDropFor({boss:B.enemy.boss,level:B.level,
-  event:!!B.opts.event,pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
+ const essEl=B.enemy.el;let essAmt=essenceDropFor({boss:B.enemy.boss,level:B.level,
+  event:!!B.opts.event||!!(B.opts.mission&&B.opts.mission.type==="evento"),pvp:B.mode==="pvp",simulated:B.pvp&&B.pvp.simulated});
+ if(B.opts.mission&&B.opts.mission.type==="coleta")essAmt+=15;
  grantEssence(S,essEl.id,essAmt);
  S.coins+=coins;gainXP(xp);save();if(B.mode==="pvp")publishRanking(false);
  coinRain();sfx("win");setTimeout(()=>sfx("evolve"),450);
  const foe=B.enemy.name;const wasPvp=B.mode==="pvp";
- const chapWin=B.opts.chapter?B.opts.chapter:null;const bossWin=!wasPvp&&!!B.enemy.boss;
+ const chapWin=chapterClosed?CHAPTERS[chapterClosed-1]:(B.opts.chapter?B.opts.chapter:null);const bossWin=!wasPvp&&!!B.enemy.boss;
  const wheelChance=bossWin?bossWheelChance(B.level):0;
  const wheelWon=bossWin&&Math.random()<wheelChance;
  B=null;$("#battle").classList.remove("on");renderAll();
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
-  ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name:" · campanha zerada 👑"}</p>`:""}
+  ${missionWin&&!chapterClosed?`<p class="gold" style="font-weight:900;margin:0 0 10px">🗺️ Missão ${fmt(missionWin.index+1)}/${fmt(missionTotal(missionWin.chapter))} do Cap. ${missionWin.chapter} completa!</p>`:""}
+  ${chapWin?`<p class="gold" style="font-weight:900;margin:0 0 10px">📖 Capítulo ${chapWin.n} completo! Progresso ${S.chapters}/12${CHAPTERS[S.chapters]?" · próximo: Cap. "+CHAPTERS[S.chapters].n+" — "+CHAPTERS[S.chapters].name+" ("+fmt(missionTotal(CHAPTERS[S.chapters].n))+" missões)":" · campanha zerada 👑"}</p>`:""}
   <div class="kv"><div class="box"><b class="gold">🪙 Moedas</b>+${fmt(coins)}</div>
   <div class="box"><b style="color:#7dd3fc">⭐ Experiência</b>+${xp} XP</div>
   <div class="box ess-drop" style="grid-column:1/-1;border:1px solid ${essEl.color};box-shadow:0 0 18px ${essEl.color}"><b style="color:${essEl.color}">${essEl.icon} Essência de ${essEl.name}</b>+${essAmt} essências (saldo: ${fmt(essenceOf(S,essEl.id))})</div></div>
