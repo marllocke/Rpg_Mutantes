@@ -376,7 +376,7 @@ textarea{width:100%;min-height:74px;border:1px solid var(--line);background:#120
 .smallbtn:disabled{opacity:.45}
 .progress{height:8px;border-radius:99px;background:#2a1656;overflow:hidden;margin-top:6px}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
-#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:90;background:#1e0a45;border:1px solid var(--violet);color:#fff;font-weight:900;border-radius:99px;padding:12px 20px;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);z-index:130;background:#1e0a45;border:1px solid var(--violet);color:#fff;font-weight:900;border-radius:99px;padding:12px 20px;opacity:0;pointer-events:none;transition:.3s;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .coin-rain{position:fixed;inset:0;z-index:85;pointer-events:none;overflow:hidden;display:none}
 .coin-rain.on{display:block}
@@ -590,6 +590,54 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .turn-pill{border-radius:99px;padding:6px 12px;font-weight:900;border:1px solid}
 .turn-pill.mine{background:rgba(20,83,45,.9);border-color:#4ade80;box-shadow:0 0 16px rgba(74,222,128,.45)}
 .turn-pill.foe{background:rgba(127,29,29,.9);border-color:#f87171;box-shadow:0 0 16px rgba(239,68,68,.5)}
+/* ===== Batalha compacta no celular + botão do campeão ===== */
+#battle .b-stage{flex:1 1 auto;min-height:118px}
+#battle .b-top{padding:8px;gap:8px}
+#battle .fighter-plate{padding:7px 8px;border-radius:13px}
+#battle .fighter-plate img{width:34px;height:34px;border-radius:9px}
+#battle .fighter-plate .fn{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw}
+#battle .fighter-plate .fs{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+#battle .hp{height:9px;margin-top:5px}#battle .pe{height:5px;margin-top:3px}
+#battle .actor{width:40%;bottom:3%}
+.b-log{margin:0 8px;padding:7px 10px;font-size:12.5px;line-height:1.35;min-height:0;
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.b-actions.cards-mode{padding:6px 8px calc(8px + env(safe-area-inset-bottom));flex:none}
+.foe-hand{padding:4px 8px;margin:0 2px 4px}
+.foe-hand .fh-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px}
+.foe-hand .card-back{width:25px;height:36px;margin-left:-8px;border-radius:6px}
+.foe-hand .card-back::after{font-size:11px}
+.foe-hand .energy-orbs i{width:8px;height:8px}
+.foe-played{margin:0 2px 3px}.foe-played .fp-chip{font-size:9.5px;padding:2px 7px}
+.intent-bar{margin:2px 2px 0;font-size:11px}
+.turn-pill{padding:5px 10px}
+.energy-bar{margin:5px 2px 0;font-size:11.5px}
+.energy-bar .track{height:13px}
+.hand-fan{min-height:146px;padding:8px 2px 0}
+.hand-fan .ability-card{width:24.5%;max-width:118px;aspect-ratio:3/4.15}
+.hand-fan .ability-card .ceffect{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card-controls{grid-template-columns:1fr 1.2fr auto auto;margin:6px 2px 0;gap:6px}
+.card-controls .smallbtn{padding:10px 6px;font-size:12.5px;min-height:42px}
+#champFab{position:absolute;right:8px;top:36%;z-index:9;display:none;flex-direction:column;align-items:center;gap:1px;
+ width:58px;padding:8px 2px 7px;border-radius:16px;border:2px solid #fbbf24;color:#fde68a;cursor:pointer;
+ background:linear-gradient(180deg,rgba(120,53,15,.94),rgba(30,10,69,.96));
+ box-shadow:0 8px 22px rgba(0,0,0,.65),0 0 16px rgba(251,191,36,.55);font-weight:900}
+#champFab.on{display:flex}
+#champFab .cf-ic{font-size:24px;line-height:1}
+#champFab .cf-tx{font-size:8.5px;letter-spacing:.08em}
+#champFab .cf-badge{font-size:9.5px;background:rgba(0,0,0,.65);border:1px solid #fbbf24;border-radius:99px;padding:1px 7px}
+#champFab.ready{animation:champPulse 1.15s ease-in-out infinite}
+@keyframes champPulse{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.65),0 0 12px rgba(251,191,36,.5)}
+ 50%{box-shadow:0 8px 22px rgba(0,0,0,.65),0 0 30px rgba(251,191,36,1);transform:scale(1.06)}}
+.modal-champ{display:flex;gap:8px;justify-content:center;margin:10px 0 4px}
+.modal-champ .champ-card{flex:1;max-width:none}
+.modal-champ .champ-card img{height:86px}
+.modal-champ .champ-card .ch-name{font-size:11.5px}
+.modal-champ .champ-card .ch-sub{font-size:9.5px;line-height:1.45}
+@media (max-height:740px){
+ #battle .b-stage{min-height:96px}
+ .hand-fan{min-height:128px}
+ #champFab{top:31%}
+}
 .foe-reveal{position:fixed;z-index:121;left:50%;top:30%;width:150px;aspect-ratio:3/4.35;
  transform:translate(-50%,-50%);pointer-events:none;
  animation:foeReveal .95s cubic-bezier(.2,.8,.25,1) forwards;
@@ -1027,8 +1075,9 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
       </div>
     </div>
   </div>
+  <button id="champFab" onclick="openChampDrawer()" aria-label="Cartas do campeão"><span class="cf-ic">👑</span><span class="cf-tx">CAMPEÃO</span><span class="cf-badge" id="champFabBadge">⚡0/12</span></button>
   <div class="live-bar" id="liveBar"></div>
-  <div class="b-log" id="bLog">Prepare-se...</div>
+  <div class="b-log" id="bLog" onclick="blogDetail()" title="Toque pra ler tudo">Prepare-se...</div>
   <div class="b-actions" id="bActions"></div>
 </div>
 
@@ -3862,7 +3911,7 @@ function finishLiveBattle(won){if(!B||!B.live||B.rewarded)return;B.rewarded=true
  else{S.losses++;S.pvpLosses=(S.pvpLosses||0)+1;pts=8;S.pvpPoints=(S.pvpPoints||0)+pts}
  save();publishRanking(false);
  const title=won?"VITÓRIA AO VIVO!":"DERROTA AO VIVO";
- B=null;$("#battle").classList.remove("on");renderLiveBar();renderAll();renderRoom();
+ B=null;$("#battle").classList.remove("on");$("#champFab").classList.remove("on");renderLiveBar();renderAll();renderRoom();
  openModal(`<div style="text-align:center;padding:8px 0"><div style="font-size:64px">${won?"🏆":"💀"}</div>
   <h2 style="margin:6px 0">${title}</h2>
   <p class="muted">${won?"A sala inteira viu. GG!":"GG! Peça revanche no chat da sala."}</p>
@@ -4732,12 +4781,30 @@ function startBattle(opts={}){if(!S.player){showCreate();return}
  $("#plateFoeName").textContent=foe.name;
  $("#plateFoeSub").textContent=opts.pvp?((opts.pvp.simulated?"SIMULADO · ":"Jogador real · ")+opts.pvp.hero_name+" · Nv. "+level):"Vilão Mutante · Nv. "+level;
  $("#battle").classList.add("on");
- blog("🃏 "+label+" — "+foe.name+" apareceu com "+B.ehand.length+" cartas na mão (versos no topo). Seu turno: jogue suas cartas!"+
-  (kMult>1?" 💰 "+bk.icon+" "+bk.name+": recompensas x"+multTxt(kMult)+" (🪙 "+fmt(coins)+" ao vencer + essência multiplicada)!":"")+
-  (B.field?" 🌍 Campo de "+elById(B.field).icon+" "+elById(B.field).name+": cartas desse elemento +15% de dano, as fracas contra ele -10%.":""));
+ blog("🃏 "+label+" · Seu turno!"+
+  (kMult>1?" 💰 Recompensas x"+multTxt(kMult)+" (🪙 "+fmt(coins)+")":"")+
+  (B.field?" · 🌍 Campo "+elById(B.field).icon+" "+elById(B.field).name+" +15%":""));
  renderBattle();beep(523,.12,"triangle",.05);
  if(B.field)setTimeout(()=>banner("🌍 CAMPO: "+elById(B.field).icon+" "+elById(B.field).name.toUpperCase()),350)}
 function blog(t){$("#bLog").textContent=t}
+function blogDetail(){const t=$("#bLog").textContent;if(t)openModal('<h2 style="margin:4px 0 8px">📜 Batalha</h2><p style="font-weight:800;line-height:1.6">'+esc(t)+'</p>')}
+function champPlayable(i){return !!(B&&!B.live&&B.turn!=="foe"&&!B.busy&&B.champUsesMe[i]>0&&B.energy>=B.champCardsMe[i].cost)}
+function openChampDrawer(){if(!B||B.live)return;
+ const cards=B.champCardsMe.map((c,i)=>{const uses=B.champUsesMe[i],can=champPlayable(i);
+  return `<button class="champ-card${c.special?" special":""}${can?"":" unplayable"}" onclick="champDrawerPlay(${i},this)">
+   <span class="ch-cost">${c.cost}</span><span class="ch-uses">usos ${uses}/${CHAMP_SLOTS[i].uses}</span>
+   <img src="${B.me.img}" alt="">
+   <div class="ch-body"><div class="ch-name">${c.icon} ${esc(c.name)}</div>
+   <div class="ch-sub">${c.special?"🌌 ESPECIAL · ":""}${c.cost}⚡ · ${uses>0?uses+" uso(s)":"SEM USOS"}<br>💥 ~${c.baseDamage} dano · ${elById(c.element).icon} ${elById(c.element).name} ${c.rarity}<br>${esc(c.effect)}</div></div></button>`}).join("");
+ openModal(`<h2 style="margin:4px 0 2px;text-align:center">👑 Cartas do Campeão</h2>
+  <p class="small muted" style="text-align:center;margin:0;font-weight:800">Ataque d100 × defesa d100 · empate bloqueia · escudo absorve primeiro<br>
+  ⚡ Sua energia: <b style="color:#7dd3fc">${B.energy}/12</b> · 🛡️ Seu escudo: <b style="color:#7dd3fc">${B.shield||0}</b> · 🛡️ Escudo de ${esc(B.enemy.name)}: <b style="color:#fca5a5">${B.eshield||0}</b> (defesa dele +${championDefenseBonus(B.eenergy)}⚡)</p>
+  <div class="modal-champ">${cards}</div>
+  <p class="small muted" style="text-align:center;margin:6px 0 0;font-weight:800">👑 ${esc(B.enemy.name)}: 5⚡ usos ${B.champUsesFoe[0]}/3 · 10⚡ usos ${B.champUsesFoe[1]}/2 · 12⚡ ESPECIAL usos ${B.champUsesFoe[2]}/1 · energia dele ${B.eenergy||0}/12</p>`)}
+function champDrawerPlay(i,el){if(!B||B.live)return;
+ if(!champPlayable(i)){const c=B.champCardsMe[i];
+  toast(B.champUsesMe[i]<=0?"👑 Sem usos restantes dessa carta":"⚡ Precisa de "+c.cost+" de energia — você tem "+B.energy+"/12");sfx("error");return}
+ playChampionUI(i,el);closeModal()}
 function renderBattle(){if(!B)return;
  $("#hpMe").style.width=Math.max(0,B.me.hp/B.me.maxHp*100)+"%";
  $("#hpFoe").style.width=Math.max(0,B.enemy.hp/B.enemy.maxHp*100)+"%";
@@ -4754,6 +4821,7 @@ function renderBattle(){if(!B)return;
  if(!B.live)$("#hpFoeTxt").innerHTML+="<br>"+B.enemy.el.icon+" "+B.enemy.el.name+statusChips(B.statusFoe);
  const dis=B.busy?"disabled":"";
  if(B.live){
+  $("#champFab").classList.remove("on");
   $("#bActions").classList.remove("cards-mode");
   $("#bActions").innerHTML=`
   <button class="atk" ${dis} onclick="playerAttack('atk')">${B.me.el.icon} ${B.me.atk}<small>12 PE · d20 + Força</small></button>
@@ -4764,6 +4832,9 @@ function renderBattle(){if(!B)return;
   <button class="smallbtn purple" onclick="flee()">🏃 Fugir</button></div>`;
   return}
  $("#bActions").classList.add("cards-mode");
+ const fab=$("#champFab");fab.classList.add("on");
+ $("#champFabBadge").textContent="⚡"+B.energy+"/12";
+ fab.classList.toggle("ready",[0,1,2].some(i=>champPlayable(i)));
  const orbs="";
  const eorbs=Array.from({length:ENERGY_CAP},(_,i)=>
   `<i class="${i<(B.eenergy||0)?"":"off"}" style="width:11px;height:11px"></i>`).join("");
@@ -4773,7 +4844,7 @@ function renderBattle(){if(!B)return;
  const myTurn=B.turn!=="foe"&&!B.busy;
  $("#bActions").innerHTML=`
   <div class="foe-hand">
-   <div class="fh-label">🎴 Cartas de <b>${esc(B.enemy.name)}</b><br>${(B.ehand||[]).length} na mão · baralho ${(B.edeckPile||[]).length} · descarte ${(B.ediscard||[]).length}</div>
+   <div class="fh-label">🎴 <b>${esc(B.enemy.name)}</b> · ${(B.ehand||[]).length} mão · ${(B.edeckPile||[]).length} baralho · ${(B.ediscard||[]).length} descarte</div>
    <div class="foe-backs">${backs||'<span class="small muted">mão vazia</span>'}</div>
    <span class="energy-orbs" title="Energia do oponente">${eorbs}</span>
   </div>
@@ -4783,26 +4854,13 @@ function renderBattle(){if(!B)return;
   <div class="energy-bar"><span>⚡ ${B.energy}/12</span>
    <div class="track"><div class="fill" style="width:${B.energy/12*100}%"></div><div class="ticks"></div></div>
    <span class="small muted">${B.energy>=12?"BARRA CHEIA — ESPECIAL liberado!":"acumula até 12"}</span></div>
-  <div class="champ-title">👑 CARTAS DO CAMPEÃO — ataque d100 × defesa d100 · empate bloqueia</div>
-  <div class="small" style="text-align:center;margin-top:4px;font-weight:900">🛡️ Seu escudo: <b style="color:#7dd3fc">${B.shield||0}</b> · 🛡️ Escudo de ${esc(B.enemy.name)}: <b style="color:#fca5a5">${B.eshield||0}</b> <span class="muted">(ataque que passa gasta o escudo primeiro, só o resto vai pra vida)</span></div>
-  <div class="champ-row">${B.champCardsMe.map((c,i)=>{
-   const uses=B.champUsesMe[i],can=myTurn&&uses>0&&B.energy>=c.cost;
-   return `<button class="champ-card${c.special?" special":""}${can?"":" unplayable"}" ${can?"":"disabled"} onclick="playChampionUI(${i},this)">
-    <span class="ch-cost">${c.cost}</span><span class="ch-uses">usos ${uses}/${CHAMP_SLOTS[i].uses}</span>
-    <img src="${B.me.img}" alt="">
-    <div class="ch-body"><div class="ch-name">${c.icon} ${esc(c.name)}</div>
-    <div class="ch-sub">${c.special?"🌌 ESPECIAL · ":""}${c.cost}⚡ · ${uses>0?uses+" uso(s) restante(s)":"SEM USOS"}<br>💥 ~${c.baseDamage} dano · ${elById(c.element).icon} ${elById(c.element).name} ${c.rarity}<br>🛡️ escudo dele: ${B.eshield||0} · defesa dele +${championDefenseBonus(B.eenergy)}⚡<br>${esc(c.effect)}</div></div></button>`}).join("")}</div>
-  <div class="small muted" style="text-align:center;margin-top:5px;font-weight:800">👑 ${esc(B.enemy.name)} também tem as dele: 5⚡ usos ${B.champUsesFoe[0]}/3 · 10⚡ usos ${B.champUsesFoe[1]}/2 · 12⚡ ESPECIAL usos ${B.champUsesFoe[2]}/1 · energia dele ${B.eenergy||0}/12</div>
   <div class="hand-fan">${B.hand.map((id,i)=>abilityCardHTML(cardById(id),{hand:true,index:i,energy:B.busy?0:B.energy})).join("")||
    '<p class="muted" style="font-weight:900">Mão vazia — encerre o turno pra comprar 4 cartas.</p>'}</div>
   <div class="card-controls">
    <button class="smallbtn purple" ${B.busy||B.drawUsed||B.energy<1||B.hand.length>=6?"disabled":""} onclick="drawCardUI()">🎴 Comprar carta · 1⚡</button>
    <button class="smallbtn" ${B.busy?"disabled":""} onclick="endCardTurnUI()">⏭️ Encerrar turno</button>
-   <button class="smallbtn purple" onclick="flee()">🏃</button>
-  </div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin:7px 6px 0;font-size:12px;font-weight:900">
-   <span>${B.busy?"Turno do oponente — ele está jogando as cartas dele...":"Suas cartas — toque pra jogar"}</span>
-   <button class="smallbtn purple" style="padding:7px 11px;font-size:12px" ${B.busy||B.transformed?"disabled":""} onclick="transformCardUI()">⚡ Transformar${B.transformed?" ✓":""}</button>
+   <button class="smallbtn purple" ${B.busy||B.transformed?"disabled":""} onclick="transformCardUI()">⚡ Transformar${B.transformed?" ✓":""}</button>
+   <button class="smallbtn purple" onclick="flee()" aria-label="Fugir">🏃</button>
   </div>`;
 }
 function flyCard(el){
@@ -5054,7 +5112,7 @@ function winBattle(){if(!B)return;if(B.live){finishLiveBattle(true);return}
  const chapWin=chapterClosed?CHAPTERS[chapterClosed-1]:(B.opts.chapter?B.opts.chapter:null);const bossWin=!wasPvp&&!!B.enemy.boss;
  const wheelChance=bossWin?bossWheelChance(B.level):0;
  const wheelWon=bossWin&&Math.random()<wheelChance;
- B=null;$("#battle").classList.remove("on");renderAll();
+ B=null;$("#battle").classList.remove("on");$("#champFab").classList.remove("on");renderAll();
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">🏆</div><h2 style="margin:6px 0">VITÓRIA!</h2>
   <p class="muted">${wasPvp?foe+" perdeu o duelo PvP. +"+pvpPts+" pontos PvP no ranking!":foe+" foi derrotado. A cidade respira aliviada."}</p>
@@ -5078,7 +5136,7 @@ function loseBattle(){if(!B)return;if(B.live){finishLiveBattle(false);return}
  endBattleCommon();commitBattleStats(false);S.losses++;
  let pvpPts=0;if(B.mode==="pvp"){S.pvpLosses=(S.pvpLosses||0)+1;pvpPts=B.pvp.simulated?3:8;S.pvpPoints=(S.pvpPoints||0)+pvpPts}
  save();if(B.mode==="pvp")publishRanking(false);
- const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");renderAll();sfx("lose");
+ const foe=B.enemy.name;const wasPvp=B.mode==="pvp";B=null;$("#battle").classList.remove("on");$("#champFab").classList.remove("on");renderAll();sfx("lose");
  openModal(`<div style="text-align:center;padding:8px 0">
   <div style="font-size:64px">💀</div><h2 style="margin:6px 0">DERROTA</h2>
   <p class="muted">${wasPvp?foe+" venceu o duelo. +"+pvpPts+" pontos PvP de participação — revanche na aba Multiplayer!":foe+" venceu desta vez. Evolua sua carta, compre heróis mais fortes e volte pra revanche."}</p>
@@ -5089,7 +5147,7 @@ function loseBattle(){if(!B)return;if(B.live){finishLiveBattle(false);return}
 function flee(){if(!B)return;
  if(B.live){broadcastRoom("forfeit",{from:MP.clientId});finishLiveBattle(false);return}
  commitBattleStats(false);save();
- B=null;$("#battle").classList.remove("on");toast("🏃 Você fugiu da batalha")}
+ B=null;$("#battle").classList.remove("on");$("#champFab").classList.remove("on");toast("🏃 Você fugiu da batalha")}
 /* ================= NAV / CRIAÇÃO ================= */
 function goPage(p){$$(".page").forEach(x=>x.classList.toggle("on",x.id==="page-"+p));
  if(p==="ranking")loadRankingGlobal();
