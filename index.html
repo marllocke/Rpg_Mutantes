@@ -693,6 +693,35 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 
 @media(max-width:430px){.hud{gap:7px}.avatar{width:46px;height:46px;border-radius:14px}.hud .name{font-size:15px}.hud .sub{font-size:10.5px}.pill{padding:6px 9px;font-size:12.5px;gap:4px}.pill .plus{width:15px;height:15px;font-size:11px}.hud-btn{width:34px;height:34px;font-size:15px}}
 @media(min-width:700px){#app{max-width:640px}nav{width:640px}.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){
+ /* Computador: mesmo jogo, mesma conta/save — só layout largo */
+ #app{max-width:1120px;padding:0 28px 124px}
+ header{margin:0 -28px;padding:12px 28px 10px}
+ nav{width:min(880px,94vw);bottom:14px;border:1px solid rgba(139,92,246,.55);border-radius:22px;padding:8px}
+ nav button{font-size:11px}nav button .ic{font-size:24px}
+ .grid{grid-template-columns:repeat(4,1fr)}
+ .album-grid{grid-template-columns:repeat(5,1fr)}
+ .mapwrap>img{aspect-ratio:16/8.5}
+ .mini-logo .logo{font-size:56px}
+ #splash .actions{width:min(540px,100%);margin:0 auto}
+ .modal{align-items:center}
+ .sheet{width:min(720px,94vw);max-height:92vh;border-radius:26px;border-bottom:1px solid var(--line)}
+ #magicBook{right:28px;bottom:118px}
+ #battle .actor{width:29%;max-width:340px}
+ #battle .fighter-plate .fn{max-width:300px;font-size:15px}
+ #battle .fighter-plate .fs{max-width:340px;font-size:11px}
+ .b-log{width:min(880px,calc(100% - 32px));margin:0 auto;font-size:14px;-webkit-line-clamp:3}
+ .b-actions.cards-mode{width:min(880px,100%);margin:0 auto}
+ .hand-fan{min-height:196px}
+ .hand-fan .ability-card{max-width:152px}
+ #champFab{right:max(18px,calc(50% - 520px));top:40%;width:68px;padding:10px 2px 9px}
+ #champFab .cf-ic{font-size:30px}
+ .modal-champ .champ-card img{height:120px}
+}
+@media(hover:hover) and (pointer:fine){
+ button{transition:filter .12s,transform .12s}
+ button:hover{filter:brightness(1.12)}
+}
 </style>
 </head>
 <body>
