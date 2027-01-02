@@ -1,7 +1,7 @@
 /* MUTANTIS service worker — gerado no build (versão = hash do conteúdo).
    Estratégia: index network-first (nunca prende versão velha),
    assets-js/ícones cache-first (versionados pelo nome do cache). */
-const CACHE = "mutantis-7ddda3246002";
+const CACHE = "mutantis-4bb2efdc8a67";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./assets-js/part1.js", "./assets-js/part2.js", "./assets-js/part3.js", "./assets-js/part4.js", "./assets-js/part5.js", "./assets-js/part6.js", "./assets-js/part7.js", "./assets-js/part8.js", "./assets-js/part9.js", "./assets-js/part10.js", "./assets-js/part11.js", "./assets-js/part12.js", "./assets-js/part13.js", "./icons/icon.svg", "./icons/icon-maskable.svg"];
 /* Ícones PNG servidos pelo SW (repo só aceita texto via conector):
    o navegador pede icons/*.png e recebe PNG de verdade, decodificado daqui. */
