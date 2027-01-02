@@ -635,7 +635,14 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .energy-bar{margin:5px 2px 0;font-size:11.5px}
 .energy-bar .track{height:13px}
 .hand-fan{min-height:146px;padding:8px 2px 0}
-.hand-fan .ability-card{width:24.5%;max-width:118px;aspect-ratio:3/4.15}
+.hand-fan .ability-card{width:21.5%;max-width:118px;aspect-ratio:3/4.15;margin:0 -5px}
+.hand-fan .ability-card:nth-child(5){transform:rotate(7deg) translateY(9px)}
+.hand-fan .ability-card:nth-child(n+6){transform:rotate(10deg) translateY(14px)}
+.discard-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.discard-pick{border:3px solid transparent;border-radius:14px;padding:0;background:none;cursor:pointer;opacity:.75}
+.discard-pick.sel{border-color:#ef4444;opacity:1;box-shadow:0 0 18px rgba(239,68,68,.65)}
+.discard-pick .ability-card{width:96px}
+#champCtl.ready{box-shadow:0 0 18px rgba(251,191,36,.8);border-color:#fbbf24}
 .hand-fan .ability-card .ceffect{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .card-controls{grid-template-columns:1fr 1.2fr auto auto;margin:6px 2px 0;gap:6px}
 .card-controls .smallbtn{padding:10px 6px;font-size:12.5px;min-height:42px}
@@ -1828,6 +1835,7 @@ function renderEssenceBars(){
   const el=$(sel);if(el)el.innerHTML=html});
 }
 /* ---- Núcleo da batalha de cartas (puro, testável no harness) ---- */
+const HAND_LIMIT=5;
 function shuffleArr(a,rng){rng=rng||Math.random;for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));const t=a[i];a[i]=a[j];a[j]=t}return a}
 function drawToHand(B,n,rng){
  while(B.hand.length<n){
@@ -1871,14 +1879,14 @@ function startEnemyTurn(B,rng){
  B.statusLogs=tickStatuses(B,"foe");
  B.eenergy=Math.min(ENERGY_CAP,Math.max(1,(B.eenergy||0)+enemyEnergyFor(B)+(B.ebonusEnergy||0)-energyPenalty(B.statusFoe)));B.ebonusEnergy=0;
  B.emaxEnergy=ENERGY_CAP;
- drawEnemyHand(B,4,rng);
+ drawEnemyHand(B,HAND_LIMIT,rng);
 }
 function startCardTurn(B,rng){
  B.shield=0;B.counter=0;B.comboChain=0;B.drawUsed=false;B.defDrawUsed=false;B.turnElements=[];
  if(B.round>1||Object.keys(B.statusMe||{}).length)B.statusLogs=tickStatuses(B,"me");
  B.energy=Math.min(ENERGY_CAP,Math.max(1,(B.round===1?0:(B.energy||0))+3+(B.round>=4?1:0)+(B.bonusEnergy||0)-energyPenalty(B.statusMe)));B.bonusEnergy=0;
  B.maxEnergy=ENERGY_CAP;
- drawToHand(B,4,rng);
+ drawToHand(B,HAND_LIMIT,rng);
  B.turn="me";
 }
 /* ===== CARTAS DO CAMPEÃO =====
@@ -1987,7 +1995,7 @@ function newCardBattleState(o){
   champUsesMe:[3,2,1],champUsesFoe:[3,2,1],
   champCardsMe:championCardsFor(Object.assign({},o.me,{tier:o.champTierMe!=null?o.champTierMe:(o.me&&o.me.tier)})),
   champCardsFoe:championCardsFor(Object.assign({},o.enemy,{tier:o.champTierFoe!=null?o.champTierFoe:Math.min(5,Math.floor(((o.enemy&&o.enemy.level)||1)/4)+((o.enemy&&o.enemy.boss)?1:0))}))};
- drawEnemyHand(B,4,o.rng);
+ drawEnemyHand(B,HAND_LIMIT,o.rng);
  startCardTurn(B,o.rng);
  return B;
 }
@@ -2032,7 +2040,7 @@ function playCardCore(B,handIdx,roll,rng){
  }else if(card.type==="defesa"){
   B.shield+=Math.round(card.power*1.5);B.bonusEnergy=1;ev.shield=card.power;
   ev.dmg=Math.round(18+card.power*0.25);B.enemy.hp-=ev.dmg;
-  drawToHand(B,Math.min(6,B.hand.length+1),rng);
+  drawToHand(B,Math.min(8,B.hand.length+1),rng);
   ev.log="🛡️ "+card.name+"! Escudo de "+B.shield+", -"+ev.dmg+" PV no contra-golpe, comprou 1 carta e +1 energia.";
  }else if(card.type==="cura"){
   ev.heal=Math.min(Math.round(card.power*1.45),B.me.maxHp-B.me.hp);B.me.hp+=ev.heal;
@@ -2040,7 +2048,7 @@ function playCardCore(B,handIdx,roll,rng){
  }else if(card.type==="buff"){
   B.buff=Math.min(2,B.buff+1);B.energy=Math.min(ENERGY_CAP,B.energy+1);
   ev.heal=Math.min(35,B.me.maxHp-B.me.hp);B.me.hp+=ev.heal;
-  drawToHand(B,Math.min(6,B.hand.length+1),rng);
+  drawToHand(B,Math.min(8,B.hand.length+1),rng);
   ev.log="🔺 "+card.name+"! Dano +"+(B.buff*25)+"%, +1 energia agora e +"+ev.heal+" PV.";
  }else if(card.type==="debuff"){
   B.weak=Math.min(3,B.weak+1);B.vuln=Math.min(3,B.vuln+1);
@@ -2134,7 +2142,7 @@ function playEnemyCardCore(B,handIdx,roll,rng){
   ev.log="🌀 "+e.name+" jogou "+card.name+"! Dois golpes → -"+ev.dmg+" PV em você"+(ev.crit?" CRÍTICO!":"");
  }else if(card.type==="defesa"){
   B.eshield+=Math.round(card.power*1.15);ev.shield=B.eshield;
-  drawEnemyHand(B,Math.min(6,B.ehand.length+1),rng);
+  drawEnemyHand(B,Math.min(8,B.ehand.length+1),rng);
   ev.log="🛡️ "+e.name+" jogou "+card.name+"! Escudo de "+B.eshield+" e comprou 1 carta.";
  }else if(card.type==="cura"){
   ev.heal=Math.min(Math.round(card.power*1.1),e.maxHp-e.hp);e.hp+=ev.heal;
@@ -2171,8 +2179,21 @@ function playEnemyCardCore(B,handIdx,roll,rng){
   B.statusFoe={};ev.log+=" 💚 Status dele removidos pela cura."}
  return ev;
 }
+function trimHandToLimit(hand,discard){
+ while(hand.length>HAND_LIMIT){
+  let worst=0,worstScore=1e9;
+  hand.forEach((id,i)=>{const c=cardById(id);const sc=c?c.power/Math.max(c.cost,1):0;
+   if(sc<worstScore){worstScore=sc;worst=i}});
+  discard.push(hand.splice(worst,1)[0]);
+ }
+}
+function discardChosenCore(B,indices){
+ const sorted=[...new Set(indices)].sort((a,b)=>b-a);
+ sorted.forEach(i=>{if(B.hand[i]!=null)B.discard.push(B.hand.splice(i,1)[0])});
+ return B.hand.length;
+}
 function endCardTurnCore(B,rng){
- B.discard.push.apply(B.discard,B.hand.splice(0));
+ trimHandToLimit(B.hand,B.discard);
  startEnemyTurn(B,rng);
  const events=[];let guard=0;
  while(guard++<4&&B.me.hp>0&&B.enemy.hp>0){
@@ -2182,7 +2203,7 @@ function endCardTurnCore(B,rng){
   const ev=playEnemyCardCore(B,idx,null,rng);if(!ev)break;
   events.push(ev);
  }
- B.ediscard.push.apply(B.ediscard,B.ehand.splice(0));
+ trimHandToLimit(B.ehand,B.ediscard);
  B.round++;
  if(B.me.hp>0&&B.enemy.hp>0)startCardTurn(B,rng);
  return events;
@@ -4925,9 +4946,7 @@ function renderBattle(){if(!B)return;
   <button class="smallbtn purple" onclick="flee()">🏃 Fugir</button></div>`;
   return}
  $("#bActions").classList.add("cards-mode");
- const fab=$("#champFab");fab.classList.add("on");
- $("#champFabBadge").textContent="⚡"+B.energy+"/12";
- fab.classList.toggle("ready",[0,1,2].some(i=>champPlayable(i)));
+ $("#champFab").classList.remove("on");
  const orbs="";
  const eorbs=Array.from({length:ENERGY_CAP},(_,i)=>
   `<i class="${i<(B.eenergy||0)?"":"off"}" style="width:11px;height:11px"></i>`).join("");
@@ -4948,9 +4967,9 @@ function renderBattle(){if(!B)return;
    <div class="track"><div class="fill" style="width:${B.energy/12*100}%"></div><div class="ticks"></div></div>
    <span class="small muted">${B.energy>=12?"BARRA CHEIA — ESPECIAL liberado!":"acumula até 12"}</span></div>
   <div class="hand-fan">${B.hand.map((id,i)=>abilityCardHTML(cardById(id),{hand:true,index:i,energy:B.busy?0:B.energy})).join("")||
-   '<p class="muted" style="font-weight:900">Mão vazia — encerre o turno pra comprar 4 cartas.</p>'}</div>
+   '<p class="muted" style="font-weight:900">Mão vazia — encerre o turno pra comprar até 5 cartas.</p>'}</div>
   <div class="card-controls">
-   <button class="smallbtn purple" ${B.busy||B.drawUsed||B.energy<1||B.hand.length>=6?"disabled":""} onclick="drawCardUI()">🎴 Comprar carta · 1⚡</button>
+   <button class="smallbtn purple${[0,1,2].some(i=>champPlayable(i))?" ready":""}" id="champCtl" ${B.busy?"disabled":""} onclick="openChampDrawer()">👑 Campeão · ⚡${B.energy}/12</button>
    <button class="smallbtn" ${B.busy?"disabled":""} onclick="endCardTurnUI()">⏭️ Encerrar turno</button>
    <button class="smallbtn purple" ${B.busy||B.transformed?"disabled":""} onclick="transformCardUI()">⚡ Transformar${B.transformed?" ✓":""}</button>
    <button class="smallbtn purple" onclick="flee()" aria-label="Fugir">🏃</button>
@@ -5019,11 +5038,6 @@ function playChampionUI(slot,el){
   else if(B.me.hp<=0){B.busy=true;setTimeout(loseBattle,900)}
  });
 }
-function drawCardUI(){
- if(!B||B.live||B.busy||B.drawUsed||B.energy<1||B.hand.length>=6)return;
- B.energy-=1;B.drawUsed=true;drawToHand(B,B.hand.length+1);
- sfx("click");blog("🎴 Você comprou uma carta. Mão com "+B.hand.length+".");renderBattle();
-}
 function transformCardUI(){
  if(!B||B.live||B.busy||B.transformed)return;
  B.transformed=true;B.buff=Math.min(2,B.buff+1);
@@ -5035,13 +5049,39 @@ function revealFoeCard(card){
   wrap.innerHTML=abilityCardHTML(card,{foe:true});
   document.body.appendChild(wrap);setTimeout(()=>wrap.remove(),980)}catch(e){}
 }
+let discardSel=new Set();
+function openDiscardChoice(){
+ discardSel=new Set();
+ const excess=B.hand.length-HAND_LIMIT;
+ openModal(`<h2 style="margin:4px 0">🗑️ Descartar ${excess} carta${excess>1?"s":""}</h2>
+ <p class="small muted">Sua mão passou de <b>5 cartas</b>. Toque nas que vão pro descarte — as outras <b>continuam na sua mão</b> pro próximo turno.</p>
+ <div class="discard-grid">${B.hand.map((id,i)=>`<button class="discard-pick" id="discardPick${i}" onclick="toggleDiscard(${i})">${abilityCardHTML(cardById(id),{})}</button>`).join("")}</div>
+ <button class="btn" id="discardConfirm" style="width:100%;padding:13px" disabled onclick="confirmDiscard()">Escolha ${excess} pra descartar</button>`);
+}
+function toggleDiscard(i){
+ const excess=B.hand.length-HAND_LIMIT;
+ if(discardSel.has(i))discardSel.delete(i);
+ else if(discardSel.size<excess)discardSel.add(i);
+ else{toast("🗑️ Só precisa descartar "+excess);return}
+ B.hand.forEach((_,j)=>{const el=$("#discardPick"+j);if(el)el.classList.toggle("sel",discardSel.has(j))});
+ const btn=$("#discardConfirm");const left=excess-discardSel.size;
+ btn.disabled=left>0;btn.textContent=left>0?("Escolha mais "+left+" pra descartar"):("🗑️ Descartar e encerrar turno");
+ sfx("click");
+}
+function confirmDiscard(){
+ if(!B||B.hand.length-discardSel.size>HAND_LIMIT)return;
+ discardChosenCore(B,[...discardSel]);discardSel=new Set();closeModal();
+ blog("🗑️ Descartou o excesso — mão com "+B.hand.length+" cartas guardadas pro próximo turno.");
+ endCardTurnUI();
+}
 function endCardTurnUI(){
  if(!B||B.live||B.busy)return;
- B.busy=true;B.discard.push.apply(B.discard,B.hand.splice(0));
+ if(B.hand.length>HAND_LIMIT){openDiscardChoice();return}
+ B.busy=true;
  startEnemyTurn(B);
  banner("TURNO DE "+B.enemy.name.toUpperCase()+"!");
  sfx("dice");
- blog("🔴 Turno de "+B.enemy.name+" — ele comprou até "+B.ehand.length+" cartas e vai jogar as dele..."+
+ blog("🔴 Turno de "+B.enemy.name+" — mão dele com "+B.ehand.length+" cartas (guardou as não gastas e comprou até 5). Vai jogar as dele..."+
   ((B.statusLogs&&B.statusLogs.length)?" "+B.statusLogs.join(" · "):""));
  renderBattle();
  let played=0;
@@ -5068,10 +5108,10 @@ function endCardTurnUI(){
   }
   const idx=played<4?enemyChooseCard(B):-1;
   if(idx<0){
-   B.ediscard.push.apply(B.ediscard,B.ehand.splice(0));
+   trimHandToLimit(B.ehand,B.ediscard);
    B.round++;B.busy=false;startCardTurn(B);
    banner("SEU TURNO!");sfx("coin");
-   blog("🟢 Seu turno! "+B.enemy.name+" está com "+B.ehand.length+" cartas na mão. Jogue as suas!"+
+   blog("🟢 Seu turno! Sua mão com "+B.hand.length+" cartas — as não gastas ficaram e você comprou até 5. Jogue!"+
     ((B.statusLogs&&B.statusLogs.length)?" "+B.statusLogs.join(" · "):""));
    renderBattle();
    if(B.me.hp<=0){B.busy=true;setTimeout(loseBattle,800)}
@@ -5339,7 +5379,7 @@ function showHow(){openModal(`<h2 style="margin:4px 0">📖 Como jogar</h2>
  <p>👑 <b>Cartas do Campeão:</b> cada campeão tem <b>3 cartas próprias</b> — <b>5⚡ pode soltar 3 vezes</b>, <b>10⚡ pode soltar 2 vezes</b> e a <b>ESPECIAL de 12⚡ só 1 vez por batalha</b> (usa a barra cheia). A energia <b>acumula entre turnos até o teto de 12</b> — guardar energia é estratégia! Ao soltar, rola <b>dado de ataque d100 × dado de defesa d100</b>: o ataque <b>só passa se for ACIMA</b> da defesa; <b>empate é da defesa</b> (99 × 99 = bloqueou tudo). Passou, o dano é direto na vida, baseado no <b>elemento do campeão</b> e escalando com a <b>raridade</b> dele (especial comum 200 até SSS 1000; carta de 10 = 70%, de 5 = 40%), crescendo com a margem do dado. A <b>energia guardada do defensor soma no dado de defesa</b> dele (metade, até +6) e o <b>escudo dele absorve — podendo anular —</b> o dano que passar; dano, escudo e bônus aparecem na carta antes de jogar. O oponente também tem as 3 dele — fique de olho nos usos e na energia dele. Os usos restantes aparecem na carta.</p>
  <p>📊 <b>Dano do campeão por raridade</b> (carta 5⚡ / 10⚡ / ESPECIAL 12⚡, antes da margem do dado):<br>
  ${TIERS.map((t,i)=>"Rank <b>"+t.name+"</b>: "+CHAMP_DAMAGE[i][0]+" / "+CHAMP_DAMAGE[i][1]+" / <b>"+CHAMP_DAMAGE[i][2]+"</b>").join("<br>")}</p>
- <p>🃏 <b>Batalha de cartas:</b> mão de 4 cartas em leque, energia ⚡ que acumula até 12, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
+ <p>🃏 <b>Batalha de cartas:</b> mão de até <b>5 cartas</b> em leque que <b>persiste entre turnos</b> — carta não gasta continua na mão e no turno novo você compra até completar 5; se passar de 5 no fim do turno, você escolhe o que descartar (o oponente segue a mesma regra). Botão <b>👑 Campeão</b> nos controles abre as 3 cartas do campeão. energia ⚡ que acumula até 12, baralho de 12. O oponente também tem mão e baralho próprios — os versos das cartas dele ficam no topo. No seu turno você joga suas cartas; ao encerrar, é o turno dele: ele compra, joga as cartas dele uma a uma (ataque, defesa, cura, buff...) e depois volta pra você. Ataque rola d20 + Força contra a Defesa; crítico em 19–20 (18+ com vantagem elemental).</p>
  <p>🌈 <b>Elementos:</b> cada elemento é forte contra 2 (<b>+25%</b>) e fraco contra 2 (<b>-15%</b>), com resistências que quase anulam, status (queimadura, congelado, paralisia, veneno...), clima de campo por zona/capítulo e combos jogando um elemento depois do outro no mesmo turno (água→raio = Choque!). A carta na mão mostra o selo de vantagem.</p>
  <button class="btn purple" style="width:100%;padding:11px" onclick="showElementChart()">🌈 Ver tabela de vantagens</button>
  <p>🎴 <b>286 cartas:</b> ao criar seu mutante, você sorteia <b>4 cartas iniciais</b> de um bolo de <b>100 comuns</b> — 1 ataque, 1 defesa e 2 variadas, combinação só sua. As outras se conquistam cumprindo o esquema de cada uma no álbum da Coleção — chefões, capítulos, sequência de vitórias, PvP, evento. Resgate e monte seu baralho.</p>
@@ -5373,7 +5413,7 @@ const TUT_STEPS=[
  {page:"mapa",mode:"historia",sel:"#magicBook",icon:"📖",title:"Livro Mágico — Modo História",
   text:"Este <b>livrozinho brilhante flutuando</b> abre o <b>📖 Modo História</b>: a campanha de <b>12 capítulos</b> com narrativa, missão por missão, chefões e recompensas — separado do <b>🗺️ Mapa · Mundo Aberto</b>, que é explorar os reinos livre. Troca de modo nos botões no topo da aba Mapa, ou toca no livro a qualquer hora."},
  {page:"arena",sel:"#page-arena .hero-banner",icon:"🃏",title:"Batalha de cartas",
-  text:"Mão em leque com <b>4 cartas</b> e <b>energia ⚡ que acumula até 12</b>. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>. E cada campeão tem <b>3 cartas próprias 👑</b>: <b>5⚡ x3 usos, 10⚡ x2, ESPECIAL 12⚡ x1</b> — ataque <b>d100 × defesa d100</b>, só passa acima, <b>empate a defesa bloqueia</b>!"},
+  text:"Mão em leque com até <b>5 cartas que ficam entre turnos</b> (compra até completar 5; passou de 5, você escolhe o descarte) e <b>energia ⚡ que acumula até 12</b>. Botão <b>👑 Campeão</b> nos controles. No <b>seu turno</b> você joga suas cartas; ao encerrar, vem o <b>turno do oponente</b>. E cada campeão tem <b>3 cartas próprias 👑</b>: <b>5⚡ x3 usos, 10⚡ x2, ESPECIAL 12⚡ x1</b> — ataque <b>d100 × defesa d100</b>, só passa acima, <b>empate a defesa bloqueia</b>!"},
  {page:"colecao",sel:"#essenceBarAlbum",icon:"🌈",title:"Vantagem elemental!",
   text:"Cada elemento é <b>forte contra 2</b> (+25% de dano, crítico em 18+) e <b>fraco contra 2</b> (-15%). Tem <b>status</b> (queimadura, congelado, paralisia...), <b>clima de campo</b> e <b>combos</b>: água depois raio = <b>Choque!</b> A carta na mão mostra o selo de vantagem — monte o baralho pensando no chefão!"},
  {page:"colecao",sel:"#cardAlbum",icon:"🎴",title:"286 cartas pra conquistar",
