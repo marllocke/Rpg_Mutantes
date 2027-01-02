@@ -607,12 +607,15 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .turn-pill.foe{background:rgba(127,29,29,.9);border-color:#f87171;box-shadow:0 0 16px rgba(239,68,68,.5)}
 /* ===== Batalha compacta no celular + botão do campeão ===== */
 #battle .b-stage{flex:1 1 auto;min-height:118px}
-#battle .b-top{padding:10px;gap:8px}
-#battle .fighter-plate{padding:10px 11px;border-radius:14px}
-#battle .fighter-plate img{width:40px;height:40px;border-radius:10px}
-#battle .fighter-plate .fn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
-#battle .fighter-plate .fs{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
-#battle .fighter-plate .plate-stats{white-space:normal;overflow:visible;text-overflow:clip;max-width:none;font-size:11px;line-height:1.45;min-height:32px;color:#e9d5ff}
+#battle .b-top{padding:10px;gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#battle .fighter-plate{padding:10px 11px 12px;border-radius:14px;min-width:0;overflow:hidden}
+#battle .fighter-plate .row{min-width:0}
+#battle .fighter-plate .row>div{min-width:0;flex:1}
+#battle .fighter-plate img{width:40px;height:40px;border-radius:10px;flex:none}
+#battle .fighter-plate .fn{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#battle .fighter-plate .fs{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#battle .fighter-plate .plate-stats{white-space:normal;overflow:visible;text-overflow:clip;max-width:100%;font-size:11px;line-height:1.5;min-height:50px;color:#e9d5ff;overflow-wrap:anywhere}
+#battle .hp,#battle .pe{width:100%;max-width:100%}
 .shield-line{margin-top:6px;display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;border:1px solid rgba(125,211,252,.75);background:rgba(2,132,199,.28);color:#bae6fd;font-size:11px;font-weight:900;box-shadow:0 0 10px rgba(56,189,248,.45)}
 .fighter-plate.enemy .shield-line{border-color:rgba(252,165,165,.75);background:rgba(185,28,28,.30);color:#fecaca;box-shadow:0 0 10px rgba(248,113,113,.45)}
 .shield-line.off{opacity:.45;box-shadow:none}
