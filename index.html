@@ -502,6 +502,13 @@ textarea.savecode{min-height:110px;font-size:11px;line-height:1.45}
 .ability-card .deck-btn{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff}
 .ability-card .deck-btn:disabled,.ability-card .claim-btn:disabled{opacity:.45}
 .album-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.album-grid .ability-card{cursor:pointer}
+.album-grid .ability-card:active{transform:scale(.97)}
+.ability-card .lock-veil{pointer-events:none}
+.card-detail{display:grid;grid-template-columns:132px 1fr;gap:14px;align-items:start}
+.card-detail .ability-card{width:132px;aspect-ratio:3/4.55}
+.card-detail .kv{grid-template-columns:1fr}
+@media(max-width:380px){.card-detail{grid-template-columns:112px 1fr;gap:10px}.card-detail .ability-card{width:112px}}
 .album-grid .ability-card{aspect-ratio:3/4.55;width:100%}
 .deck-strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px}
 .deck-chip{flex:0 0 auto;border:1px solid var(--rc2);background:linear-gradient(180deg,#2a1656,#120826);
@@ -2539,7 +2546,8 @@ function abilityCardHTML(card,opts){
  const locked=!owned&&!opts.hand&&!opts.foe;
  const playable=opts.hand&&opts.energy>=card.cost;
  const tag=opts.hand?"button":"div";
- const attrs=opts.hand?(' onclick="playHandCard('+opts.index+',this)" '+(playable?"":"disabled")):"";
+ const attrs=opts.hand?(' onclick="playHandCard('+opts.index+',this)" '+(playable?"":"disabled"))
+  :(opts.album?(' role="button" tabindex="0" aria-label="Detalhes de '+esc(card.name)+'" onclick="openCardDetail(\''+card.id+'\')"'):"");
  return `<${tag} class="ability-card rar-${card.rarity}${locked?" locked":""}${opts.hand&&!playable?" unplayable":""}"${attrs}>
   <div class="inner">
    <div class="art"><img loading="lazy" src="${heroImgByIndex(card.artIndex)}" alt="">
@@ -2564,17 +2572,47 @@ function abilityCardHTML(card,opts){
     <div class="ceffect">${esc(card.effect)}</div>
     ${opts.album&&S.starterCards&&S.starterCards.includes(card.id)?'<div class="starter-tag">🎁 INICIAL SORTEADA</div>':""}
     ${opts.album?(owned?
-      `<button class="deck-btn" ${S.deck.length>=12||inDeck>=3?"disabled":""} onclick="addToDeck('${card.id}')">${inDeck?"No baralho x"+inDeck+" · ":""}＋ Baralho</button>`:
+      `<button class="deck-btn" ${S.deck.length>=12||inDeck>=3?"disabled":""} onclick="event.stopPropagation();addToDeck('${card.id}')">${inDeck?"No baralho x"+inDeck+" · ":""}＋ Baralho</button>`:
       (()=>{const cup=card.rarity!=="comum"?couponPct(S):0;
         const ec=discountedCost(ESSENCE_CARD_COST[card.rarity]||0,cup),have=essenceOf(S,card.element),el=elById(card.element);
         const coinCost=discountedCost(prog.cost,cup);
         const can=prog.met&&S.coins>=coinCost&&have>=ec;
         return `<div class="unlock-txt">${prog.label}<br>Progresso: ${fmt(prog.cur)}/${fmt(prog.goal)}${prog.cost?" · resgate 🪙 "+fmt(coinCost)+(cup?" <s>"+fmt(prog.cost)+"</s> 🎟️-"+cup+"%":""):""}${ec?`<br><span class="ess-cost" style="color:${el.color}">${el.icon} Essência: ${fmt(have)}/${ec}</span>${have<ec?"<br>"+essenceFarmHint(card.element):""}`:""}</div>
-       <button class="claim-btn" ${can?"":"disabled"} onclick="claimCard('${card.id}')">${!prog.met?"🔒 Ainda não":S.coins<coinCost?"🪙 Faltam moedas":have<ec?el.icon+" Faltam essências":"🎁 Resgatar carta!"+(cup?" 🎟️-"+cup+"%":"")}</button>`})()):""}
+       <button class="claim-btn" ${can?"":"disabled"} onclick="event.stopPropagation();claimCard('${card.id}')">${!prog.met?"🔒 Ainda não":S.coins<coinCost?"🪙 Faltam moedas":have<ec?el.icon+" Faltam essências":"🎁 Resgatar carta!"+(cup?" 🎟️-"+cup+"%":"")}</button>`})()):""}
    </div>
   </div>
  </${tag}>`;
 }
+function openCardDetail(id){const card=cardById(id);if(!card)return;ensureCards(S);
+ const rar=CARD_RARITIES.find(r=>r.id===card.rarity),el=elById(card.element);
+ const owned=S.cardsOwned.includes(card.id),prog=cardUnlockProgress(card,S);
+ const inDeck=S.deck.filter(x=>x===id).length;
+ const cup=card.rarity!=="comum"?couponPct(S):0;
+ const ec=discountedCost(ESSENCE_CARD_COST[card.rarity]||0,cup),have=essenceOf(S,card.element);
+ const coinCost=discountedCost(prog.cost||0,cup);
+ const reasons=[];
+ if(!owned){
+  if(!prog.met)reasons.push("🔒 Missão incompleta: "+prog.label+" — "+fmt(prog.cur)+"/"+fmt(prog.goal)+" (faltam "+fmt(prog.goal-prog.cur)+")");
+  if(S.coins<coinCost)reasons.push("🪙 Faltam "+fmt(coinCost-S.coins)+" moedas (resgate 🪙 "+fmt(coinCost)+", você tem 🪙 "+fmt(S.coins)+")");
+  if(have<ec)reasons.push(el.icon+" Faltam "+fmt(ec-have)+" essências de "+el.name+" (precisa "+fmt(ec)+", você tem "+fmt(have)+") — "+essenceFarmHint(card.element));
+ }
+ const can=!owned&&!reasons.length;
+ openModal(`<h2 style="margin:4px 0 2px">${card.icon} ${esc(card.name)} ${owned?"✅":"🔒"}</h2>
+  <p class="small muted" style="margin:0 0 12px;font-weight:800">${rar.name} · ${CARD_TYPES[card.type].label} · ${el.icon} ${el.name} · custo ${card.cost}⚡${card.power>1?" · poder "+card.power:""}${S.starterCards&&S.starterCards.includes(id)?" · 🎁 inicial sorteada":""}</p>
+  <div class="card-detail"><div>${abilityCardHTML(card,{})}</div>
+  <div class="kv">
+   <div class="box"><b>✨ Efeito</b>${esc(card.effect)}</div>
+   ${owned?`<div class="box"><b>🎴 No seu baralho</b>${inDeck} cópia(s) de 3 · baralho ${S.deck.length}/12</div>`
+   :`<div class="box"><b>🎯 Missão pra liberar</b>${prog.label}<br>Progresso: <b>${fmt(prog.cur)}/${fmt(prog.goal)}</b> ${prog.met?"✅":""}
+     <div class="progress" style="margin-top:6px"><i style="width:${Math.min(100,prog.goal?prog.cur/prog.goal*100:100)}%"></i></div></div>
+    <div class="box"><b>💰 Custo do resgate</b>🪙 ${fmt(coinCost)} moedas${cup?" (cupom 🎟️-"+cup+"%, era 🪙 "+fmt(prog.cost)+")":""} · você tem 🪙 ${fmt(S.coins)}<br>
+     ${ec?`<span style="color:${el.color};font-weight:900">${el.icon} Essência de ${el.name}: ${fmt(have)}/${fmt(ec)}</span>${have<ec?"<br>"+essenceFarmHint(card.element):""}`:"Sem custo de essência nesta raridade"}</div>`}
+  </div></div>
+  ${owned?`<button class="btn" style="width:100%;margin-top:14px" ${S.deck.length>=12||inDeck>=3?"disabled":""} onclick="addToDeck('${id}');openCardDetail('${id}')">${S.deck.length>=12?"🎴 Baralho cheio (12)":inDeck>=3?"🎴 Máximo de 3 cópias":"＋ Adicionar ao baralho"}</button>`
+  :can?`<button class="btn" style="width:100%;margin-top:14px" onclick="claimCard('${id}')">🎁 Resgatar carta!${cup?" 🎟️-"+cup+"%":""}</button>`
+  :`<div class="box" style="margin-top:14px;border:1px solid rgba(251,191,36,.6)"><b class="gold">Por que ainda não dá pra resgatar</b>${reasons.map(r=>"<div style=\"margin-top:4px\">"+r+"</div>").join("")}</div>
+    <button class="btn" style="width:100%;margin-top:10px" disabled>🔒 Resgatar carta</button>`}
+  <button class="btn ghost" style="width:100%;margin-top:10px" onclick="closeModal()">Voltar pra Coleção</button>`)}
 function renderCards(){
  const album=$("#cardAlbum");if(!album)return;
  ensureCards(S);
@@ -2622,7 +2660,7 @@ function claimCard(id){const card=cardById(id);if(!card||S.cardsOwned.includes(i
  if(essenceOf(S,card.element)<ec){toast(elById(card.element).icon+" Faltam "+(ec-essenceOf(S,card.element))+" essências — "+essenceFarmHint(card.element));return}
  S.coins-=coinCost;if(ec)grantEssence(S,card.element,-ec);
  if(cup)consumeCoupon(S);
- S.cardsOwned.push(id);save();renderAll();coinRain();sfx("evolve");
+ S.cardsOwned.push(id);save();renderAll();closeModal();coinRain();sfx("evolve");
  toast("🃏 Nova carta "+CARD_RARITIES.find(r=>r.id===card.rarity).name+": "+card.name+"! Adicione ao baralho.")}
 function addToDeck(id){ensureCards(S);
  if(!S.cardsOwned.includes(id))return;
